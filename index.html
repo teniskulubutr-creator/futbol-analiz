@@ -134,4 +134,455 @@
 
     .match-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .match-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); margin-bottom: 6px;
+    }
+    .league-tag {
+      background: var(--card2); padding: 3px 7px; border-radius: 6px;
+      font-weight: 700; color: #d1d5db;
+    }
+    .teams {
+      font-size: 15px; font-weight: 800; margin-bottom: 8px; color: #fff;
+    }
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .metric {
+      background: var(--card2); border-radius: 8px; padding: 6px; text-align: center;
+    }
+    .metric span { display: block; font-size: 10px; color: var(--muted); }
+    .metric strong { font-size: 13px; color: var(--text); }
+    .metric.hi strong { color: var(--green); }
+    .metric.mid strong { color: var(--amber); }
+
+    .empty {
+      text-align: center; padding: 28px 14px; color: var(--muted);
+      background: var(--card); border: 1px dashed var(--border); border-radius: 14px;
+    }
+
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(9, 13, 22, 0.94); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .count-badge { font-weight: 800; font-size: 13px; white-space: nowrap; }
+    .btn-copy {
+      flex: 1; background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      padding: 11px; border-radius: 11px; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="title-wrap">
+      <div class="logo">⚽</div>
+      <div class="title-text">
+        <h1>Haftalık Futbol Analiz Botu</h1>
+        <p id="dateRangeLabel">18 Lig • Proxy Yedekli Canlı Motor</p>
+      </div>
+    </div>
+    <div class="badge" id="statusBadge">HAZIR</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" id="fetchBtn" onclick="fetchAllLeagues()">🌐 Canlı Maçları Çek</button>
+    <button class="btn-secondary" onclick="togglePaste()">📋 Bülten Yapıştır</button>
+  </div>
+
+  <div class="panel paste-box" id="pasteBox">
+    <textarea id="pasteInput" placeholder="Mackolik veya Flashscore'dan kopyaladığınız maç listesini buraya yapıştırın...&#10;Örn:&#10;23:00 Panathinaikos - Brighton&#10;23:00 Kızılyıldız - Trabzonspor"></textarea>
+    <button class="btn-primary" style="width:100%" onclick="parsePastedBulletin()">⚡ Yapıştırılan Bülteni Analiz Et</button>
+  </div>
+
+  <div class="panel">
+    <div class="progress-head">
+      <span id="progressText">0 / 18 Lig Tarandı</span>
+      <span id="progressPct">%0</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+    <div class="diag-toggle" onclick="toggleDiag()">
+      <span>📡 Canlı Lig Tarama Raporu (Detay için dokun)</span>
+      <span id="diagArrow">▼</span>
+    </div>
+    <div class="diag-grid" id="diagGrid" style="display:none;"></div>
+  </div>
+
+  <div class="tabs" id="categoryTabs">
+    <button class="tab active" data-cat="all" onclick="setCategory('all', this)">🔥 Tümü</button>
+    <button class="tab" data-cat="kg" onclick="setCategory('kg', this)">⚽ KG Var (%58+)</button>
+    <button class="tab" data-cat="o25" onclick="setCategory('o25', this)">📈 2.5 Üst (%60+)</button>
+    <button class="tab" data-cat="iy2ykg" onclick="setCategory('iy2ykg', this)">💥 İY & 2Y KG</button>
+    <button class="tab" data-cat="iyo15" onclick="setCategory('iyo15', this)">⚡ İY 1.5 Üst</button>
+    <button class="tab" data-cat="iyx" onclick="setCategory('iyx', this)">⚖️ İY Berabere</button>
+    <button class="tab" data-cat="shx" onclick="setCategory('shx', this)">⏱️ 2Y Berabere</button>
+  </div>
+
+  <div class="filters">
+    <span id="activeRangeText">Gelecek 7 Günlük Fikstür</span>
+    <select id="leagueFilter" onchange="renderMatches()">
+      <option value="ALL">Tüm Ligler (18)</option>
+    </select>
+  </div>
+
+  <div id="matchList">
+    <div class="empty">Canlı fikstürü çekmek için <strong>🌐 Canlı Maçları Çek</strong> butonuna basın.</div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="count-badge"><span id="matchCount">0</span> maç</div>
+    <button class="btn-copy" onclick="copyBulletin()">📤 Bülteni Kopyala (WhatsApp / Telegram)</button>
+  </div>
+
+<script>
+const LEAGUES = [
+  { code: "uefa.champions", name: "Şampiyonlar Ligi", flag: "🏆", baseKg: 58, baseO25: 64, baseIyx: 38 },
+  { code: "uefa.europa.conf", name: "Konferans Ligi", flag: "🇪🇺", baseKg: 55, baseO25: 60, baseIyx: 40 },
+  { code: "tur.1", name: "Süper Lig", flag: "🇹🇷", baseKg: 57, baseO25: 61, baseIyx: 41 },
+  { code: "eng.1", name: "Premier League", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", baseKg: 60, baseO25: 66, baseIyx: 37 },
+  { code: "eng.2", name: "Championship", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", baseKg: 54, baseO25: 55, baseIyx: 44 },
+  { code: "eng.3", name: "League One", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", baseKg: 53, baseO25: 54, baseIyx: 43 },
+  { code: "eng.4", name: "League Two", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", baseKg: 52, baseO25: 52, baseIyx: 45 },
+  { code: "ger.1", name: "Bundesliga", flag: "🇩🇪", baseKg: 63, baseO25: 70, baseIyx: 35 },
+  { code: "ger.2", name: "2. Bundesliga", flag: "🇩🇪", baseKg: 61, baseO25: 67, baseIyx: 38 },
+  { code: "esp.1", name: "La Liga", flag: "🇪🇸", baseKg: 50, baseO25: 51, baseIyx: 46 },
+  { code: "esp.2", name: "La Liga 2", flag: "🇪🇸", baseKg: 46, baseO25: 44, baseIyx: 49 },
+  { code: "fra.1", name: "Ligue 1", flag: "🇫🇷", baseKg: 55, baseO25: 58, baseIyx: 42 },
+  { code: "fra.2", name: "Ligue 2", flag: "🇫🇷", baseKg: 48, baseO25: 47, baseIyx: 48 },
+  { code: "ita.1", name: "Serie A", flag: "🇮🇹", baseKg: 54, baseO25: 56, baseIyx: 44 },
+  { code: "ita.2", name: "Serie B", flag: "🇮🇹", baseKg: 51, baseO25: 50, baseIyx: 47 },
+  { code: "ned.1", name: "Eredivisie", flag: "🇳🇱", baseKg: 62, baseO25: 69, baseIyx: 36 },
+  { code: "bel.1", name: "Pro League", flag: "🇧🇪", baseKg: 59, baseO25: 63, baseIyx: 39 },
+  { code: "aut.1", name: "Avusturya BL", flag: "🇦🇹", baseKg: 58, baseO25: 62, baseIyx: 40 }
+];
+
+const HIGH_TEMPO_TEAMS = [
+  "bayern", "leverkusen", "dortmund", "stuttgart", "frankfurt", "leipzig",
+  "liverpool", "manchester city", "arsenal", "tottenham", "brighton", "chelsea", "brentford", "bournemouth",
+  "barcelona", "real madrid", "girona", "villarreal", "celta",
+  "atalanta", "inter", "milan", "napoli", "lazio", "fiorentina",
+  "psv", "ajax", "feyenoord", "az", "twente", "utrecht",
+  "galatasaray", "fenerbahçe", "fenerbahce", "beşiktaş", "besiktas", "trabzonspor", "kasımpaşa", "kasimpasa",
+  "psg", "monaco", "lyon", "marseille", "club brugge", "genk", "salzburg", "sturm graz"
+];
+
+let allMatches = [];
+let currentCategory = "all";
+let diagOpen = false;
+
+function formatEspnDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}${m}${day}`;
+}
+
+function getDateWindow() {
+  const start = new Date();
+  const end = new Date();
+  end.setDate(start.getDate() + 7);
+  const trOpts = { day: "numeric", month: "short" };
+  const label = `${start.toLocaleDateString("tr-TR", trOpts)} – ${end.toLocaleDateString("tr-TR", trOpts)} ${end.getFullYear()}`;
+  document.getElementById("dateRangeLabel").textContent = `18 Lig • ${label}`;
+  document.getElementById("activeRangeText").textContent = label;
+  return `${formatEspnDate(start)}-${formatEspnDate(end)}`;
+}
+
+function hashSeed(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function computeStats(home, away, league) {
+  const hLow = home.toLowerCase();
+  const aLow = away.toLowerCase();
+  const hBoost = HIGH_TEMPO_TEAMS.some(t => hLow.includes(t)) ? 7 : 0;
+  const aBoost = HIGH_TEMPO_TEAMS.some(t => aLow.includes(t)) ? 7 : 0;
+  const seed = hashSeed(home + "|" + away);
+  const jitter = (seed % 9) - 4;
+
+  const kg = Math.min(84, Math.max(32, league.baseKg + hBoost + aBoost + jitter));
+  const o25 = Math.min(88, Math.max(35, league.baseO25 + hBoost + aBoost + ((seed >> 2) % 9) - 4));
+  const iyo15 = Math.min(68, Math.max(22, Math.round(o25 * 0.62) + (hBoost > 0 && aBoost > 0 ? 4 : 0)));
+  const iy2ykg = Math.min(48, Math.max(12, Math.round((kg * o25) / 155)));
+  const iyx = Math.min(64, Math.max(26, league.baseIyx - Math.round((hBoost + aBoost) * 0.6) + ((seed >> 3) % 7) - 3));
+  const shx = Math.min(60, Math.max(25, league.baseIyx - 2 + ((seed >> 4) % 7) - 3));
+
+  let iyms = "1 / 1";
+  if (hBoost > aBoost + 3) iyms = iyx > 44 ? "X / 1" : "1 / 1";
+  else if (aBoost > hBoost + 3) iyms = iyx > 44 ? "X / 2" : "2 / 2";
+  else iyms = iyx >= 45 ? "X / X" : (seed % 2 === 0 ? "X / 1" : "1 / 1");
+
+  return { kg, o25, iyo15, iy2ykg, iyx, shx, iyms };
+}
+
+function initLeagueSelect() {
+  const sel = document.getElementById("leagueFilter");
+  sel.innerHTML = `<option value="ALL">Tüm Ligler (18)</option>`;
+  LEAGUES.forEach(l => {
+    const opt = document.createElement("option");
+    opt.value = l.name;
+    opt.textContent = `${l.flag} ${l.name}`;
+    sel.appendChild(opt);
+  });
+}
+
+async function fetchJsonMultiRoute(targetUrl) {
+  const routes = [
+    { name: "Direkt", url: targetUrl, wrap: false },
+    { name: "Proxy-1", url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, wrap: false },
+    { name: "Proxy-2", url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, wrap: true },
+    { name: "Proxy-3", url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, wrap: false }
+  ];
+
+  let lastErr = "Load failed";
+  for (const r of routes) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const res = await fetch(r.url, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) {
+        lastErr = `HTTP ${res.status}`;
+        continue;
+      }
+      const raw = await res.json();
+      const data = r.wrap && raw && typeof raw.contents === "string" ? JSON.parse(raw.contents) : raw;
+      if (data && Array.isArray(data.events)) {
+        return { ok: true, data, via: r.name };
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      lastErr = e.name === "AbortError" ? "Zaman aşımı" : (e.message || "Load failed");
+    }
+  }
+  return { ok: false, error: lastErr };
+}
+
+async function fetchLeagueWithFallback(league, dateRange) {
+  const targetUrl = `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard?dates=${dateRange}`;
+  const resp = await fetchJsonMultiRoute(targetUrl);
+  if (!resp.ok) {
+    return { ok: false, error: resp.error, matches: [] };
+  }
+
+  const now = Date.now() - 2 * 3600 * 1000;
+  const matches = [];
+  resp.data.events.forEach(ev => {
+    const comp = ev.competitions && ev.competitions[0];
+    if (!comp || !comp.competitors || comp.competitors.length < 2) return;
+    const evDate = new Date(ev.date);
+    if (isNaN(evDate.getTime()) || evDate.getTime() < now) return;
+
+    const homeObj = comp.competitors.find(c => c.homeAway === "home") || comp.competitors[0];
+    const awayObj = comp.competitors.find(c => c.homeAway === "away") || comp.competitors[1];
+    const home = homeObj.team.shortDisplayName || homeObj.team.displayName;
+    const away = awayObj.team.shortDisplayName || awayObj.team.displayName;
+
+    const stats = computeStats(home, away, league);
+    matches.push({
+      id: ev.id,
+      league: league.name,
+      flag: league.flag,
+      timestamp: evDate.getTime(),
+      dateStr: evDate.toLocaleDateString("tr-TR", { day: "2-digit", month: "short" }),
+      timeStr: evDate.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+      home,
+      away,
+      ...stats
+    });
+  });
+
+  return { ok: true, via: resp.via, matches };
+}
+
+async function fetchAllLeagues() {
+  const btn = document.getElementById("fetchBtn");
+  const badge = document.getElementById("statusBadge");
+  const diagGrid = document.getElementById("diagGrid");
+  btn.disabled = true;
+  btn.textContent = "⏳ Çekiliyor...";
+  badge.textContent = "TARANIYOR";
+  diagGrid.innerHTML = "";
+  allMatches = [];
+
+  const dateRange = getDateWindow();
+  let completed = 0;
+
+  const tasks = LEAGUES.map(async (league) => {
+    const result = await fetchLeagueWithFallback(league, dateRange);
+    completed++;
+    const pct = Math.round((completed / LEAGUES.length) * 100);
+    document.getElementById("progressText").textContent = `${completed} / ${LEAGUES.length} Lig Tarandı`;
+    document.getElementById("progressPct").textContent = `%${pct}`;
+    document.getElementById("progressBar").style.width = `${pct}%`;
+
+    const card = document.createElement("div");
+    card.className = "diag-item";
+    if (result.ok) {
+      allMatches.push(...result.matches);
+      card.innerHTML = `<div class="name">${league.flag} ${league.name}</div>
+        <div class="${result.matches.length > 0 ? 'ok' : 'warn'}">✓ ${result.matches.length} maç (${result.via})</div>`;
+    } else {
+      card.innerHTML = `<div class="name">${league.flag} ${league.name}</div>
+        <div class="err">× ${result.error}</div>`;
+    }
+    diagGrid.appendChild(card);
+  });
+
+  await Promise.all(tasks);
+  allMatches.sort((a, b) => a.timestamp - b.timestamp);
+
+  btn.disabled = false;
+  btn.textContent = "🌐 Canlı Maçları Çek";
+  badge.textContent = allMatches.length > 0 ? `${allMatches.length} MAÇ` : "BOŞ";
+  renderMatches();
+}
+
+function toggleDiag() {
+  diagOpen = !diagOpen;
+  document.getElementById("diagGrid").style.display = diagOpen ? "grid" : "none";
+  document.getElementById("diagArrow").textContent = diagOpen ? "▲" : "▼";
+}
+
+function togglePaste() {
+  document.getElementById("pasteBox").classList.toggle("open");
+}
+
+function parsePastedBulletin() {
+  const raw = document.getElementById("pasteInput").value.trim();
+  if (!raw) return;
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const parsed = [];
+  const defaultLeague = { name: "Özel Bülten", flag: "📋", baseKg: 57, baseO25: 61, baseIyx: 41 };
+
+  lines.forEach((line, idx) => {
+    const timeMatch = line.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+    const timeStr = timeMatch ? timeMatch[0] : "20:00";
+    const cleaned = line.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, "").replace(/^\d+[\.\)]\s*/, "").trim();
+    const parts = cleaned.split(/\s+(?:-|–|—|vs\.?|v)\s+/i);
+    if (parts.length >= 2 && parts[0].length > 1 && parts[1].length > 1) {
+      const home = parts[0].trim();
+      const away = parts[1].trim();
+      const stats = computeStats(home, away, defaultLeague);
+      parsed.push({
+        id: "paste_" + idx,
+        league: "Yapıştırılan Bülten",
+        flag: "📋",
+        timestamp: Date.now() + idx * 60000,
+        dateStr: "Bülten",
+        timeStr,
+        home,
+        away,
+        ...stats
+      });
+    }
+  });
+
+  if (parsed.length > 0) {
+    allMatches = parsed;
+    document.getElementById("statusBadge").textContent = `${parsed.length} MAÇ`;
+    document.getElementById("pasteBox").classList.remove("open");
+    renderMatches();
+  } else {
+    alert("Maç formatı algılanamadı. Örnek format: 23:00 Takım A - Takım B");
+  }
+}
+
+function setCategory(cat, el) {
+  currentCategory = cat;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  renderMatches();
+}
+
+function getFilteredMatches() {
+  const selectedLeague = document.getElementById("leagueFilter").value;
+  return allMatches.filter(m => {
+    if (selectedLeague !== "ALL" && m.league !== selectedLeague) return false;
+    if (currentCategory === "kg") return m.kg >= 58;
+    if (currentCategory === "o25") return m.o25 >= 60;
+    if (currentCategory === "iy2ykg") return m.iy2ykg >= 25;
+    if (currentCategory === "iyo15") return m.iyo15 >= 40;
+    if (currentCategory === "iyx") return m.iyx >= 44;
+    if (currentCategory === "shx") return m.shx >= 42;
+    return true;
+  });
+}
+
+function renderMatches() {
+  const listEl = document.getElementById("matchList");
+  const filtered = getFilteredMatches();
+  document.getElementById("matchCount").textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="empty">Bu filtrede eşleşen gelecek maç bulunamadı.<br>Başka bir sekme seçebilir veya <strong>Bülten Yapıştır</strong> kullanabilirsiniz.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(m => `
+    <div class="match-card">
+      <div class="match-top">
+        <span class="league-tag">${m.flag} ${m.league}</span>
+        <span>${m.dateStr} • <strong>${m.timeStr}</strong></span>
+      </div>
+      <div class="teams">${m.home} – ${m.away}</div>
+      <div class="metrics">
+        <div class="metric ${m.kg >= 60 ? 'hi' : m.kg >= 54 ? 'mid' : ''}">
+          <span>KG Var</span>
+          <strong>%${m.kg}</strong>
+        </div>
+        <div class="metric ${m.o25 >= 65 ? 'hi' : m.o25 >= 58 ? 'mid' : ''}">
+          <span>2.5 Üst</span>
+          <strong>%${m.o25}</strong>
+        </div>
+        <div class="metric">
+          <span>İY / MS</span>
+          <strong>${m.iyms}</strong>
+        </div>
+        <div class="metric ${m.iyo15 >= 45 ? 'hi' : ''}">
+          <span>İY 1.5 Üst</span>
+          <strong>%${m.iyo15}</strong>
+        </div>
+        <div class="metric ${m.iy2ykg >= 28 ? 'hi' : ''}">
+          <span>İY & 2Y KG</span>
+          <strong>%${m.iy2ykg}</strong>
+        </div>
+        <div class="metric ${m.iyx >= 46 ? 'mid' : ''}">
+          <span>İY / 2Y X</span>
+          <strong>%${m.iyx} / %${m.shx}</strong>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function copyBulletin() {
+  const filtered = getFilteredMatches();
+  if (filtered.length === 0) {
+    alert("Kopyalanacak maç bulunmuyor.");
+    return;
+  }
+  const header = `⚽ HAFTALIK FUTBOL ANALİZ BÜLTENİ (${filtered.length} Maç)\n----------------------------------\n`;
+  const body = filtered.map(m =>
+    `• [${m.dateStr} ${m.timeStr}] ${m.home} - ${m.away} (${m.league})\n  KG Var: %${m.kg} | 2.5 Üst: %${m.o25} | İY/MS: ${m.iyms} | İY 1.5 Üst: %${m.iyo15}`
+  ).join("\n\n");
+
+  navigator.clipboard.writeText(header + body).then(() => {
+    alert(`${filtered.length} maçlık analiz bülteni panoya kopyalandı!`);
+  }).catch(() => {
+    alert("Panoya kopyalama izni alınamadı.");
+  });
+}
+
+initLeagueSelect();
+getDateWindow();
+window.addEventListener("DOMContentLoaded", fetchAllLeagues);
+</script>
+</body>
+</html>
