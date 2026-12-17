@@ -45,7 +45,7 @@ textarea{width:100%;min-height:95px;background:#0b1120;color:var(--t);border:1px
   <button class="bs" onclick="pb.style.display=pb.style.display=='block'?'none':'block'">📋 Bülten Yapıştır</button>
 </div>
 <div class="pnl" id="pb" style="display:none">
-  <textarea id="pi" placeholder="23:00 Takım A - Takım B"></textarea>
+  <textarea id="pi" placeholder="23:00 Takım A - Takım B veya alt alta çift tekrarlı liste yapıştırın"></textarea>
   <button class="bp" style="width:100%" onclick="prs()">⚡ Bülteni Analiz Et</button>
 </div>
 <div class="pnl">
@@ -67,9 +67,9 @@ textarea{width:100%;min-height:95px;background:#0b1120;color:var(--t);border:1px
 <div id="ml"><div class="emp">Maçları çekmek için <strong>Canlı Maçları Çek</strong> butonuna basın.</div></div>
 <div class="bb"><strong id="mc">0 maç</strong><button class="bp" style="flex:1" onclick="cp()">📤 Bülteni Kopyala (WhatsApp)</button></div>
 <script>
-  const L=[
+const L=[
 ["uefa.champions","Şampiyonlar Ligi","🏆",58,64,38],["uefa.europa.conf","Konferans Ligi","🇪🇺",55,60,40],["tur.1","Süper Lig","🇹🇷",57,61,41],
-["eng.1","Premier League","🏴󠁧󠁢󠁥󠁮󠁧󠁿",60,66,37],["eng.2","Championship","🏴󠁧󠁢󠁥󠁮󠁧󠁿",54,55,44],["eng.3","League One","🏴󠁧󠁢󠁥󠁮󠁧󠁿",53,54,43],["eng.4","League Two","🏴󠁧󠁢󠁥󠁮󠁧󠁿",52,52,45],
+["eng.1","Premier League","🇬🇧",60,66,37],["eng.2","Championship","🇬🇧",54,55,44],["eng.3","League One","🇬🇧",53,54,43],["eng.4","League Two","🇬🇧",52,52,45],
 ["ger.1","Bundesliga","🇩🇪",63,70,35],["ger.2","2. Bundesliga","🇩🇪",61,67,38],["esp.1","La Liga","🇪🇸",50,51,46],["esp.2","La Liga 2","🇪🇸",46,44,49],
 ["fra.1","Ligue 1","🇫🇷",55,58,42],["fra.2","Ligue 2","🇫🇷",48,47,48],["ita.1","Serie A","🇮🇹",54,56,44],["ita.2","Serie B","🇮🇹",51,50,47],
 ["ned.1","Eredivisie","🇳🇱",62,69,36],["bel.1","Pro League","🇧🇪",59,63,39],["aut.1","Avusturya BL","🇦🇹",58,62,40]
@@ -134,13 +134,32 @@ async function run(force){
 }
 function clr(){Object.keys(localStorage).filter(k=>k.startsWith(CP)).forEach(k=>localStorage.removeItem(k));run(true)}
 function prs(){
-  let lines=pi.value.trim().split(/\r?\n/).filter(Boolean),out=[];
-  lines.forEach((ln,i)=>{
-    let tm=(ln.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/)||["20:00"])[0];
-    let p=ln.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,"").replace(/^\d+[\.\)]\s*/,"").split(/\s+(?:-|–|vs\.?)\s+/i);
-    if(p.length>=2)out.push({lg:"Özel Bülten",fl:"📋",ts:Date.now()+i*6e4,ds:"Bülten",tm,hn:p[0].trim(),an:p[1].trim(),...stat(p[0],p[1],["","","",57,61,41])});
-  });
-  if(out.length){M=out;st.textContent=M.length+" MAÇ";pb.style.display="none";rnd()}else alert("Format: 23:00 Takım A - Takım B");
+  let lines=pi.value.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[];
+  if(lines.some(l=>/\s+(?:-|–|vs\.?)\s+/i.test(l))){
+    lines.forEach((ln,i)=>{
+      let tm=(ln.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/)||["20:00"])[0];
+      let p=ln.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,"").replace(/^\d+[\.\)]\s*/,"").split(/\s+(?:-|–|vs\.?)\s+/i);
+      if(p.length>=2)out.push({lg:"Özel Bülten",fl:"📋",ts:Date.now()+i*6e4,ds:"Bülten",tm,hn:p[0].trim(),an:p[1].trim(),...stat(p[0],p[1],["","","",57,61,41])});
+    });
+  }else{
+    let curTm="20:00",teams=[],i=0;
+    const flush=()=>{
+      let u=teams.filter((t,idx)=>idx===0||t.toLowerCase()!==teams[idx-1].toLowerCase());
+      if(u.length>=2){
+        for(let k=0;k+1<u.length;k+=2){
+          out.push({lg:"Özel Bülten",fl:"📋",ts:Date.now()+i*6e4,ds:"Bülten",tm:curTm,hn:u[k],an:u[k+1],...stat(u[k],u[k+1],["","","",57,61,41])});i++;
+        }
+      }
+      teams=[];
+    };
+    lines.forEach(ln=>{
+      let m=ln.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+      if(m){flush();curTm=m[0];}else teams.push(ln);
+    });
+    flush();
+  }
+  if(out.length){M=out;st.textContent=M.length+" MAÇ";pb.style.display="none";rnd()}
+  else alert("Maç bulunamadı. Örnek: 23:00 Takım A - Takım B");
 }
 function sc(c,el){CAT=c;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));el.classList.add("active");rnd()}
 function flt(){
