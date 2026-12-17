@@ -41,7 +41,7 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
 </head>
 <body>
 <div class="hd">
-  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik</h1><p class="sub" id="dr">Kupa/Lig • Sıra • EV + Odds API</p></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik</h1><p class="sub" id="dr">16 Lig • Kupa/Lig • Sıra • EV</p></div></div>
   <div class="bdg" id="st">HAZIR</div>
 </div>
 <div class="act">
@@ -53,7 +53,7 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
   <button class="bp" style="width:100%" onclick="prs()">⚡ Bülteni Analiz Et</button>
 </div>
 <div class="pnl">
-  <div class="ph"><span id="pt">0 / 12 Lig</span><div style="display:flex;align-items:center;gap:6px"><span id="pp">%0</span><button class="bw" onclick="clr()">🔄 Yenile</button></div></div>
+  <div class="ph"><span id="pt">0 / 16 Lig</span><div style="display:flex;align-items:center;gap:6px"><span id="pp">%0</span><button class="bw" onclick="clr()">🔄 Yenile</button></div></div>
   <div class="bar"><div class="fill" id="pf"></div></div>
   <div class="fl" style="margin:0;cursor:pointer" onclick="dg.style.display=dg.style.display=='grid'?'none':'grid'"><span>📡 API Tarama & Kota Raporu (Dokun)</span><span id="ci">▼</span></div>
   <div class="dg" id="dg"></div>
@@ -70,7 +70,7 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
   <button class="tab" onclick="sc('iyx',this)">⚖️ İY X</button>
   <button class="tab" onclick="sc('shx',this)">⏱️ 2Y X</button>
 </div>
-<div class="fl"><span id="ar">Kupa/Lig & EV Filtreli</span><select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler</option></select></div>
+<div class="fl"><span id="ar">16 Lig • Kupa/Lig & EV</span><select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler (16)</option></select></div>
 <div id="ml"><div class="emp">Canlı oranları, kupa/lig ayrımını ve EV analizini başlatmak için <strong>Oran & Maçları Çek</strong> butonuna basın.</div></div>
 <div class="bb"><strong id="mc">0 maç</strong><button class="bp" style="flex:1" onclick="cp()">📤 Bülteni Kopyala (WhatsApp)</button></div>
 <script>
@@ -87,10 +87,14 @@ const L=[
 ["soccer_spain_la_liga","La Liga","🇪🇸",50,51,46,false],
 ["soccer_italy_serie_a","Serie A","🇮🇹",54,56,44,false],
 ["soccer_france_ligue_one","Ligue 1","🇫🇷",55,58,42,false],
-["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",62,69,36,false]
+["soccer_france_ligue_two","Ligue 2","🇫🇷",48,47,48,false],
+["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",62,69,36,false],
+["soccer_netherlands_eerste_divisie","Eerste Divisie","🇳🇱",60,66,37,false],
+["soccer_belgium_first_div","Pro League","🇧🇪",59,63,39,false],
+["soccer_switzerland_superleague","İsviçre SL","🇨🇭",60,65,37,false]
 ];
-const HT=["bayern","leverkusen","dortmund","stuttgart","frankfurt","leipzig","liverpool","manchester city","arsenal","tottenham","brighton","chelsea","barcelona","real madrid","girona","atalanta","inter","milan","napoli","psv","ajax","feyenoord","az","galatasaray","fenerbahçe","fenerbahce","beşiktaş","besiktas","trabzonspor","psg","monaco","lyon","marseille"];
-let M=[],CAT="all";const CP="odds_cache_v3_";
+const HT=["bayern","leverkusen","dortmund","stuttgart","frankfurt","leipzig","liverpool","manchester city","arsenal","tottenham","brighton","chelsea","barcelona","real madrid","girona","atalanta","inter","milan","napoli","psv","ajax","feyenoord","az","galatasaray","fenerbahçe","fenerbahce","beşiktaş","besiktas","trabzonspor","psg","monaco","lyon","marseille","club brugge","anderlecht","young boys","basel"];
+let M=[],CAT="all";const CP="odds_cache_v4_";
 L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
 function detectCup(txt,lgFlag){
@@ -114,7 +118,7 @@ function blend(hRaw,aRaw,l,od,extraText=""){
   let ab=HT.some(x=>a.toLowerCase().includes(x))?6:0;
   let rankShift=0;
   if(!isCup && hObj.rank && aObj.rank){
-    let diff=aObj.rank-hObj.rank; // pozitifse ev sahibi tabloda daha üstte
+    let diff=aObj.rank-hObj.rank;
     rankShift=Math.max(-10,Math.min(10,Math.round(diff*0.7)));
   }
 
@@ -189,7 +193,7 @@ async function run(force){
   let td=new Date().toISOString().slice(0,10),ck=CP+td;
   if(!force){
     let c=localStorage.getItem(ck);
-    if(c){try{let p=JSON.parse(c);M=p.m||[];if(M.length){st.textContent=M.length+" MAÇ";pt.textContent="12 / 12 Lig (Önbellek)";pp.textContent="%100";pf.style.width="100%";ci.textContent="Hafıza: "+p.t+" ▼";rnd();return}}catch(e){}}
+    if(c){try{let p=JSON.parse(c);M=p.m||[];if(M.length){st.textContent=M.length+" MAÇ";pt.textContent=L.length+" / "+L.length+" Lig (Önbellek)";pp.textContent="%100";pf.style.width="100%";ci.textContent="Hafıza: "+p.t+" ▼";rnd();return}}catch(e){}}
   }
   fb.disabled=1;fb.textContent="⏳ Çekiliyor...";st.textContent="TARANIYOR";dg.innerHTML="";M=[];
   let done=0,rem="-";
