@@ -57,6 +57,8 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
 </div>
 <div class="tabs" id="tb">
   <button class="tab active" onclick="sc('all',this)">🔥 Tümü</button>
+  <button class="tab" onclick="sc('kg_o25',this)">🎯 KG Var & 2.5 Üst</button>
+  <button class="tab" onclick="sc('kgy_u25',this)">🛡️ KG Yok & 2.5 Alt</button>
   <button class="tab" onclick="sc('kg',this)">⚽ KG Var (%58+)</button>
   <button class="tab" onclick="sc('o25',this)">📈 2.5 Üst (%60+)</button>
   <button class="tab" onclick="sc('iy2ykg',this)">💥 İY & 2Y KG</button>
@@ -84,7 +86,7 @@ const L=[
 ["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",62,69,36]
 ];
 const HT=["bayern","leverkusen","dortmund","stuttgart","frankfurt","leipzig","liverpool","manchester city","arsenal","tottenham","brighton","chelsea","barcelona","real madrid","girona","atalanta","inter","milan","napoli","psv","ajax","feyenoord","az","galatasaray","fenerbahçe","fenerbahce","beşiktaş","besiktas","trabzonspor","psg","monaco","lyon","marseille"];
-let M=[],CAT="all";const CP="odds_cache_v1_";
+let M=[],CAT="all";const CP="odds_cache_v2_";
 L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
 function blend(h,a,l,od){
@@ -199,13 +201,25 @@ function prs(){
 
 function sc(c,el){CAT=c;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));el.classList.add("active");rnd()}
 function flt(){
-  return M.filter(m=>(lf.value=="ALL"||m.lg==lf.value)&&(CAT=="all"||(CAT=="kg"&&m.kg>=58)||(CAT=="o25"&&m.o25>=60)||(CAT=="iy2ykg"&&m.iy2ykg>=25)||(CAT=="iyo15"&&m.iyo15>=40)||(CAT=="iyx"&&m.iyx>=40)||(CAT=="shx"&&m.shx>=38)));
+  return M.filter(m=>(lf.value=="ALL"||m.lg==lf.value)&&(
+    CAT=="all"||
+    (CAT=="kg_o25"&&m.kg>=58&&m.o25>=60)||
+    (CAT=="kgy_u25"&&m.kg<50&&m.o25<50)||
+    (CAT=="kg"&&m.kg>=58)||
+    (CAT=="o25"&&m.o25>=60)||
+    (CAT=="iy2ykg"&&m.iy2ykg>=25)||
+    (CAT=="iyo15"&&m.iyo15>=40)||
+    (CAT=="iyx"&&m.iyx>=40)||
+    (CAT=="shx"&&m.shx>=38)
+  ));
 }
 function rnd(){
   let f=flt();mc.textContent=f.length+" maç";
   ml.innerHTML=f.length?f.map(m=>{
     let os=m.od?`<div class="od">MS: ${m.od.h||'-'} / ${m.od.d||'-'} / ${m.od.a||'-'} &nbsp;|&nbsp; 2.5 Ü/A: ${m.od.o25||'-'} / ${m.od.u25||'-'}</div>`:"";
-    return `<div class="mc"><div class="mt"><span class="lt">${m.fl} ${m.lg}</span><span>${m.ds} • <b>${m.tm}</b></span></div><div class="tm">${m.hn} – ${m.an}</div>${os}<div class="mx"><div class="m ${m.kg>=60?'hi':m.kg>=54?'md':''}"><span>KG Var</span><strong>%${m.kg}</strong></div><div class="m ${m.o25>=65?'hi':m.o25>=58?'md':''}"><span>2.5 Üst</span><strong>%${m.o25}</strong></div><div class="m"><span>İY/MS</span><strong>${m.iyms}</strong></div><div class="m ${m.iyo15>=42?'hi':''}"><span>İY 1.5 Üst</span><strong>%${m.iyo15}</strong></div><div class="m ${m.iy2ykg>=26?'hi':''}"><span>İY&2Y KG</span><strong>%${m.iy2ykg}</strong></div><div class="m ${m.iyx>=42?'md':''}"><span>İY/2Y X</span><strong>%${m.iyx}/%${m.shx}</strong></div></div></div>`;
+    let kgy=100-m.kg,u25=100-m.o25;
+    let comboTag=CAT=="kgy_u25"?`<div class="od">KG Yok: %${kgy} &nbsp;|&nbsp; 2.5 Alt: %${u25}</div>`:"";
+    return `<div class="mc"><div class="mt"><span class="lt">${m.fl} ${m.lg}</span><span>${m.ds} • <b>${m.tm}</b></span></div><div class="tm">${m.hn} – ${m.an}</div>${os}${comboTag}<div class="mx"><div class="m ${m.kg>=60?'hi':m.kg>=54?'md':''}"><span>KG Var / Yok</span><strong>%${m.kg} / %${kgy}</strong></div><div class="m ${m.o25>=65?'hi':m.o25>=58?'md':''}"><span>2.5 Üst / Alt</span><strong>%${m.o25} / %${u25}</strong></div><div class="m"><span>İY/MS</span><strong>${m.iyms}</strong></div><div class="m ${m.iyo15>=42?'hi':''}"><span>İY 1.5 Üst</span><strong>%${m.iyo15}</strong></div><div class="m ${m.iy2ykg>=26?'hi':''}"><span>İY&2Y KG</span><strong>%${m.iy2ykg}</strong></div><div class="m ${m.iyx>=42?'md':''}"><span>İY/2Y X</span><strong>%${m.iyx}/%${m.shx}</strong></div></div></div>`;
   }).join(""):`<div class="emp">Eşleşen maç bulunamadı.</div>`;
 }
 function cp(){
