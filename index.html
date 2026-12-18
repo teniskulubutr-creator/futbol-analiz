@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Pro Oran + İstatistik Analiz v10</title>
+<title>Pro Oran + İstatistik Analiz v11</title>
 <style>
 :root{--bg:#090d16;--c:#111827;--c2:#182235;--b:#243047;--t:#f3f4f6;--m:#9ca3af;--g:#10b981;--a:#f59e0b;--r:#ef4444;--p:#8b5cf6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,7 +47,7 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
 </head>
 <body>
 <div class="hd">
-  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik v10</h1><p class="sub" id="dr">16 Lig • MS/KG/2.5 Sıralama • Takip</p></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik v11</h1><p class="sub" id="dr">16 Lig • Dengeli KG • MS/KG/2.5 • Takip</p></div></div>
   <div class="bdg" id="st">HAZIR</div>
 </div>
 <div class="act">
@@ -87,7 +87,7 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
   <button class="tab" onclick="sc('shx',this)">⏱️ 2Y X</button>
 </div>
 <div class="fl">
-  <span id="ar">16 Lig • Kalibre Edilmiş</span>
+  <span id="ar">16 Lig • KG Dengelendi</span>
   <div style="display:flex;gap:5px;align-items:center">
     <select id="sf" onchange="rnd()" style="display:none">
       <option value="time">Saat Sırası</option>
@@ -103,26 +103,26 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
 <script>
 const API_KEY="9b3fb067552b266cd562a182521fcc7b";
 const L=[
-["soccer_uefa_champs_league","Şampiyonlar Ligi","🏆",58,64,38,true],
-["soccer_uefa_europa_league","Avrupa Ligi","🇪🇺",56,61,39,true],
-["soccer_uefa_europa_conference_league","Konferans Ligi","🇪🇺",55,60,40,true],
-["soccer_turkey_super_league","Süper Lig","🇹🇷",57,61,41,false],
-["soccer_epl","Premier League","🇬🇧",60,66,37,false],
-["soccer_efl_champ","Championship","🇬🇧",54,55,44,false],
-["soccer_germany_bundesliga","Bundesliga","🇩🇪",63,70,35,false],
-["soccer_germany_bundesliga2","2. Bundesliga","🇩🇪",61,67,38,false],
-["soccer_spain_la_liga","La Liga","🇪🇸",50,51,46,false],
-["soccer_italy_serie_a","Serie A","🇮🇹",54,56,44,false],
-["soccer_france_ligue_one","Ligue 1","🇫🇷",55,58,42,false],
-["soccer_france_ligue_two","Ligue 2","🇫🇷",48,47,48,false],
-["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",62,69,36,false],
-["soccer_netherlands_eerste_divisie","Eerste Divisie","🇳🇱",60,66,37,false],
-["soccer_belgium_first_div","Pro League","🇧🇪",59,63,39,false],
-["soccer_switzerland_superleague","İsviçre SL","🇨🇭",60,65,37,false]
+["soccer_uefa_champs_league","Şampiyonlar Ligi","🏆",54,60,38,true],
+["soccer_uefa_europa_league","Avrupa Ligi","🇪🇺",52,58,39,true],
+["soccer_uefa_europa_conference_league","Konferans Ligi","🇪🇺",51,57,40,true],
+["soccer_turkey_super_league","Süper Lig","🇹🇷",52,57,41,false],
+["soccer_epl","Premier League","🇬🇧",55,62,37,false],
+["soccer_efl_champ","Championship","🇬🇧",50,53,44,false],
+["soccer_germany_bundesliga","Bundesliga","🇩🇪",58,66,35,false],
+["soccer_germany_bundesliga2","2. Bundesliga","🇩🇪",56,63,38,false],
+["soccer_spain_la_liga","La Liga","🇪🇸",46,49,46,false],
+["soccer_italy_serie_a","Serie A","🇮🇹",49,53,44,false],
+["soccer_france_ligue_one","Ligue 1","🇫🇷",50,55,42,false],
+["soccer_france_ligue_two","Ligue 2","🇫🇷",44,46,48,false],
+["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",57,65,36,false],
+["soccer_netherlands_eerste_divisie","Eerste Divisie","🇳🇱",55,62,37,false],
+["soccer_belgium_first_div","Pro League","🇧🇪",54,60,39,false],
+["soccer_switzerland_superleague","İsviçre SL","🇨🇭",55,61,37,false]
 ];
 const HT=["bayern","leverkusen","dortmund","stuttgart","frankfurt","leipzig","liverpool","manchester city","arsenal","tottenham","brighton","chelsea","barcelona","real madrid","girona","atalanta","inter","milan","napoli","psv","ajax","feyenoord","az","galatasaray","fenerbahçe","fenerbahce","beşiktaş","besiktas","trabzonspor","psg","monaco","lyon","marseille","club brugge","anderlecht","young boys","basel"];
 let M=[],CAT="all";
-const CP="odds_cache_v10_",RK="odds_results_v1_";
+const CP="odds_cache_v11_",RK="odds_results_v1_";
 L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
 function getRes(){try{return JSON.parse(localStorage.getItem(RK)||"{}")}catch(e){return{}}}
@@ -149,35 +149,38 @@ function blend(hRaw,aRaw,l,od,extraText=""){
   let hObj=extractRankAndClean(hRaw),aObj=extractRankAndClean(aRaw);
   let h=hObj.clean,a=aObj.clean;
   let isCup=detectCup(l[1]+" "+extraText+" "+hRaw+" "+aRaw,Boolean(l[6]));
-  let hb=HT.some(x=>h.toLowerCase().includes(x))?6:0,ab=HT.some(x=>a.toLowerCase().includes(x))?6:0;
+  let hHit=HT.some(x=>h.toLowerCase().includes(x)),aHit=HT.some(x=>a.toLowerCase().includes(x));
+  let htBonus=(hHit&&aHit)?5:(hHit||aHit)?3:0;
   let rankShift=(!isCup&&hObj.rank&&aObj.rank)?Math.max(-10,Math.min(10,Math.round((aObj.rank-hObj.rank)*0.7))):0;
   let sd=0;for(let i=0;i<(h+a).length;i++)sd=((sd<<5)-sd+(h+a).charCodeAt(i))|0;sd=Math.abs(sd);
 
-  let baseKg=Math.min(82,Math.max(30,l[3]+hb+ab+(isCup?-3:0)+(sd%7)-3));
-  let baseO25=Math.min(86,Math.max(32,l[4]+hb+ab+(isCup?-2:0)+((sd>>2)%7)-3));
+  let baseKg=Math.min(76,Math.max(24,l[3]+htBonus+(isCup?-4:0)+(sd%7)-3));
+  let baseO25=Math.min(84,Math.max(28,l[4]+htBonus+(isCup?-2:0)+((sd>>2)%7)-3));
   let o25P=baseO25,kgP=baseKg,hP=42+rankShift,dP=28,aP=30-rankShift,evPct=0,bestPick="2.5 Üst";
 
   if(od){
-    if(od.o25&&od.u25){
-      let invO=1/od.o25,invU=1/od.u25,rawO=Math.round((invO/(invO+invU))*100);
-      o25P=Math.round(rawO*0.75+baseO25*0.25);
-      let kgMarketProxy=Math.min(78,Math.max(34,Math.round(rawO*0.84+6)));
-      kgP=Math.round(kgMarketProxy*0.55+baseKg*0.45);
-      let eO=(o25P/100)*od.o25-1,eU=((100-o25P)/100)*od.u25-1;
-      if(eO>=eU){evPct=Math.round(eO*100);bestPick="2.5 Üst";}else{evPct=Math.round(eU*100);bestPick="2.5 Alt";}
-    }
     if(od.h&&od.d&&od.a){
       let s=1/od.h+1/od.d+1/od.a;
       hP=Math.max(10,Math.min(80,Math.round((1/od.h/s)*100+rankShift)));
       aP=Math.max(10,Math.min(80,Math.round((1/od.a/s)*100-rankShift)));
       dP=Math.max(10,100-hP-aP);
     }
+    let favGap=Math.abs(hP-aP);
+    let oneSidedPenalty=favGap>=35?8:favGap>=22?4:0;
+    if(od.o25&&od.u25){
+      let invO=1/od.o25,invU=1/od.u25,rawO=Math.round((invO/(invO+invU))*100);
+      o25P=Math.round(rawO*0.75+baseO25*0.25);
+      let kgMarketProxy=Math.min(74,Math.max(22,Math.round(rawO*0.78-4-oneSidedPenalty)));
+      kgP=Math.min(78,Math.max(24,Math.round(kgMarketProxy*0.6+baseKg*0.4)));
+      let eO=(o25P/100)*od.o25-1,eU=((100-o25P)/100)*od.u25-1;
+      if(eO>=eU){evPct=Math.round(eO*100);bestPick="2.5 Üst";}else{evPct=Math.round(eU*100);bestPick="2.5 Alt";}
+    }
   }
   let iyo15=Math.min(68,Math.max(20,Math.round(o25P*(isCup?0.56:0.61))));
   let iyu15=100-iyo15;
-  let iykg=Math.min(44,Math.max(12,Math.round((kgP*iyo15)/92)));
+  let iykg=Math.min(42,Math.max(10,Math.round((kgP*iyo15)/98)));
   let iykgy=100-iykg;
-  let iy2ykg=Math.min(46,Math.max(10,Math.round((kgP*o25P)/162)));
+  let iy2ykg=Math.min(44,Math.max(8,Math.round((kgP*o25P)/170)));
   let iyx=Math.min(62,Math.max(24,Math.round(dP*0.65+(100-o25P)*0.45+(isCup?5:0))));
   let shx=Math.min(58,Math.max(22,iyx-2));
   let iyms=isCup&&iyx>=42?"X / X":hP>=aP+18?(iyx>=40?"X / 1":"1 / 1"):aP>=hP+18?(iyx>=40?"X / 2":"2 / 2"):(dP>=30||iyx>=42?"X / X":"X / 1");
@@ -234,7 +237,7 @@ function prs(){
   let raw=pi.value.trim();if(!raw)return alert("Lütfen bülten metnini yapıştırın.");
   let lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[],curTm="20:00",teams=[],i=0;
   const pushMatch=(h,a,tm,extra="")=>{
-    let b=blend(h,a,["","","",57,61,41,false],null,extra);
+    let b=blend(h,a,["","","",52,57,41,false],null,extra);
     out.push({lg:b.isCup?"Kupa / Eleme":"Özel Bülten",fl:b.isCup?"🏆":"📋",ts:Date.now()+i*6e4,ds:"Bülten",tm,od:null,...b});i++;
   };
   const flush=()=>{
@@ -300,7 +303,7 @@ function cp(){
     if(CAT==="ms_kg_o25")return`• [${m.tm}] ${m.hn} - ${m.an} | MS:%${m.hP}/%${m.dP}/%${m.aP} | KG V/Y:%${m.kg}/%${kgy} | 2.5 Ü/A:%${m.o25}/%${u25}`;
     return`• [${m.isCup?'KUPA':'LİG'} | ${m.tm}] ${m.hn} - ${m.an} | KG:%${m.kg} | İY-KG:%${m.iykg} | 2.5Ü:%${m.o25} | İY/MS:${m.iyms} | ${m.stake}`;
   });
-  navigator.clipboard.writeText(`⚡ PRO ANALİZ v10 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
+  navigator.clipboard.writeText(`⚡ PRO ANALİZ v11 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
 }
 window.addEventListener("DOMContentLoaded",()=>{renderSummary();run(false)});
 </script>
