@@ -1,369 +1,650 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Pro Oran + İstatistik Analiz v15</title>
-<style>
-:root{--bg:#090d16;--c:#111827;--c2:#182235;--b:#243047;--t:#f3f4f6;--m:#9ca3af;--g:#10b981;--a:#f59e0b;--r:#ef4444;--p:#8b5cf6}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;padding:12px 10px 88px;background:var(--bg);color:var(--t);font-family:-apple-system,sans-serif;font-size:13px}
-.hd,.ph,.fl,.bb,.mt,.res-bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.hd{margin-bottom:10px}.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;font-size:18px}
-h1{margin:0;font-size:15px}.sub{margin:1px 0 0;font-size:11px;color:var(--m)}
-.bdg{padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(16,185,129,.15);color:var(--g);border:1px solid rgba(16,185,129,.35)}
-.act{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:6px;margin-bottom:10px}
-button{border:0;border-radius:11px;padding:10px 7px;font-size:12px;font-weight:700;cursor:pointer;color:var(--t)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.bp{background:var(--g);color:#fff}.bs{background:var(--c2);border:1px solid var(--b)}.bw{background:rgba(245,158,11,.15);color:var(--a);border:1px solid rgba(245,158,11,.35);padding:5px 8px;font-size:11px;border-radius:8px}
-.pnl{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:10px}
-.bar{height:6px;background:#1f2937;border-radius:99px;overflow:hidden;margin:6px 0}.fill{height:100%;width:0;background:var(--g);transition:width .2s}
-.dg{display:none;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}.di{background:var(--c2);border:1px solid var(--b);border-radius:8px;padding:6px;font-size:11px}
-.ok{color:var(--g);font-weight:700}.er{color:var(--r);font-weight:700}.wn{color:var(--a);font-weight:700}
-textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px solid var(--b);border-radius:9px;padding:8px;font-size:12px;margin-bottom:7px}
-.tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:5px;margin-bottom:8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{background:var(--c);color:var(--m);border:1px solid var(--b);padding:7px 10px;border-radius:9px;font-size:11px;white-space:nowrap;flex-shrink:0}
-.tab.active{background:rgba(16,185,129,.16);color:var(--g);border-color:var(--g)}
-.fl{margin-bottom:8px;font-size:11px;color:var(--m)}select{background:var(--c);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:5px 7px;font-size:12px}
-.mc{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:8px}
-.lt{background:var(--c2);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700;color:#d1d5db}
-.tag-cup{background:rgba(245,158,11,.15);color:var(--a);border:1px solid rgba(245,158,11,.35);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700}
-.tag-lg{background:rgba(16,185,129,.12);color:var(--g);border:1px solid rgba(16,185,129,.3);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700}
-.tag-val{background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.45);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800}
-.tm{font-size:14px;font-weight:800;margin:5px 0 4px;color:#fff}
-.od{font-size:10px;color:var(--a);margin-bottom:6px;font-weight:700;line-height:1.4}
-.pct-strip{background:#0b1120;border:1px solid var(--b);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:11px;line-height:1.45;color:#e5e7eb}
-.pct-strip b{color:var(--g)}
-.mx{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.m{background:var(--c2);border-radius:7px;padding:5px;text-align:center}.m span{display:block;font-size:10px;color:var(--m)}.m strong{font-size:11.5px}.hi strong{color:var(--g)}.md strong{color:var(--a)}
-.res-bar{margin-top:7px;padding-top:7px;border-top:1px solid var(--b);font-size:11px}
-.rb{padding:4px 8px;border-radius:7px;font-size:10px;font-weight:700;background:var(--c2);border:1px solid var(--b)}
-.rb.hit{background:rgba(16,185,129,.2);color:var(--g);border-color:var(--g)}
-.rb.miss{background:rgba(239,68,68,.2);color:#fca5a5;border-color:var(--r)}
-.emp{text-align:center;padding:24px 12px;color:var(--m);background:var(--c);border:1px dashed var(--b);border-radius:12px}
-.bb{position:fixed;bottom:0;left:0;right:0;background:rgba(9,13,22,.95);border-top:1px solid var(--b);padding:9px 10px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Canlı Oran Tahmin Botu — İY/2Y KG & Muhtemel Skor</title>
+  <meta name="theme-color" content="#090d16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Canlı Oran Botu" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090d16'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%2310b981' stroke-width='8' stroke-opacity='0.35'/%3E%3Ccircle cx='64' cy='64' r='26' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%2310b981'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23090d16'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%2310b981' stroke-width='8' stroke-opacity='0.35'/%3E%3Ccircle cx='64' cy='64' r='26' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Ccircle cx='64' cy='64' r='10' fill='%2310b981'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: pulse-dot 1.4s ease-in-out infinite;
+    }
+  </style>
 </head>
-<body>
-<div class="hd">
-  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik v15</h1><p class="sub" id="dr">16 Lig • İY/2Y Sonuç • Takip</p></div></div>
-  <div class="bdg" id="st">HAZIR</div>
-</div>
-<div class="act">
-  <button class="bp" id="fb" onclick="run(false)">🌐 Oran Çek</button>
-  <button class="bs" onclick="pb.style.display=pb.style.display=='block'?'none':'block'">📋 Bülten</button>
-  <button class="bs" onclick="rp.style.display=rp.style.display=='block'?'none':'block'">📈 Takip</button>
-</div>
-<div class="pnl" id="pb" style="display:none">
-  <textarea id="pi" placeholder="Örn: 23:00 Arsenal #1 - Everton #14 veya Kupa: Ajax - Getafe"></textarea>
-  <button class="bp" style="width:100%" onclick="prs()">⚡ Bülteni Analiz Et</button>
-</div>
-<div class="pnl" id="rp" style="display:none">
-  <div class="ph"><strong>Sonuç & İsabet Özeti</strong><button class="bw" onclick="clearRes()">Sıfırla</button></div>
-  <div id="rSummary" style="margin-top:6px;font-size:12px;color:var(--m)">Henüz işaretlenmiş maç yok.</div>
-</div>
-<div class="pnl">
-  <div class="ph"><span id="pt">0 / 16 Lig</span><div style="display:flex;align-items:center;gap:6px"><span id="pp">%0</span><button class="bw" onclick="clr()">🔄 Yenile</button></div></div>
-  <div class="bar"><div class="fill" id="pf"></div></div>
-  <div class="fl" style="margin:0;cursor:pointer" onclick="dg.style.display=dg.style.display=='grid'?'none':'grid'"><span>📡 API Tarama & Kota Raporu (Dokun)</span><span id="ci">▼</span></div>
-  <div class="dg" id="dg"></div>
-</div>
-<div class="tabs" id="tb">
-  <button class="tab active" onclick="sc('all',this)">🔥 Tümü</button>
-  <button class="tab" onclick="sc('iy_2y_res',this)">🌓 İY / 2Y Sonuç</button>
-  <button class="tab" onclick="sc('ms_kg_o25',this)">📊 MS / KG / 2.5</button>
-  <button class="tab" onclick="sc('val',this)">💎 Value (+EV)</button>
-  <button class="tab" onclick="sc('kg_o25',this)">🎯 KG Var & 2.5 Üst</button>
-  <button class="tab" onclick="sc('kgy_u25',this)">🛡️ KG Yok & 2.5 Alt</button>
-  <button class="tab" onclick="sc('iy_u15_u25_cup',this)">🏆 İY1.5A + 2.5A + Kupa</button>
-  <button class="tab" onclick="sc('iy_kg',this)">🌗 İY KG Var</button>
-  <button class="tab" onclick="sc('iy_kgy',this)">🌒 İY KG Yok</button>
-  <button class="tab" onclick="sc('kg',this)">⚽ KG Var (%58+)</button>
-  <button class="tab" onclick="sc('o25',this)">📈 2.5 Üst (%60+)</button>
-  <button class="tab" onclick="sc('iy2ykg',this)">💥 İY & 2Y KG</button>
-  <button class="tab" onclick="sc('iyo15',this)">⚡ İY 1.5 Üst</button>
-  <button class="tab" onclick="sc('iy_u15',this)">🛑 İY 1.5 Alt</button>
-  <button class="tab" onclick="sc('iyx',this)">⚖️ İY X</button>
-  <button class="tab" onclick="sc('shx',this)">⏱️ 2Y X</button>
-</div>
-<div class="fl">
-  <span id="ar">16 Lig • X/X Kaldırıldı</span>
-  <div style="display:flex;gap:5px;align-items:center">
-    <select id="kgyMode" onchange="rnd()" style="display:none">
-      <option value="balanced">Dengeli (%48+ / %48+)</option>
-      <option value="strict">Sıkı (%52+ / %52+)</option>
-    </select>
-    <select id="sf" onchange="rnd()" style="display:none">
-      <option value="combo">En Yüksek Kombine Skor</option>
-      <option value="iy12">İY 1/2 Favorisi</option>
-      <option value="sh12">2Y 1/2 Favorisi</option>
-      <option value="iyms">İY/MS %</option>
-      <option value="time">Saat Sırası</option>
-      <option value="fav">En Yüksek MS Favorisi</option>
-      <option value="kg">KG Var %</option>
-      <option value="o25">2.5 Üst %</option>
-    </select>
-    <select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler (16)</option></select>
+<body class="min-h-screen flex flex-col items-center bg-[#090d16] text-slate-100 pb-24">
+
+  <!-- Top App Bar -->
+  <header class="w-full max-w-2xl sticky top-0 z-30 bg-[#090d16]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+        <i data-lucide="radar" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-bold tracking-tight text-white leading-tight">Canlı Oran Botu</h1>
+        <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+          <span id="header-mode-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="header-mode-text">Demo Modu • Tüm Marketler & Skor</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div id="auto-timer-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
+        <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+        <span id="auto-timer-text">60s</span>
+      </div>
+      <button id="btn-sync-scores" type="button" title="Canlı skorları anlık güncelle (0 Kredi)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 transition text-xs font-semibold text-emerald-300 border border-emerald-500/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="score-sync-label">Skor</span>
+      </button>
+      <button id="btn-refresh" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-xs font-semibold text-slate-200 border border-slate-700">
+        <i data-lucide="refresh-cw" id="refresh-icon" class="w-3.5 h-3.5"></i>
+        <span>Tara</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
+    <div id="toast-inner" class="px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 shadow-2xl text-sm font-medium text-white flex items-center gap-2.5">
+      <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-msg">Bildirim</span>
+    </div>
   </div>
-</div>
-<div id="ml"><div class="emp">Canlı oranları ve istatistikleri çekmek için <strong>Oran Çek</strong> butonuna basın.</div></div>
-<div class="bb"><strong id="mc">0 maç</strong><button class="bp" style="flex:1" onclick="cp()">📤 Bülteni Kopyala (WhatsApp)</button></div>
-<script>
-const API_KEY="9b3fb067552b266cd562a182521fcc7b";
-const L=[
-["soccer_uefa_champs_league","Şampiyonlar Ligi","🏆",54,60,38,true],
-["soccer_uefa_europa_league","Avrupa Ligi","🇪🇺",52,58,39,true],
-["soccer_uefa_europa_conference_league","Konferans Ligi","🇪🇺",51,57,40,true],
-["soccer_turkey_super_league","Süper Lig","🇹🇷",52,57,41,false],
-["soccer_epl","Premier League","🇬🇧",55,62,37,false],
-["soccer_efl_champ","Championship","🇬🇧",50,53,44,false],
-["soccer_germany_bundesliga","Bundesliga","🇩🇪",58,66,35,false],
-["soccer_germany_bundesliga2","2. Bundesliga","🇩🇪",56,63,38,false],
-["soccer_spain_la_liga","La Liga","🇪🇸",46,49,46,false],
-["soccer_italy_serie_a","Serie A","🇮🇹",49,53,44,false],
-["soccer_france_ligue_one","Ligue 1","🇫🇷",50,55,42,false],
-["soccer_france_ligue_two","Ligue 2","🇫🇷",44,46,48,false],
-["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",57,65,36,false],
-["soccer_netherlands_eerste_divisie","Eerste Divisie","🇳🇱",55,62,37,false],
-["soccer_belgium_first_div","Pro League","🇧🇪",54,60,39,false],
-["soccer_switzerland_superleague","İsviçre SL","🇨🇭",55,61,37,false]
-];
-const HT=["bayern","leverkusen","dortmund","stuttgart","frankfurt","leipzig","liverpool","manchester city","arsenal","tottenham","brighton","chelsea","barcelona","real madrid","girona","atalanta","inter","milan","napoli","psv","ajax","feyenoord","az","galatasaray","fenerbahçe","fenerbahce","beşiktaş","besiktas","trabzonspor","psg","monaco","lyon","marseille","club brugge","anderlecht","young boys","basel"];
-let M=[],CAT="all";
-const CP="odds_cache_v15_",RK="odds_results_v1_";
-L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
-function getRes(){try{return JSON.parse(localStorage.getItem(RK)||"{}")}catch(e){return{}}}
-function setRes(id,val){let r=getRes();if(r[id]===val)delete r[id];else r[id]=val;localStorage.setItem(RK,JSON.stringify(r));renderSummary();rnd()}
-function clearRes(){localStorage.removeItem(RK);renderSummary();rnd()}
-function renderSummary(){
-  let r=getRes(),vals=Object.values(r);
-  if(!vals.length){rSummary.innerHTML="Henüz işaretlenmiş maç yok.";return}
-  let hit=vals.filter(x=>x==="hit").length,miss=vals.filter(x=>x==="miss").length,tot=hit+miss;
-  let pct=tot?Math.round(hit/tot*100):0;
-  rSummary.innerHTML=`Toplam: <b>${tot}</b> • Tuttu: <span class="ok">${hit}</span> • Yattı: <span class="er">${miss}</span> • İsabet: <b>%${pct}</b>`;
-}
+  <!-- Main Content Container -->
+  <main class="w-full max-w-2xl px-4 pt-4 flex-1">
 
-function detectCup(txt,lgFlag){
-  if(lgFlag)return true;
-  return /\b(cup|kupa|trophy|coupe|coppa|pokal|fa cup|efl|eleme|final|semi|quarter|knockout)\b/i.test(txt||"");
-}
-function extractRankAndClean(name){
-  let m=name.match(/(?:#|\(|\bpos\s*)(\d{1,2})\)?$/i);
-  return{clean:name.replace(/(?:#|\(|\bpos\s*)\d{1,2}\)?$/i,"").trim(),rank:m?parseInt(m[1],10):null};
-}
+    <!-- TAB 1: LIVE PREDICTIONS -->
+    <section id="tab-live" class="space-y-4">
+      <!-- Summary KPI Strip -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+          <div class="text-[11px] text-slate-400 font-medium">Taranan Maç</div>
+          <div id="kpi-total" class="text-xl font-extrabold text-white mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+          <div class="text-[11px] text-slate-400 font-medium">Yüksek Sinyal</div>
+          <div id="kpi-signals" class="text-xl font-extrabold text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+          <div class="text-[11px] text-slate-400 font-medium">En Yüksek %</div>
+          <div id="kpi-top-prob" class="text-xl font-extrabold text-amber-400 mt-0.5">%0</div>
+        </div>
+      </div>
 
-function blend(hRaw,aRaw,l,od,extraText=""){
-  let hObj=extractRankAndClean(hRaw),aObj=extractRankAndClean(aRaw);
-  let h=hObj.clean,a=aObj.clean;
-  let isCup=detectCup(l[1]+" "+extraText+" "+hRaw+" "+aRaw,Boolean(l[6]));
-  let hHit=HT.some(x=>h.toLowerCase().includes(x)),aHit=HT.some(x=>a.toLowerCase().includes(x));
-  let htBonus=(hHit&&aHit)?5:(hHit||aHit)?3:0;
-  let rankShift=(!isCup&&hObj.rank&&aObj.rank)?Math.max(-10,Math.min(10,Math.round((aObj.rank-hObj.rank)*0.7))):0;
-  let sd=0;for(let i=0;i<(h+a).length;i++)sd=((sd<<5)-sd+(h+a).charCodeAt(i))|0;sd=Math.abs(sd);
+      <!-- Search & Filter Bar -->
+      <div class="space-y-2.5">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" placeholder="Takım, lig veya bahis seçeneği ara..." class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+        </div>
 
-  let baseKg=Math.min(76,Math.max(24,l[3]+htBonus+(isCup?-4:0)+(sd%7)-3));
-  let baseO25=Math.min(84,Math.max(28,l[4]+htBonus+(isCup?-2:0)+((sd>>2)%7)-3));
-  let o25P=baseO25,kgP=baseKg,hP=42+rankShift,dP=28,aP=30-rankShift,evPct=0,bestPick="2.5 Üst";
+        <!-- Primary Filters -->
+        <div id="filter-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-filter="all" class="filter-chip active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-slate-950 transition">Tümü</button>
+          <button type="button" data-filter="today" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">Bugün (Gün İçi)</button>
+          <button type="button" data-filter="live" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">Sadece Canlı</button>
+          <button type="button" data-filter="prematch" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">Maç Öncesi</button>
+          <button type="button" data-filter="high" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">%70+ Sinyal</button>
+          <button type="button" data-filter="soccer" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">Futbol</button>
+          <button type="button" data-filter="basketball" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">Basketbol</button>
+          <button type="button" data-filter="hockey" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">NHL / AHL Hokey</button>
+          <button type="button" data-filter="tennis" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">Tenis</button>
+          <button type="button" data-filter="volleyball" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">Voleybol</button>
+          <button type="button" data-filter="women" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80 transition">Kadınlar Ligleri</button>
+        </div>
 
-  if(od){
-    if(od.h&&od.d&&od.a){
-      let s=1/od.h+1/od.d+1/od.a;
-      hP=Math.max(10,Math.min(80,Math.round((1/od.h/s)*100+rankShift)));
-      aP=Math.max(10,Math.min(80,Math.round((1/od.a/s)*100-rankShift)));
-      dP=Math.max(10,100-hP-aP);
-    }
-    let favGap=Math.abs(hP-aP);
-    let oneSidedPenalty=favGap>=35?8:favGap>=22?4:0;
-    if(od.o25&&od.u25){
-      let invO=1/od.o25,invU=1/od.u25,rawO=Math.round((invO/(invO+invU))*100);
-      o25P=Math.round(rawO*0.75+baseO25*0.25);
-      let kgMarketProxy=Math.min(74,Math.max(22,Math.round(rawO*0.78-4-oneSidedPenalty)));
-      kgP=Math.min(78,Math.max(24,Math.round(kgMarketProxy*0.6+baseKg*0.4)));
-      let eO=(o25P/100)*od.o25-1,eU=((100-o25P)/100)*od.u25-1;
-      if(eO>=eU){evPct=Math.round(eO*100);bestPick="2.5 Üst";}else{evPct=Math.round(eU*100);bestPick="2.5 Alt";}
-    }
-  }
-  let kgy=100-kgP,u25=100-o25P;
-  let kgyU25Score=Math.min(95,Math.max(10,Math.round((kgy+u25)/2+(isCup?2:0))));
-  let iyo15=Math.min(68,Math.max(20,Math.round(o25P*(isCup?0.56:0.61))));
-  let iyu15=100-iyo15;
-  let iykg=Math.min(42,Math.max(10,Math.round((kgP*iyo15)/98)));
-  let iykgy=100-iykg;
-  let iy2ykg=Math.min(44,Math.max(8,Math.round((kgP*o25P)/170)));
-  let iyx=Math.min(62,Math.max(24,Math.round(dP*0.65+(100-o25P)*0.45+(isCup?5:0))));
-  let shx=Math.min(58,Math.max(22,iyx-2));
+        <!-- Market Filters -->
+        <div id="market-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-market="all" class="market-chip active shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-700 text-white border border-slate-600 transition">Tüm Marketler</button>
+          <button type="button" data-market="pick:2.5_over" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 transition">2.5 Üst</button>
+          <button type="button" data-market="pick:2.5_under" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 transition">2.5 Alt</button>
+          <button type="button" data-market="pick:btts_yes" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/30 transition">KG Var</button>
+          <button type="button" data-market="pick:btts_no" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/30 transition">KG Yok</button>
+          <button type="button" data-market="pick:iy15_over" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 transition">1.Y 1.5 Üst</button>
+          <button type="button" data-market="pick:3.5_under" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700 transition">3.5 Alt</button>
+          <button type="button" data-market="iy_kg" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">1. Yarı KG</button>
+          <button type="button" data-market="iy_totals" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">1. Yarı Alt/Üst</button>
+          <button type="button" data-market="sy_totals" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">2. Yarı Alt/Üst</button>
+          <button type="button" data-market="period" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Periyot Bahsi</button>
+          <button type="button" data-market="period_scores" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Periyot Skorları</button>
+          <button type="button" data-market="sets" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Set Bahsi</button>
+          <button type="button" data-market="sy_kg" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">2. Yarı KG</button>
+          <button type="button" data-market="correct_score" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Muhtemel Skor</button>
+          <button type="button" data-market="iy_scores" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">1. Yarı Skorları</button>
+          <button type="button" data-market="sy_scores" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">2. Yarı Skorları</button>
+          <button type="button" data-market="btts" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Maç Sonu KG</button>
+          <button type="button" data-market="h2h" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Maç Sonucu (1-X-2)</button>
+          <button type="button" data-market="totals" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Alt / Üst</button>
+          <button type="button" data-market="spreads" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Handikap</button>
+          <button type="button" data-market="double_chance" class="market-chip shrink-0 px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-400 border border-slate-800 transition">Çifte Şans</button>
+        </div>
 
-  // 1. Yarı Sonucu (1 / X / 2) beklenen olasılıkları
-  let iyRaw1=Math.max(8,hP*0.72+(isCup?-2:2));
-  let iyRaw2=Math.max(8,aP*0.72+(isCup?-2:0));
-  let iyRawX=Math.max(18,iyx*0.92);
-  let iySum=iyRaw1+iyRawX+iyRaw2;
-  let iy1P=Math.round(iyRaw1/iySum*100),iy2P=Math.round(iyRaw2/iySum*100);
-  let iyXP=Math.max(10,100-iy1P-iy2P);
+        <!-- Optimization / Sort Bar -->
+        <div class="flex items-center justify-between gap-2 bg-slate-900/70 border border-slate-800/80 rounded-xl px-3 py-2">
+          <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Optimizasyon:</span>
+          </span>
+          <div class="flex items-center gap-1.5">
+            <select id="select-sort" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-emerald-300 focus:outline-none focus:border-emerald-500">
+              <option value="optimal" selected>Optimum Güven (Oran ≥ 1.25 + Düşük Marj)</option>
+              <option value="odds_asc">Oran: Düşükten Yükseğe (En Banko)</option>
+              <option value="odds_desc">Oran: Yüksekten Düşüğe (Sürpriz)</option>
+              <option value="prob">En Yüksek Ham Olasılık (Power De-Vig %)</option>
+              <option value="ev">En Değerli Fırsat (+EV)</option>
+            </select>
+            <button type="button" id="btn-copy-daily-report" title="Listelenen maçları orana göre özet olarak kopyala" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold transition shrink-0">Kopyala</button>
+          </div>
+        </div>
+      </div>
 
-  // 2. Yarı Sonucu (1 / X / 2) beklenen olasılıkları
-  let shRaw1=Math.max(10,hP*0.86+(hP>aP?4:0));
-  let shRaw2=Math.max(10,aP*0.86+(aP>hP?4:0));
-  let shRawX=Math.max(16,shx*0.82);
-  let shSum=shRaw1+shRawX+shRaw2;
-  let sh1P=Math.round(shRaw1/shSum*100),sh2P=Math.round(shRaw2/shSum*100);
-  let shXP=Math.max(10,100-sh1P-sh2P);
+      <!-- Weekend Fixture Action Strip (0 Credit ESPN) -->
+      <div class="flex items-center justify-between gap-2 bg-indigo-500/10 border border-indigo-500/30 rounded-xl px-3 py-2 text-[11px]">
+        <span class="text-indigo-200 font-medium">API kredisi bitse veya fikstür boş gelse bile hafta sonu maçlarını çek:</span>
+        <button type="button" id="btn-fetch-weekend-fixture" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-bold text-[11px] transition">Hafta Sonu Fikstürü (0 Kredi)</button>
+      </div>
 
-  // X/X kaldırıldı: en olası İY/MS senaryosu ve tahmini yüzdesi
-  let candidates=[
-    {k:"1 / 1",p:Math.round((iy1P/100)*(sh1P/100)*155)},
-    {k:"2 / 2",p:Math.round((iy2P/100)*(sh2P/100)*155)},
-    {k:"X / 1",p:Math.round((iyXP/100)*(sh1P/100)*165)},
-    {k:"X / 2",p:Math.round((iyXP/100)*(sh2P/100)*165)},
-    {k:"1 / X",p:Math.round((iy1P/100)*(shXP/100)*140)},
-    {k:"2 / X",p:Math.round((iy2P/100)*(shXP/100)*140)}
-  ].sort((a,b)=>b.p-a.p);
-  let iyms=candidates[0].k;
-  let iymsPct=Math.min(48,Math.max(12,candidates[0].p));
+      <!-- Status / Error Banner -->
+      <div id="api-status-banner" class="hidden rounded-2xl p-3.5 border text-xs leading-relaxed"></div>
 
-  let maxConf=Math.max(kgP,o25P,kgy,u25,iyu15,iyx,iykgy);
-  let conf=maxConf>=65?"Yüksek":maxConf>=57?"Orta":"Temkinli";
-  let stake=evPct>=6?"%3 Kasa":(maxConf>=63&&!isCup)?"%2 Kasa":"%1 Kasa";
-  return{id:(h+"_"+a).toLowerCase().replace(/\s+/g,"_"),hn:h,an:a,hRank:hObj.rank,aRank:aObj.rank,isCup,kg:kgP,o25:o25P,kgyU25Score,iyo15,iyu15,iykg,iykgy,iy2ykg,iyx,shx,iy1P,iyXP,iy2P,sh1P,shXP,sh2P,iyms,iymsPct,hP,dP,aP,evPct,bestPick,conf,stake};
-}
+      <!-- Match Cards List -->
+      <div id="matches-list" class="space-y-3"></div>
+    </section>
 
-function getOdds(ev){
-  let bk=ev.bookmakers&&ev.bookmakers[0];if(!bk)return null;
-  let o={};
-  (bk.markets||[]).forEach(mk=>{
-    if(mk.key==="h2h")mk.outcomes.forEach(x=>{if(x.name===ev.home_team)o.h=x.price;else if(x.name===ev.away_team)o.a=x.price;else if(/draw/i.test(x.name))o.d=x.price});
-    if(mk.key==="totals")mk.outcomes.forEach(x=>{if(x.point===2.5&&/over/i.test(x.name))o.o25=x.price;if(x.point===2.5&&/under/i.test(x.name))o.u25=x.price});
-  });
-  return Object.keys(o).length?o:null;
-}
+    <!-- TAB 2: QUICK MANUAL CALCULATOR -->
+    <section id="tab-calc" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Hızlı Oran, İY/2Y KG & Skor Analizi</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Maç öncesi veya canlı oranları gir; bot gerçek olasılıkları, 1./2. yarı KG ve muhtemel skorları çıkarsın.</p>
+        </div>
 
-async function run(force){
-  let td=new Date().toISOString().slice(0,10),ck=CP+td;
-  if(!force){
-    let c=localStorage.getItem(ck);
-    if(c){try{let p=JSON.parse(c);M=p.m||[];if(M.length){st.textContent=M.length+" MAÇ";pt.textContent=L.length+" / "+L.length+" Lig (Önbellek)";pp.textContent="%100";pf.style.width="100%";ci.textContent="Hafıza: "+p.t+" ▼";rnd();return}}catch(e){}}
-  }
-  fb.disabled=1;fb.textContent="⏳ Çekiliyor...";st.textContent="TARANIYOR";dg.innerHTML="";M=[];
-  let done=0,rem="-";
-  for(let l of L){
-    let box=document.createElement("div");box.className="di";
-    try{
-      let res=await fetch(`https://api.the-odds-api.com/v4/sports/${l[0]}/odds/?apiKey=${API_KEY}&regions=eu&markets=h2h,totals&oddsFormat=decimal`);
-      if(res.headers.get("x-requests-remaining"))rem=res.headers.get("x-requests-remaining");
-      if(!res.ok){box.innerHTML=`<b>${l[2]} ${l[1]}</b><div class="er">× HTTP ${res.status}</div>`;}
-      else{
-        let arr=await res.json(),cnt=0;
-        arr.forEach(ev=>{
-          let dt=new Date(ev.commence_time),od=getOdds(ev),b=blend(ev.home_team,ev.away_team,l,od,ev.sport_title||"");
-          M.push({lg:l[1],fl:l[2],ts:+dt,ds:dt.toLocaleDateString("tr-TR",{day:"2-digit",month:"short"}),tm:dt.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),od,...b});
-          cnt++;
-        });
-        box.innerHTML=`<b>${l[2]} ${l[1]}</b><div class="${cnt?'ok':'wn'}">✓ ${cnt} maç</div>`;
-      }
-    }catch(e){box.innerHTML=`<b>${l[2]} ${l[1]}</b><div class="er">× Bağlantı</div>`;}
-    done++;let p=Math.round(done/L.length*100);pt.textContent=`${done} / ${L.length} Lig`;pp.textContent="%"+p;pf.style.width=p+"%";dg.appendChild(box);
-  }
-  M.sort((a,b)=>a.ts-b.ts);
-  let ns=new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
-  if(M.length){localStorage.setItem(ck,JSON.stringify({t:ns,m:M}));ci.textContent=`Kalan Kota: ${rem} | ${ns} ▼`}
-  fb.disabled=0;fb.textContent="🌐 Oran Çek";st.textContent=M.length?M.length+" MAÇ":"BOŞ";rnd();
-}
-function clr(){Object.keys(localStorage).filter(k=>k.startsWith(CP)).forEach(k=>localStorage.removeItem(k));run(true)}
+        <!-- Market Type Selector -->
+        <div id="calc-market-presets" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-preset="h2h" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 transition">Maç Sonucu + Skor</button>
+          <button type="button" data-preset="iy_kg" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">1. Yarı KG Var/Yok</button>
+          <button type="button" data-preset="iy_totals" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">1. Yarı Alt / Üst</button>
+          <button type="button" data-preset="iy_totals_25" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">1.Y 2.5 Alt/Üst</button>
+          <button type="button" data-preset="sy_totals" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">2. Yarı Alt/Üst</button>
+          <button type="button" data-preset="period" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">Periyot Bahsi</button>
+          <button type="button" data-preset="bball_bsl" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">Basketbol (BSL)</button>
+          <button type="button" data-preset="sets" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">Set Bahsi (Tenis)</button>
+          <button type="button" data-preset="sy_kg" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">2. Yarı KG Var/Yok</button>
+          <button type="button" data-preset="btts" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">Maç Sonu KG</button>
+          <button type="button" data-preset="totals" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">Alt / Üst</button>
+          <button type="button" data-preset="double_chance" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">Çifte Şans</button>
+          <button type="button" data-preset="spreads" class="calc-preset shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 transition">Handikap</button>
+        </div>
 
-function prs(){
-  let raw=pi.value.trim();if(!raw)return alert("Lütfen bülten metnini yapıştırın.");
-  let lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[],curTm="20:00",teams=[],i=0;
-  const pushMatch=(h,a,tm,extra="")=>{
-    let b=blend(h,a,["","","",52,57,41,false],null,extra);
-    out.push({lg:b.isCup?"Kupa / Eleme":"Özel Bülten",fl:b.isCup?"🏆":"📋",ts:Date.now()+i*6e4,ds:"Bülten",tm,od:null,...b});i++;
-  };
-  const flush=()=>{
-    let u=teams.filter((t,idx)=>idx===0||t.toLowerCase()!==teams[idx-1].toLowerCase());
-    for(let k=0;k+1<u.length;k+=2)pushMatch(u[k],u[k+1],curTm,raw.slice(0,80));
-    teams=[];
-  };
-  lines.forEach(ln=>{
-    if(/\s+(?:-|–|—|vs\.?)\s+/i.test(ln)){
-      let tm=(ln.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/)||[curTm])[0];
-      let p=ln.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,"").replace(/^\d+[\.\)]\s*/,"").split(/\s+(?:-|–|—|vs\.?)\s+/i);
-      if(p.length>=2){pushMatch(p[0].trim(),p[1].trim(),tm,ln);return;}
-    }
-    let m=ln.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
-    if(m){flush();curTm=m[0];}else teams.push(ln);
-  });
-  flush();
-  if(out.length){M=out;st.textContent=M.length+" MAÇ";pb.style.display="none";rnd();}
-  else alert("Maç bulunamadı.");
-}
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Ev Sahibi</label>
+            <input id="calc-home" type="text" value="Galatasaray" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Deplasman</label>
+            <input id="calc-away" type="text" value="Beşiktaş" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
 
-function sc(c,el){
-  CAT=c;
-  sf.style.display=(c==="ms_kg_o25"||c==="kgy_u25"||c==="iy_2y_res")?"inline-block":"none";
-  kgyMode.style.display=c==="kgy_u25"?"inline-block":"none";
-  if(c==="kgy_u25")sf.value="combo";
-  else if(c==="iy_2y_res")sf.value="iy12";
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  el.classList.add("active");
-  rnd();
-}
-function flt(){
-  let kgyMin=kgyMode.value==="strict"?52:48;
-  let u25Min=kgyMode.value==="strict"?52:48;
-  let list=M.filter(m=>(lf.value=="ALL"||m.lg==lf.value)&&(
-    CAT=="all"||CAT=="iy_2y_res"||CAT=="ms_kg_o25"||(CAT=="val"&&m.evPct>=3)||(CAT=="kg_o25"&&m.kg>=58&&m.o25>=60)||
-    (CAT=="kgy_u25"&&(100-m.kg)>=kgyMin&&(100-m.o25)>=u25Min)||
-    (CAT=="iy_u15_u25_cup"&&m.iyu15>=60&&(100-m.o25)>=50&&m.isCup)||
-    (CAT=="iy_kg"&&m.iykg>=28)||(CAT=="iy_kgy"&&m.iykgy>=72)||
-    (CAT=="kg"&&m.kg>=58)||(CAT=="o25"&&m.o25>=60)||
-    (CAT=="iy2ykg"&&m.iy2ykg>=25)||(CAT=="iyo15"&&m.iyo15>=40)||(CAT=="iy_u15"&&m.iyu15>=60)||
-    (CAT=="iyx"&&m.iyx>=40)||(CAT=="shx"&&m.shx>=38)
-  ));
-  if(CAT==="kgy_u25"&&sf.value==="combo"){
-    list=[...list].sort((a,b)=>b.kgyU25Score-a.kgyU25Score);
-  }else if(CAT==="iy_2y_res"||CAT==="ms_kg_o25"||CAT==="kgy_u25"){
-    if(sf.value==="iy12")list=[...list].sort((a,b)=>Math.max(b.iy1P,b.iy2P)-Math.max(a.iy1P,a.iy2P));
-    else if(sf.value==="sh12")list=[...list].sort((a,b)=>Math.max(b.sh1P,b.sh2P)-Math.max(a.sh1P,a.sh2P));
-    else if(sf.value==="iyms")list=[...list].sort((a,b)=>b.iymsPct-a.iymsPct);
-    else if(sf.value==="fav")list=[...list].sort((a,b)=>Math.max(b.hP,b.aP)-Math.max(a.hP,a.aP));
-    else if(sf.value==="kg")list=[...list].sort((a,b)=>b.kg-a.kg);
-    else if(sf.value==="o25")list=[...list].sort((a,b)=>b.o25-a.o25);
-    else if(sf.value==="time")list=[...list].sort((a,b)=>a.ts-b.ts);
-  }
-  return list;
-}
-function rnd(){
-  sf.style.display=(CAT==="ms_kg_o25"||CAT==="kgy_u25"||CAT==="iy_2y_res")?"inline-block":"none";
-  kgyMode.style.display=CAT==="kgy_u25"?"inline-block":"none";
-  let f=flt(),res=getRes();mc.textContent=f.length+" maç";
-  ml.innerHTML=f.length?f.map(m=>{
-    let stVal=res[m.id]||"";
-    let kgy=100-m.kg,u25=100-m.o25;
-    let isStrictCombo=kgy>=52&&u25>=52;
-    let modeBadge=m.isCup?`<span class="tag-cup">🏆 KUPA/ELEME</span>`:`<span class="tag-lg">📊 PUAN/LİG</span>`;
-    let valBadge=m.evPct>=3?`<span class="tag-val">💎 +${m.evPct}% EV (${m.bestPick})</span>`:"";
-    let strictBadge=(CAT==="kgy_u25"&&isStrictCombo)?`<span class="tag-val">🔒 SIKI %52+</span>`:"";
-    let os=m.od?`<div class="od">MS: ${m.od.h||'-'}/${m.od.d||'-'}/${m.od.a||'-'} • 2.5 Ü/A: ${m.od.o25||'-'}/${m.od.u25||'-'} • ${m.conf} (${m.stake})</div>`:`<div class="od">${m.conf} • ${m.stake}</div>`;
-    let strip=CAT==="iy_2y_res"
-      ?`<div class="pct-strip">1. Yarı Sonucu: <b>1 %${m.iy1P}</b> • <b>X %${m.iyXP}</b> • <b>2 %${m.iy2P}</b> &nbsp;|&nbsp; 2. Yarı Sonucu: <b>1 %${m.sh1P}</b> • <b>X %${m.shXP}</b> • <b>2 %${m.sh2P}</b></div>`
-      :`<div class="pct-strip">MS: <b>1 %${m.hP}</b> • <b>X %${m.dP}</b> • <b>2 %${m.aP}</b> &nbsp;|&nbsp; KG: <b>Var %${m.kg}</b> / <b>Yok %${kgy}</b> &nbsp;|&nbsp; 2.5: <b>Üst %${m.o25}</b> / <b>Alt %${u25}</b></div>`;
-    let comboTag=CAT=="kgy_u25"?`<div class="od">Kombine Skor: %${m.kgyU25Score} • KG Yok %${kgy} • 2.5 Alt %${u25}</div>`:CAT=="iy_u15_u25_cup"?`<div class="od">Kombine: İY 1.5 Alt %${m.iyu15} • 2.5 Alt %${u25} • Kupa/Eleme</div>`:"";
-    return `<div class="mc"><div class="mt"><span class="lt">${m.fl} ${m.lg}</span><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${modeBadge}${strictBadge}${valBadge}<span>${m.ds} • <b>${m.tm}</b></span></div></div><div class="tm">${m.hn} – ${m.an}</div>${os}${strip}${comboTag}<div class="mx"><div class="m ${m.kg>=60?'hi':kgy>=52?'md':''}"><span>KG Var/Yok</span><strong>%${m.kg}/%${kgy}</strong></div><div class="m ${m.o25>=65?'hi':u25>=52?'md':''}"><span>2.5 Üst/Alt</span><strong>%${m.o25}/%${u25}</strong></div><div class="m ${m.iymsPct>=26?'hi':''}"><span>İY/MS</span><strong>${m.iyms} (%${m.iymsPct})</strong></div><div class="m ${Math.max(m.iy1P,m.iy2P)>=42?'hi':''}"><span>İY 1/X/2</span><strong>%${m.iy1P}/%${m.iyXP}/%${m.iy2P}</strong></div><div class="m ${Math.max(m.sh1P,m.sh2P)>=48?'hi':''}"><span>2Y 1/X/2</span><strong>%${m.sh1P}/%${m.shXP}/%${m.sh2P}</strong></div><div class="m ${m.iyx>=42?'md':''}"><span>İY/2Y X</span><strong>%${m.iyx}/%${m.shx}</strong></div></div><div class="res-bar"><span>Sonuç Kaydı:</span><div style="display:flex;gap:5px"><button class="rb ${stVal==='hit'?'hit':''}" onclick="setRes('${m.id}','hit')">✓ Tuttu</button><button class="rb ${stVal==='miss'?'miss':''}" onclick="setRes('${m.id}','miss')">✕ Yattı</button></div></div></div>`;
-  }).join(""):`<div class="emp">Eşleşen maç bulunamadı.</div>`;
-}
-function cp(){
-  let f=flt();if(!f.length)return alert("Maç yok.");
-  let lines=f.map(m=>{
-    let kgy=100-m.kg,u25=100-m.o25;
-    if(CAT==="iy_2y_res")return`• [${m.tm}] ${m.hn} - ${m.an} | İY:%${m.iy1P}/%${m.iyXP}/%${m.iy2P} | 2Y:%${m.sh1P}/%${m.shXP}/%${m.sh2P} | İY/MS:${m.iyms} (%${m.iymsPct})`;
-    if(CAT==="ms_kg_o25")return`• [${m.tm}] ${m.hn} - ${m.an} | MS:%${m.hP}/%${m.dP}/%${m.aP} | KG V/Y:%${m.kg}/%${kgy} | 2.5 Ü/A:%${m.o25}/%${u25}`;
-    if(CAT==="kgy_u25")return`• [${m.tm}] ${m.hn} - ${m.an} | Skor:%${m.kgyU25Score} | KG Yok:%${kgy} | 2.5 Alt:%${u25}`;
-    return`• [${m.isCup?'KUPA':'LİG'} | ${m.tm}] ${m.hn} - ${m.an} | KG:%${m.kg} | 2.5Ü:%${m.o25} | İY/MS:${m.iyms} (%${m.iymsPct}) | ${m.stake}`;
-  });
-  navigator.clipboard.writeText(`⚡ PRO ANALİZ v15 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
-}
-window.addEventListener("DOMContentLoaded",()=>{renderSummary();run(false)});
-</script>
+        <div id="calc-odds-grid" class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label id="lbl-o1" class="block text-[11px] font-medium text-slate-400 mb-1">MS 1</label>
+            <input id="calc-o1" type="number" step="0.01" min="1.01" value="1.52" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base font-bold text-emerald-400 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div id="wrap-ox">
+            <label id="lbl-ox" class="block text-[11px] font-medium text-slate-400 mb-1">Beraberlik (X)</label>
+            <input id="calc-ox" type="number" step="0.01" min="1.01" value="4.10" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base font-bold text-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label id="lbl-o2" class="block text-[11px] font-medium text-slate-400 mb-1">MS 2</label>
+            <input id="calc-o2" type="number" step="0.01" min="1.01" value="5.80" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base font-bold text-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Optional Live Score & Totals for Score/Half-BTTS Prediction (shown in h2h mode) -->
+        <div id="calc-live-extras" class="grid grid-cols-4 gap-2 pt-1">
+          <div>
+            <label class="block text-[10px] font-medium text-slate-400 mb-1">2.5 Üst Oranı</label>
+            <input id="calc-over25" type="number" step="0.01" min="1.01" value="1.62" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-medium text-slate-400 mb-1">Dakika (0=Önce)</label>
+            <input id="calc-min" type="number" min="0" max="90" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-medium text-slate-400 mb-1">Ev Skor</label>
+            <input id="calc-sh" type="number" min="0" max="15" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-medium text-slate-400 mb-1">Dep Skor</label>
+            <input id="calc-sa" type="number" min="0" max="15" value="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Instant Result Card -->
+        <div id="calc-result" class="rounded-2xl bg-slate-950/80 border border-emerald-500/30 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">Botun En Yüksek Tahmini</span>
+              <div id="calc-best-pick" class="text-lg font-extrabold text-white mt-0.5">-</div>
+            </div>
+            <div class="text-right">
+              <div id="calc-best-prob" class="text-2xl font-black text-emerald-400">%0</div>
+              <div id="calc-margin" class="text-[11px] text-slate-400">Büro Marjı: %0</div>
+            </div>
+          </div>
+
+          <div id="calc-bars" class="space-y-2 pt-1"></div>
+
+          <!-- Derived Half BTTS & Probable Scores Box -->
+          <div id="calc-derived-box" class="pt-3 border-t border-slate-800 space-y-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-slate-900 rounded-xl p-2.5 border border-sky-500/30">
+                <div class="text-[10px] text-sky-300">Maç Sonu KG</div>
+                <div id="calc-ms-btts" class="font-bold text-sky-300 mt-0.5">-</div>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                <div class="text-[10px] text-slate-400">1. Yarı Alt/Üst</div>
+                <div id="calc-1h-totals" class="font-bold text-emerald-300 mt-0.5">-</div>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                <div class="text-[10px] text-slate-400">1. Yarı KG</div>
+                <div id="calc-1h-btts" class="font-bold text-emerald-300 mt-0.5">-</div>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2.5 border border-slate-800">
+                <div class="text-[10px] text-slate-400">2. Yarı KG</div>
+                <div id="calc-2h-btts" class="font-bold text-emerald-300 mt-0.5">-</div>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 mb-1.5">Oranlara Göre Muhtemel Skorlar</div>
+              <div id="calc-scores-row" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+        
+        <button id="btn-add-manual" type="button" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] transition text-slate-950 font-bold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Canlı Tahmin Listesine Ekle</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 3: BOT SETTINGS & API -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <!-- Data Source Card -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Veri Kaynağı & Canlı API</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Canlı API modunda oranlardan 1./2. yarı KG ve muhtemel skorlar da otomatik hesaplanır.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-src-demo" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-emerald-500/15 border-emerald-500 text-emerald-300">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Demo Modu</span>
+          </button>
+          <button type="button" id="btn-src-api" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-slate-950 border-slate-800 text-slate-400">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+            <span>Canlı API Modu</span>
+          </button>
+        </div>
+
+        <div id="api-config-fields" class="space-y-3 pt-1">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-medium text-slate-300 flex items-center gap-1.5">
+                <span>The Odds API Anahtarı (v4)</span>
+                <span id="apikey-saved-badge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Kayıtlı ✓</span>
+              </label>
+              <a href="https://the-odds-api.com/#get-access" target="_blank" rel="noopener noreferrer" class="text-[11px] text-emerald-400 underline">Ücretsiz Anahtar Al (500 Kredi/Ay)</a>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="input-apikey" type="password" autocomplete="off" placeholder="32+ karakterlik API anahtarını yapıştır" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500" />
+              <button type="button" id="btn-toggle-apikey" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 hover:text-white transition" title="Göster / Gizle">Göster</button>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] text-slate-400">Anahtar yazıldığı anda tarayıcıya (Local + IndexedDB) otomatik kaydedilir.</span>
+              <button type="button" id="btn-download-baked" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-200 font-semibold transition">
+                Anahtar Gömülü Kişisel HTML İndir
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-medium text-slate-300">Lig / Spor</label>
+                <button type="button" id="btn-sync-sports" class="text-[10px] text-emerald-400 underline">Aktif Ligleri Çek</button>
+              </div>
+              <select id="select-sport" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="upcoming">Tüm Canlı & Yaklaşanlar (Boks Hariç)</option>
+                <option value="all_basketball">Tüm Dünya, Türkiye &amp; Avrupa Basketbol Ligleri (Otomatik)</option>
+                <option value="basketball_europe_all">Tüm Avrupa Basketbol Ligleri (İtalya, Fransa, İspanya, Almanya, TR, EuroLeague/Cup)</option>
+                <option value="basketball_turkey_bsl">Türkiye Basketbol Süper Ligi (BSL)</option>
+                <option value="all_volleyball">Tüm Dünya, Türkiye &amp; Avrupa Voleybol Ligleri (Otomatik)</option>
+                <option value="all_tennis">Tüm Aktif Tenis Turnuvaları (ATP, WTA &amp; Challenger Otomatik)</option>
+                <option value="tennis_atp_all">Tüm ATP Turnuvaları (ATP 250 / 500 / 1000)</option>
+                <option value="tennis_wta_all">Tüm WTA Turnuvaları (WTA 250 / 500 / 1000)</option>
+                <option value="tennis_challenger_all">Tüm ATP / WTA Challenger Turnuvaları</option>
+                <option value="soccer_turkey_super_league">Türkiye Süper Lig</option>
+                <option value="soccer_portugal_primeira_liga">Portekiz Primeira Liga</option>
+                <option value="soccer_netherlands_eredivisie">Hollanda Eredivisie (1. Lig)</option>
+                <option value="soccer_netherlands_eerste_divisie">Hollanda Eerste Divisie (2. Lig)</option>
+                <option value="soccer_netherlands_all">Hollanda 1. &amp; 2. Lig (Otomatik)</option>
+                <option value="soccer_france_ligue_one">Fransa Ligue 1</option>
+                <option value="soccer_france_ligue_two">Fransa Ligue 2 (Alt Lig)</option>
+                <option value="soccer_uefa_champs_league">UEFA Şampiyonlar Ligi</option>
+                <option value="soccer_uefa_champs_league_women">UEFA Kadınlar Şampiyonlar Ligi</option>
+                <option value="soccer_fifa_world_cup_womens">FIFA Kadınlar Dünya Kupası</option>
+                <option value="soccer_germany_bundesliga_women">Almanya Frauen-Bundesliga (Kadınlar)</option>
+                <option value="soccer_uefa_europa_league">UEFA Avrupa Ligi</option>
+                <option value="soccer_uefa_europa_conference_league">UEFA Konferans Ligi</option>
+                <option value="soccer_uefa_nations_league">UEFA Uluslar Ligi (Milli Maçlar)</option>
+                <option value="soccer_fifa_world_cup">FIFA Dünya Kupası (Milli Maçlar)</option>
+                <option value="soccer_fifa_world_cup_qualifiers_europe">Dünya Kupası Elemeleri - Avrupa</option>
+                <option value="soccer_fifa_world_cup_qualifiers_south_america">Dünya Kupası Elemeleri - G. Amerika</option>
+                <option value="soccer_conmebol_copa_america">Copa América (Milli Maçlar)</option>
+                <option value="soccer_epl">İngiltere Premier Lig</option>
+                <option value="soccer_efl_champ">İngiltere Championship (Alt Lig)</option>
+                <option value="soccer_england_league1">İngiltere League 1 (Alt Lig)</option>
+                <option value="soccer_england_league2">İngiltere League 2 (Alt Lig)</option>
+                <option value="soccer_spain_la_liga">İspanya La Liga</option>
+                <option value="soccer_spain_segunda_division">İspanya La Liga 2 (2. Lig)</option>
+                <option value="soccer_germany_bundesliga">Almanya Bundesliga</option>
+                <option value="soccer_germany_bundesliga2">Almanya 2. Bundesliga (Alt Lig)</option>
+                <option value="soccer_germany_liga3">Almanya 3. Liga (Alt Lig)</option>
+                <option value="soccer_italy_serie_a">İtalya Serie A</option>
+                <option value="soccer_italy_serie_b">İtalya Serie B (Alt Lig)</option>
+                <option value="basketball_euroleague">EuroLeague (Avrupa Basketbol)</option>
+                <option value="basketball_nba">NBA Basketbol (ABD)</option>
+                <option value="basketball_wnba">WNBA Basketbol (ABD)</option>
+                <option value="basketball_ncaab">NCAA Erkekler Basketbol (ABD)</option>
+                <option value="basketball_wncaab">NCAA Kadınlar Basketbol (ABD)</option>
+                <option value="basketball_nbl">NBL Basketbol (Avustralya)</option>
+                <option value="icehockey_nhl">NHL Buz Hokeyi (ABD/Kanada)</option>
+                <option value="icehockey_ahl">AHL Buz Hokeyi (Kuzey Amerika)</option>
+                <option value="icehockey_pwhl">PWHL Kadınlar Buz Hokeyi</option>
+                <option value="tennis_atp_aus_open_singles">Tenis ATP - Grand Slam</option>
+                <option value="tennis_atp_french_open">Tenis ATP - Roland Garros</option>
+                <option value="tennis_atp_wimbledon">Tenis ATP - Wimbledon</option>
+                <option value="tennis_atp_us_open">Tenis ATP - US Open</option>
+                <option value="tennis_wta_aus_open_singles">Tenis WTA - Grand Slam</option>
+                <option value="tennis_wta_french_open">Tenis WTA - Roland Garros</option>
+                <option value="tennis_wta_wimbledon">Tenis WTA - Wimbledon (Kadınlar)</option>
+                <option value="tennis_wta_us_open">Tenis WTA - US Open (Kadınlar)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">Bölge</label>
+              <select id="select-region" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="eu">Avrupa Büroları</option>
+                <option value="uk">İngiltere Büroları</option>
+                <option value="us">ABD Büroları</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-300 mb-1">Taranacak Bahis Marketleri (API)</label>
+            <select id="select-markets" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="h2h,totals,spreads">Tüm Ana Marketler (MS + Alt/Üst + Handikap • 3 Kredi)</option>
+              <option value="h2h,totals">Maç Sonucu + Alt/Üst (2 Kredi)</option>
+              <option value="h2h">Sadece Maç Sonucu 1-X-2 (1 Kredi - Kota Dostu)</option>
+            </select>
+          </div>
+
+          <div id="quota-box" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+            <span class="text-slate-400">Kalan API Kredisi:</span>
+            <span id="quota-remaining" class="font-bold text-emerald-400">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bot Automation & Alert Settings -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <h2 class="text-base font-bold text-white">Otomatik Bot & Sinyal Uyarıları</h2>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-semibold text-slate-200">Otomatik Tarama</div>
+            <div class="text-xs text-slate-400">Seçilen sürede oranları otomatik yeniler</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-auto" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Tarama Sıklığı</label>
+          <select id="select-interval" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+            <option value="30">Her 30 saniyede bir (Hızlı)</option>
+            <option value="60" selected>Her 60 saniyede bir (Önerilen)</option>
+            <option value="120">Her 2 dakikada bir (Kota Dostu)</option>
+            <option value="300">Her 5 dakikada bir</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-slate-300">Yüksek Sinyal Eşiği</span>
+            <span id="threshold-val" class="text-xs font-bold text-emerald-400">%70</span>
+          </div>
+          <input id="range-threshold" type="range" min="55" max="90" step="1" value="70" class="w-full accent-emerald-500 cursor-pointer" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <div class="text-sm font-semibold text-slate-200">Sesli & Titreşimli Sinyal</div>
+            <div class="text-xs text-slate-400">Eşik üzeri maç bulunduğunda uyarır</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-sound" type="checkbox" checked class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+          <div>
+            <div class="text-sm font-semibold text-slate-200">Otomatik İnternet İstihbaratı</div>
+            <div class="text-xs text-slate-400">Form, sık maç yorgunluğu ve canlı hava durumunu otomatik çeker</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-auto-intel" type="checkbox" checked class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+          <div>
+            <div class="text-sm font-semibold text-slate-200">Açılışta Otomatik API Taraması</div>
+            <div class="text-xs text-slate-400">Kapalıyken Chrome yenilenince kredi harcanmaz; son veriler önbellekten açılır</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-auto-load" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+          </label>
+        </div>
+
+        <button id="btn-save-settings" type="button" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] transition text-slate-950 font-bold text-sm">
+          Ayarları Kaydet ve Tara
+        </button>
+      </div>
+
+      <!-- Mobile Install Tip (PWA & Personal HTML) -->
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-xs text-slate-400 space-y-2">
+        <div class="font-semibold text-slate-200 flex items-center gap-1.5">
+          <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+          <span>Uygulamaya Dönüştürme (PWA &amp; Kişisel HTML)</span>
+        </div>
+        <p><strong class="text-emerald-300">1. Anahtar Gömülü Kişisel HTML:</strong> Yukarıdaki <em>Anahtar Gömülü Kişisel HTML İndir</em> butonunu kullan. İnen dosyayı Chrome&apos;da açtığında API anahtarın kodun içinde gömülü olacağı için Chrome sekmeyi kapatsa bile anahtarın asla silinmez.</p>
+        <p><strong class="text-sky-300">2. Tam Ekran Uygulama (PWA):</strong> Bu dosya artık PWA manifestine ve ikonuna sahiptir. Ücretsiz bir <code>https://</code> alanına (Netlify Drop, GitHub Pages vb.) yükleyip Chrome&apos;dan <strong>Menü &rarr; Uygulamayı Yükle / Ana Ekrana Ekle</strong> dediğinde telefonuna adres çubuksuz gerçek bir uygulama gibi kurulur.</p>
+      </div>
+    </section>
+
+    <!-- TAB 4: TAHMİN GÜNLÜĞÜ (BACKTEST) -->
+    <section id="tab-journal" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">Tahmin Günlüğü &amp; Performans</h2>
+            <p class="text-[11px] text-slate-400">Kaydettiğin sinyallerin isabet oranı ve kasa getirisi</p>
+          </div>
+          <button type="button" id="btn-clear-journal" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-[11px] font-semibold transition">Temizle</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] text-slate-400">Toplam</div>
+            <div id="j-kpi-total" class="text-base font-black text-white mt-0.5">0</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] text-slate-400">İsabet</div>
+            <div id="j-kpi-winrate" class="text-base font-black text-emerald-400 mt-0.5">%0</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] text-slate-400">Net Birim</div>
+            <div id="j-kpi-roi" class="text-base font-black text-amber-400 mt-0.5">0.00</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] text-slate-400">Ort. %</div>
+            <div id="j-kpi-prob" class="text-base font-black text-sky-400 mt-0.5">%0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="journal-brier-box" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="text-slate-400">Model Kalibrasyonu (Brier): <strong id="j-brier-val" class="text-cyan-300">-</strong></span>
+        <span class="text-slate-400">Ort. CLV: <strong id="j-clv-val" class="text-amber-300">-</strong></span>
+      </div>
+      <div id="journal-list" class="space-y-2.5"></div>
+
+      <!-- 4-Year Historical Odds Calibration Panel -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">4 Yıllık Tarihsel Oran Karşılaştırma</h2>
+            <p class="text-[11px] text-slate-400">Geçmiş maç CSV dosyalarını (ör. football-data.co.uk) yükleyerek benzer oranlardaki gerçek sonuçlarla tahminleri kalibre et.</p>
+          </div>
+          <button type="button" id="btn-clear-hist" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-[11px] font-semibold transition">Sıfırla</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input type="checkbox" id="toggle-hist-calib" checked class="accent-emerald-500 w-4 h-4 rounded">
+            <span class="font-semibold">Tarihsel Kalibrasyon Aktif</span>
+          </label>
+          <label class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer transition">
+            <span>CSV Yükle (Çoklu Sezon)</span>
+            <input type="file" id="hist-csv-input" accept=".csv" multiple class="hidden">
+          </label>
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="text-[11px] font-semibold text-emerald-300">Ücretli The Odds API: Tarihsel Oran Snapshot Çek (2020–Bugün)</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="date" id="hist-api-date" value="2024-12-12" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+            <button type="button" id="btn-fetch-hist-api" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Tarihsel Oran Çek</button>
+          </div>
+          <div id="hist-api-results" class="space-y-1.5 text-[11px] text-slate-300"></div>
+        </div>
+
+        <div id="hist-summary" class="text-[11px] text-slate-400">Henüz geçmiş maç CSV verisi yüklenmedi.</div>
+        <div id="hist-backtest-box" class="hidden bg-slate-950/85 border border-cyan-500/30 rounded-xl p-3 space-y-2 text-[11px]"></div>
+        <div id="hist-bands-table" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Independent Team-Stats CSV Model (PRO v3 Integration) -->
+      <div class="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-indigo-300">Bağımsız Takım İstatistiği Modeli (CSV + Shrinkage)</h2>
+            <p class="text-[11px] text-slate-400">PRO v3’ten eklendi: Ev/Deplasman gol ortalamalarından oranlardan bağımsız Poisson λ ve gerçek +EV hesaplar.</p>
+          </div>
+          <span id="ts-count-badge" class="shrink-0 text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-bold">0 Takım</span>
+        </div>
+
+        <div class="text-[10px] text-slate-400 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
+          Desteklenen: <code class="text-indigo-200">team,matches,gf,ga...</code> veya maç bazlı <code class="text-emerald-200">HomeTeam,AwayTeam,FTHG,FTAG</code> (football-data / GitHub CSV — otomatik ortalamaya çevrilir).
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">Lig Ev Ort.</label>
+            <input id="ts-avg-home" type="number" step="0.05" value="1.50" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-white text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">Lig Dep Ort.</label>
+            <input id="ts-avg-away" type="number" step="0.05" value="1.15" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-white text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">Shrinkage %</label>
+            <input id="ts-shrink" type="number" min="0" max="80" value="20" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-white text-xs" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-ts-auto-espn" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Otomatik Veri Çek (CSV&apos;siz • 0 Kredi)</button>
+          <label class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-slate-950 text-xs font-bold cursor-pointer transition">
+            <span>Takım CSV Yükle</span>
+            <input type="file" id="ts-csv-input" accept=".csv,text/csv" multiple class="hidden">
+          </label>
+          <button type="button" id="btn-ts-sample" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">Örnek Takım Verisi</button>
+          <button type="button" id="btn-ts-clear" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-semibold transition">Temizle</button>
+        </div>
+        <div id="ts-preview" class="text-[11px] text-slate-400"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0d1322]/95 backdrop-blur-lg border-t border-slate-800 flex justify-center">
+    <div class="w-full max-w-2xl grid grid-cols-4 h-16">
+      <button type="button" data-tab="live" class="nav-btn active flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
+        <i data-lucide="activity" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Canlı Tahminler</span>
+      </button>
+      <button type="button" data-tab="journal" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Günlük</span>
+      </button>
+      <button type="button" data-tab="calc" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <i data-lucide="calculator" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Hızlı Analiz</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Bot & API</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="app.js"></script>
 </body>
 </html>
