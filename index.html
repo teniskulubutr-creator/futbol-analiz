@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Pro Oran + İstatistik Analiz v9</title>
+<title>Pro Oran + İstatistik Analiz v10</title>
 <style>
 :root{--bg:#090d16;--c:#111827;--c2:#182235;--b:#243047;--t:#f3f4f6;--m:#9ca3af;--g:#10b981;--a:#f59e0b;--r:#ef4444;--p:#8b5cf6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,7 +47,7 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
 </head>
 <body>
 <div class="hd">
-  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik v9</h1><p class="sub" id="dr">16 Lig • MS/KG/2.5 % • Takip</p></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik v10</h1><p class="sub" id="dr">16 Lig • MS/KG/2.5 Sıralama • Takip</p></div></div>
   <div class="bdg" id="st">HAZIR</div>
 </div>
 <div class="act">
@@ -86,7 +86,18 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
   <button class="tab" onclick="sc('iyx',this)">⚖️ İY X</button>
   <button class="tab" onclick="sc('shx',this)">⏱️ 2Y X</button>
 </div>
-<div class="fl"><span id="ar">16 Lig • Kalibre Edilmiş</span><select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler (16)</option></select></div>
+<div class="fl">
+  <span id="ar">16 Lig • Kalibre Edilmiş</span>
+  <div style="display:flex;gap:5px;align-items:center">
+    <select id="sf" onchange="rnd()" style="display:none">
+      <option value="time">Saat Sırası</option>
+      <option value="fav">En Yüksek MS Favorisi</option>
+      <option value="kg">KG Var %</option>
+      <option value="o25">2.5 Üst %</option>
+    </select>
+    <select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler (16)</option></select>
+  </div>
+</div>
 <div id="ml"><div class="emp">Canlı oranları ve istatistikleri çekmek için <strong>Oran Çek</strong> butonuna basın.</div></div>
 <div class="bb"><strong id="mc">0 maç</strong><button class="bp" style="flex:1" onclick="cp()">📤 Bülteni Kopyala (WhatsApp)</button></div>
 <script>
@@ -111,7 +122,7 @@ const L=[
 ];
 const HT=["bayern","leverkusen","dortmund","stuttgart","frankfurt","leipzig","liverpool","manchester city","arsenal","tottenham","brighton","chelsea","barcelona","real madrid","girona","atalanta","inter","milan","napoli","psv","ajax","feyenoord","az","galatasaray","fenerbahçe","fenerbahce","beşiktaş","besiktas","trabzonspor","psg","monaco","lyon","marseille","club brugge","anderlecht","young boys","basel"];
 let M=[],CAT="all";
-const CP="odds_cache_v9_",RK="odds_results_v1_";
+const CP="odds_cache_v10_",RK="odds_results_v1_";
 L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
 function getRes(){try{return JSON.parse(localStorage.getItem(RK)||"{}")}catch(e){return{}}}
@@ -245,9 +256,15 @@ function prs(){
   else alert("Maç bulunamadı.");
 }
 
-function sc(c,el){CAT=c;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));el.classList.add("active");rnd()}
+function sc(c,el){
+  CAT=c;
+  sf.style.display=c==="ms_kg_o25"?"inline-block":"none";
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+  rnd();
+}
 function flt(){
-  return M.filter(m=>(lf.value=="ALL"||m.lg==lf.value)&&(
+  let list=M.filter(m=>(lf.value=="ALL"||m.lg==lf.value)&&(
     CAT=="all"||CAT=="ms_kg_o25"||(CAT=="val"&&m.evPct>=3)||(CAT=="kg_o25"&&m.kg>=58&&m.o25>=60)||
     (CAT=="kgy_u25"&&m.kg<50&&m.o25<50)||(CAT=="iy_u15_u25_cup"&&m.iyu15>=60&&(100-m.o25)>=50&&m.isCup)||
     (CAT=="iy_kg"&&m.iykg>=28)||(CAT=="iy_kgy"&&m.iykgy>=72)||
@@ -255,8 +272,15 @@ function flt(){
     (CAT=="iy2ykg"&&m.iy2ykg>=25)||(CAT=="iyo15"&&m.iyo15>=40)||(CAT=="iy_u15"&&m.iyu15>=60)||
     (CAT=="iyx"&&m.iyx>=40)||(CAT=="shx"&&m.shx>=38)
   ));
+  if(CAT==="ms_kg_o25"){
+    if(sf.value==="fav")list=[...list].sort((a,b)=>Math.max(b.hP,b.aP)-Math.max(a.hP,a.aP));
+    else if(sf.value==="kg")list=[...list].sort((a,b)=>b.kg-a.kg);
+    else if(sf.value==="o25")list=[...list].sort((a,b)=>b.o25-a.o25);
+  }
+  return list;
 }
 function rnd(){
+  sf.style.display=CAT==="ms_kg_o25"?"inline-block":"none";
   let f=flt(),res=getRes();mc.textContent=f.length+" maç";
   ml.innerHTML=f.length?f.map(m=>{
     let stVal=res[m.id]||"";
@@ -276,7 +300,7 @@ function cp(){
     if(CAT==="ms_kg_o25")return`• [${m.tm}] ${m.hn} - ${m.an} | MS:%${m.hP}/%${m.dP}/%${m.aP} | KG V/Y:%${m.kg}/%${kgy} | 2.5 Ü/A:%${m.o25}/%${u25}`;
     return`• [${m.isCup?'KUPA':'LİG'} | ${m.tm}] ${m.hn} - ${m.an} | KG:%${m.kg} | İY-KG:%${m.iykg} | 2.5Ü:%${m.o25} | İY/MS:${m.iyms} | ${m.stake}`;
   });
-  navigator.clipboard.writeText(`⚡ PRO ANALİZ v9 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
+  navigator.clipboard.writeText(`⚡ PRO ANALİZ v10 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
 }
 window.addEventListener("DOMContentLoaded",()=>{renderSummary();run(false)});
 </script>
