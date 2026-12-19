@@ -2,8 +2,8 @@
 <html lang="tr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ultra Oran Botu v18.4 — Odds API + ESPN + İY/2Y</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Ultra Oran Botu v18.5 — Odds API + ESPN + İY/2Y</title>
   <meta name="theme-color" content="#090d16" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
@@ -12,18 +12,18 @@
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #090d16; color: #f1f5f9; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .tab-btn, .flt-btn, button { touch-action: manipulation; }
+    .tab-btn, .flt-btn, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center bg-[#090d16] text-slate-100 pb-24">
+<body class="min-h-screen flex flex-col items-center bg-[#090d16] text-slate-100 pb-28">
 
-  <header class="w-full max-w-2xl sticky top-0 z-30 bg-[#090d16]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+  <header class="w-full max-w-2xl sticky top-0 z-30 bg-[#090d16]/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
         <i data-lucide="cpu" class="w-5 h-5"></i>
       </div>
       <div>
-        <h1 class="text-base font-bold text-white leading-tight">Ultra Oran Botu v18.4</h1>
+        <h1 class="text-base font-bold text-white leading-tight">Ultra Oran Botu v18.5</h1>
         <div id="header-status" class="text-[11px] text-slate-400">Odds API + ESPN + İY/2Y Motoru</div>
       </div>
     </div>
@@ -141,16 +141,16 @@
     </section>
   </main>
 
-  <nav class="fixed bottom-0 left-0 right-0 z-[9999] pointer-events-auto bg-[#0d1322]/95 backdrop-blur-lg border-t border-slate-800 flex justify-center" style="touch-action:manipulation;">
+  <nav class="fixed bottom-0 left-0 right-0 z-[9999] pointer-events-auto bg-[#0d1322]/95 backdrop-blur-lg border-t border-slate-800 flex justify-center" style="touch-action:manipulation;padding-bottom:env(safe-area-inset-bottom,0px);">
     <div class="w-full max-w-2xl grid grid-cols-3 h-14">
       <button type="button" data-tab="live" class="tab-btn flex items-center justify-center gap-1.5 text-emerald-400 text-xs font-semibold" style="color:#34d399;">
-        <i data-lucide="activity" class="w-4 h-4"></i><span>Ultra Analiz</span>
+        <i data-lucide="activity" class="w-4 h-4 pointer-events-none"></i><span class="pointer-events-none">Ultra Analiz</span>
       </button>
       <button type="button" data-tab="htft" class="tab-btn flex items-center justify-center gap-1.5 text-slate-400 text-xs font-semibold" style="color:#94a3b8;">
-        <i data-lucide="clock" class="w-4 h-4"></i><span>İY / 2Y Sonuç</span>
+        <i data-lucide="clock" class="w-4 h-4 pointer-events-none"></i><span class="pointer-events-none">İY / 2Y Sonuç</span>
       </button>
       <button type="button" data-tab="settings" class="tab-btn flex items-center justify-center gap-1.5 text-slate-400 text-xs font-semibold" style="color:#94a3b8;">
-        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>API &amp; Ağırlık</span>
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 pointer-events-none"></i><span class="pointer-events-none">API &amp; Ağırlık</span>
       </button>
     </div>
   </nav>
@@ -183,7 +183,8 @@
       const state = {
         apiKey: '', sport: 'soccer_turkey_super_league', markets: 'h2h,totals,spreads',
         statWeightPct: 35, injPenalty: 0.035, filter: 'all', htftSort: 'iyBest',
-        activeTab: 'live', teamStats: {}, injuriesByTeam: {}, matches: [], statsSource: 'none'
+        activeTab: 'live', teamStats: {}, injuriesByTeam: {}, matches: [], statsSource: 'none',
+        lastTabSwitchTs: 0
       };
 
       function showBanner(msg, type) {
@@ -282,12 +283,14 @@
       function clearOddsCache() {
         try {
           Object.keys(localStorage).forEach(function (k) {
-            if (k.startsWith('odds_cache_') || k.startsWith('ultra_bot_v15_') || k.startsWith('ultra_bot_v17_')) {
+            if (k.startsWith('odds_cache_') || k.startsWith('ultra_bot_v15_') || k.startsWith('ultra_bot_v17_') || k === CFG_KEY) {
               safeRemoveStorage(k);
             }
           });
         } catch (e) {}
-        showBanner('Oran önbelleği (v15/v17/v18) temizlendi.');
+        state.apiKey = '';
+        loadCfg();
+        showBanner('Oran önbelleği ve kayıtlı ayarlar temizlendi.');
       }
 
       function updateStatKpis() {
@@ -324,6 +327,7 @@
 
       async function syncEspnStatsAndInjuries() {
         const fromRepo = await tryLoadRepoStatsJson();
+        let failedLeagues = 0;
         if (!fromRepo) {
           for (const lg of ESPN_LEAGUES) {
             try {
@@ -346,8 +350,8 @@
                     away_gf: (gf / gp) * 0.88, away_ga: (ga / gp) * 1.10
                   };
                 }
-              }
-            } catch (e) {}
+              } else { failedLeagues++; }
+            } catch (e) { failedLeagues++; }
             try {
               const sbRes = await fetchWithTimeout('https://site.api.espn.com/apis/site/v2/sports/soccer/' + lg.code + '/scoreboard', {}, 5000);
               if (sbRes.ok) {
@@ -373,7 +377,8 @@
           state.statsSource = 'espn';
         }
         const injCount = updateStatKpis();
-        showBanner(state.statsSource.toUpperCase() + ' senkronize: ' + Object.keys(state.teamStats).length + ' takım, ' + injCount + ' sakatlık.');
+        const extra = failedLeagues ? ' (' + failedLeagues + ' lig erişilemedi)' : '';
+        showBanner(state.statsSource.toUpperCase() + ' senkronize: ' + Object.keys(state.teamStats).length + ' takım, ' + injCount + ' sakatlık.' + extra, failedLeagues && !Object.keys(state.teamStats).length ? 'err' : 'info');
       }
 
       function findTeamData(name) {
@@ -411,17 +416,24 @@
 
       function buildUltraMatch(ev) {
         const home = ev.home_team, away = ev.away_team;
-        let p1Sum = 0, pxSum = 0, p2Sum = 0, cnt = 0, best1 = 0, bestX = 0, best2 = 0;
+        let p1Sum = 0, pxSum = 0, p2Sum = 0, cnt = 0, best1 = 0, bestX = 0, best2 = 0, totalLine = null, overPrice = null, spreadHome = null;
         for (const b of (ev.bookmakers || [])) {
-          const h2h = (b.markets || []).find(function (m) { return m.key === 'h2h'; });
-          if (h2h && h2h.outcomes && h2h.outcomes.length >= 2) {
-            const o1 = (h2h.outcomes.find(function (o) { return o.name === home; }) || {}).price;
-            const o2 = (h2h.outcomes.find(function (o) { return o.name === away; }) || {}).price;
-            const ox = (h2h.outcomes.find(function (o) { return o.name === 'Draw' || o.name === 'Beraberlik'; }) || {}).price;
-            if (o1 > 1 && o2 > 1) {
-              best1 = Math.max(best1, o1); best2 = Math.max(best2, o2); if (ox > 1) bestX = Math.max(bestX, ox);
-              const pr = ox > 1 ? powerDevig([o1, ox, o2]) : powerDevig([o1, o2]);
-              p1Sum += pr[0]; pxSum += ox > 1 ? pr[1] : 0; p2Sum += ox > 1 ? pr[2] : pr[1]; cnt++;
+          for (const m of (b.markets || [])) {
+            if (m.key === 'h2h' && m.outcomes && m.outcomes.length >= 2) {
+              const o1 = (m.outcomes.find(function (o) { return o.name === home; }) || {}).price;
+              const o2 = (m.outcomes.find(function (o) { return o.name === away; }) || {}).price;
+              const ox = (m.outcomes.find(function (o) { return o.name === 'Draw' || o.name === 'Beraberlik'; }) || {}).price;
+              if (o1 > 1 && o2 > 1) {
+                best1 = Math.max(best1, o1); best2 = Math.max(best2, o2); if (ox > 1) bestX = Math.max(bestX, ox);
+                const pr = ox > 1 ? powerDevig([o1, ox, o2]) : powerDevig([o1, o2]);
+                p1Sum += pr[0]; pxSum += ox > 1 ? pr[1] : 0; p2Sum += ox > 1 ? pr[2] : pr[1]; cnt++;
+              }
+            } else if (m.key === 'totals' && totalLine === null && m.outcomes) {
+              const ov = m.outcomes.find(function (o) { return o.name === 'Over' && typeof o.point === 'number'; });
+              if (ov) { totalLine = ov.point; overPrice = ov.price; }
+            } else if (m.key === 'spreads' && spreadHome === null && m.outcomes) {
+              const sp = m.outcomes.find(function (o) { return o.name === home && typeof o.point === 'number'; });
+              if (sp) spreadHome = sp.point;
             }
           }
         }
@@ -468,6 +480,7 @@
           id: ev.id, league: ev.sport_title || state.sport, home: home, away: away, best: best, ev: ev,
           aligned: Math.abs(oddsProb.p1 - statProb.p1) < 10, hasStats: Boolean(stH && stA),
           injH: injH, injA: injA, oddsProb: oddsProb, statProb: statProb,
+          totalLine: totalLine, overPrice: overPrice, spreadHome: spreadHome,
           over25Prob: statProb.over25, bttsProb: statProb.btts,
           iy1P: iy.p1, iyXP: iy.px, iy2P: iy.p2, iy15Over: iy.o15, iyBtts: iy.btts,
           sh1P: sh.p1, shXP: sh.px, sh2P: sh.p2, sh15Over: sh.o15, shBtts: sh.btts,
@@ -527,9 +540,11 @@
         document.getElementById('kpi-aligned').textContent = list.filter(function (m) { return m.aligned && m.ev > 0; }).length;
 
         document.getElementById('matches-list').innerHTML = list.map(function (m) {
+          const lineInfo = m.totalLine !== null ? ' • ' + m.totalLine + 'Ü ' + (m.overPrice ? m.overPrice.toFixed(2) : '') : '';
+          const spInfo = m.spreadHome !== null ? ' • H: ' + (m.spreadHome > 0 ? '+' : '') + m.spreadHome : '';
           return '<article class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">' +
             '<div class="flex items-center justify-between text-[11px] text-slate-400">' +
-              '<span>' + escapeHtml(m.league) + '</span>' +
+              '<span>' + escapeHtml(m.league) + escapeHtml(lineInfo + spInfo) + '</span>' +
               '<span class="px-2 py-0.5 rounded-full ' + (m.aligned ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30') + ' font-semibold">' + (m.aligned ? 'Uyumlu' : 'Ayrışma') + '</span>' +
             '</div>' +
             '<div class="flex items-center justify-between">' +
@@ -584,7 +599,7 @@
           : state.matches.map(function (m) {
               return '• ' + m.home + ' - ' + m.away + ' | ' + m.best.label + ' (%' + m.best.prob.toFixed(1) + ', Oran ' + (m.best.odds ? m.best.odds.toFixed(2) : '-') + ', EV ' + (m.ev >= 0 ? '+' : '') + m.ev.toFixed(1) + '%)';
             });
-        const text = 'Ultra Oran Botu v18.4 Özeti\n' + lines.join('\n');
+        const text = 'Ultra Oran Botu v18.5 Özeti\n' + lines.join('\n');
         try {
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(text);
@@ -606,6 +621,10 @@
       }
 
       function switchTab(tab) {
+        if (!tab) return;
+        const now = Date.now();
+        if (now - state.lastTabSwitchTs < 120 && state.activeTab === tab) return;
+        state.lastTabSwitchTs = now;
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
@@ -619,24 +638,34 @@
           x.className = 'tab-btn flex items-center justify-center gap-1.5 text-xs font-semibold ' + (isActive ? 'text-emerald-400' : 'text-slate-400');
           x.style.color = isActive ? '#34d399' : '#94a3b8';
         });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function handleDelegatedTap(e) {
+        let target = e.target;
+        if (target && target.nodeType === 3) target = target.parentElement;
+        const tabBtn = target && target.closest ? target.closest('.tab-btn') : null;
+        if (tabBtn) {
+          if (e.cancelable) e.preventDefault();
+          switchTab(tabBtn.getAttribute('data-tab'));
+          return;
+        }
+        const fltBtn = target && target.closest ? target.closest('.flt-btn') : null;
+        if (fltBtn) {
+          if (e.cancelable) e.preventDefault();
+          state.filter = fltBtn.getAttribute('data-filter');
+          document.querySelectorAll('.flt-btn').forEach(function (x) {
+            x.className = 'flt-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ' + (x === fltBtn ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700');
+          });
+          render();
+        }
       }
 
       function bindUI() {
-        document.addEventListener('click', function (e) {
-          const tabBtn = e.target && e.target.closest ? e.target.closest('.tab-btn') : null;
-          if (tabBtn) {
-            switchTab(tabBtn.dataset.tab);
-            return;
-          }
-          const fltBtn = e.target && e.target.closest ? e.target.closest('.flt-btn') : null;
-          if (fltBtn) {
-            state.filter = fltBtn.dataset.filter;
-            document.querySelectorAll('.flt-btn').forEach(function (x) {
-              x.className = 'flt-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ' + (x === fltBtn ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700');
-            });
-            render();
-          }
-        });
+        document.addEventListener('click', handleDelegatedTap, true);
+        document.addEventListener('pointerup', function (e) {
+          if (e.pointerType === 'touch') handleDelegatedTap(e);
+        }, true);
 
         document.getElementById('htft-sort').addEventListener('change', function (e) { state.htftSort = e.target.value; render(); });
         document.getElementById('btn-wa-copy').addEventListener('click', copyWhatsApp);
