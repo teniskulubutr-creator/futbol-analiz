@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T19:22:34.707244+00:00",
+  "updated_at": "2026-12-19T19:52:58.308264+00:00",
   "teams": {
     "Galatasaray": {
       "name": "Galatasaray",
@@ -181,6 +181,15 @@
       "away_gf": 2.2,
       "away_ga": 2.017
     },
+    "Liverpool": {
+      "name": "Liverpool",
+      "league": "Şampiyonlar Ligi",
+      "gp": 6.0,
+      "home_gf": 3.36,
+      "home_ga": 1.8,
+      "away_gf": 2.64,
+      "away_ga": 2.2
+    },
     "Brighton & Hove Albion": {
       "name": "Brighton & Hove Albion",
       "league": "Premier League",
@@ -198,15 +207,6 @@
       "home_ga": 0.675,
       "away_gf": 1.21,
       "away_ga": 0.825
-    },
-    "Liverpool": {
-      "name": "Liverpool",
-      "league": "Şampiyonlar Ligi",
-      "gp": 6.0,
-      "home_gf": 3.36,
-      "home_ga": 1.8,
-      "away_gf": 2.64,
-      "away_ga": 2.2
     },
     "Brentford": {
       "name": "Brentford",
@@ -265,11 +265,11 @@
     "Tottenham Hotspur": {
       "name": "Tottenham Hotspur",
       "league": "Premier League",
-      "gp": 15.0,
-      "home_gf": 1.195,
-      "home_ga": 0.9,
-      "away_gf": 0.939,
-      "away_ga": 1.1
+      "gp": 16.0,
+      "home_gf": 1.19,
+      "home_ga": 0.956,
+      "away_gf": 0.935,
+      "away_ga": 1.169
     },
     "Everton": {
       "name": "Everton",
@@ -388,6 +388,15 @@
       "away_gf": 1.656,
       "away_ga": 1.488
     },
+    "Villarreal": {
+      "name": "Villarreal",
+      "league": "Şampiyonlar Ligi",
+      "gp": 6.0,
+      "home_gf": 2.427,
+      "home_ga": 2.4,
+      "away_gf": 1.907,
+      "away_ga": 2.933
+    },
     "Real Sociedad": {
       "name": "Real Sociedad",
       "league": "Avrupa Ligi",
@@ -405,15 +414,6 @@
       "home_ga": 0.956,
       "away_gf": 1.43,
       "away_ga": 1.169
-    },
-    "Villarreal": {
-      "name": "Villarreal",
-      "league": "Şampiyonlar Ligi",
-      "gp": 6.0,
-      "home_gf": 2.427,
-      "home_ga": 2.4,
-      "away_gf": 1.907,
-      "away_ga": 2.933
     },
     "Espanyol": {
       "name": "Espanyol",
@@ -454,11 +454,11 @@
     "Osasuna": {
       "name": "Osasuna",
       "league": "La Liga",
-      "gp": 16.0,
+      "gp": 17.0,
       "home_gf": 1.12,
-      "home_ga": 1.631,
+      "home_ga": 1.694,
       "away_gf": 0.88,
-      "away_ga": 1.994
+      "away_ga": 2.071
     },
     "Rayo Vallecano": {
       "name": "Rayo Vallecano",
@@ -1084,11 +1084,11 @@
     "Fortuna Sittard": {
       "name": "Fortuna Sittard",
       "league": "Eredivisie",
-      "gp": 16.0,
-      "home_gf": 1.54,
-      "home_ga": 1.294,
-      "away_gf": 1.21,
-      "away_ga": 1.581
+      "gp": 17.0,
+      "home_gf": 1.515,
+      "home_ga": 1.324,
+      "away_gf": 1.191,
+      "away_ga": 1.618
     },
     "FC Groningen": {
       "name": "FC Groningen",
@@ -1153,6 +1153,15 @@
       "away_gf": 0.935,
       "away_ga": 1.925
     },
+    "Sparta Rotterdam": {
+      "name": "Sparta Rotterdam",
+      "league": "Eredivisie",
+      "gp": 16.0,
+      "home_gf": 1.82,
+      "home_ga": 2.25,
+      "away_gf": 1.43,
+      "away_ga": 2.75
+    },
     "Telstar": {
       "name": "Telstar",
       "league": "Eredivisie",
@@ -1161,15 +1170,6 @@
       "home_ga": 1.8,
       "away_gf": 1.191,
       "away_ga": 2.2
-    },
-    "Sparta Rotterdam": {
-      "name": "Sparta Rotterdam",
-      "league": "Eredivisie",
-      "gp": 15.0,
-      "home_gf": 1.792,
-      "home_ga": 2.34,
-      "away_gf": 1.408,
-      "away_ga": 2.86
     },
     "ADO Den Haag": {
       "name": "ADO Den Haag",
@@ -1759,11 +1759,11 @@
     "PAOK": {
       "name": "PAOK",
       "league": "Yunanistan Süper Lig",
-      "gp": 14.0,
+      "gp": 15.0,
       "home_gf": 2.24,
-      "home_ga": 1.157,
+      "home_ga": 1.14,
       "away_gf": 1.76,
-      "away_ga": 1.414
+      "away_ga": 1.393
     },
     "Aris": {
       "name": "Aris",
@@ -1831,11 +1831,11 @@
     "Asteras Tripoli": {
       "name": "Asteras Tripoli",
       "league": "Yunanistan Süper Lig",
-      "gp": 14.0,
-      "home_gf": 0.88,
-      "home_ga": 1.543,
-      "away_gf": 0.691,
-      "away_ga": 1.886
+      "gp": 15.0,
+      "home_gf": 0.896,
+      "home_ga": 1.56,
+      "away_gf": 0.704,
+      "away_ga": 1.907
     },
     "Atromitos": {
       "name": "Atromitos",
