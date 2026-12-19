@@ -152,7 +152,8 @@
         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>API &amp; Ağırlık</span>
       </button>
     </div>
-  </nav>  <script>
+  </nav>
+    <script>
     (function () {
       const CFG_KEY = 'ultra_bot_v18_cfg';
       const CACHE_PREFIX = 'odds_cache_v18_';
@@ -602,27 +603,31 @@
         }
       }
 
-      function bindUI() {
-        document.querySelectorAll('.tab-btn').forEach(function (b) {
-          b.addEventListener('click', function () {
-            state.activeTab = b.dataset.tab;
-            document.getElementById('tab-live').classList.toggle('hidden', state.activeTab !== 'live');
-            document.getElementById('tab-htft').classList.toggle('hidden', state.activeTab !== 'htft');
-            document.getElementById('tab-settings').classList.toggle('hidden', state.activeTab !== 'settings');
-            document.querySelectorAll('.tab-btn').forEach(function (x) {
-              x.className = 'tab-btn flex items-center justify-center gap-1.5 text-xs font-semibold ' + (x === b ? 'text-emerald-400' : 'text-slate-400');
-            });
-          });
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.getElementById('tab-live').classList.toggle('hidden', state.activeTab !== 'live');
+        document.getElementById('tab-htft').classList.toggle('hidden', state.activeTab !== 'htft');
+        document.getElementById('tab-settings').classList.toggle('hidden', state.activeTab !== 'settings');
+        document.querySelectorAll('.tab-btn').forEach(function (x) {
+          x.className = 'tab-btn flex items-center justify-center gap-1.5 text-xs font-semibold ' + (x.dataset.tab === tab ? 'text-emerald-400' : 'text-slate-400');
         });
+      }
 
-        document.querySelectorAll('.flt-btn').forEach(function (b) {
-          b.addEventListener('click', function () {
-            state.filter = b.dataset.filter;
+      function bindUI() {
+        document.addEventListener('click', function (e) {
+          const tabBtn = e.target && e.target.closest ? e.target.closest('.tab-btn') : null;
+          if (tabBtn) {
+            switchTab(tabBtn.dataset.tab);
+            return;
+          }
+          const fltBtn = e.target && e.target.closest ? e.target.closest('.flt-btn') : null;
+          if (fltBtn) {
+            state.filter = fltBtn.dataset.filter;
             document.querySelectorAll('.flt-btn').forEach(function (x) {
-              x.className = 'flt-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ' + (x === b ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700');
+              x.className = 'flt-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ' + (x === fltBtn ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700');
             });
             render();
-          });
+          }
         });
 
         document.getElementById('htft-sort').addEventListener('change', function (e) { state.htftSort = e.target.value; render(); });
@@ -634,7 +639,7 @@
         document.getElementById('btn-scan').addEventListener('click', function () { scanAll(true); });
         document.getElementById('btn-save-cfg').addEventListener('click', async function () {
           saveCfg();
-          document.querySelector('.tab-btn[data-tab="live"]').click();
+          switchTab('live');
           await scanAll(true);
         });
         document.getElementById('btn-clear-cache').addEventListener('click', clearOddsCache);
