@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T06:35:44.371670+00:00",
+  "updated_at": "2026-12-20T12:32:28.927551+00:00",
   "teams": {
     "Galatasaray": {
       "name": "Galatasaray",
@@ -91,6 +91,15 @@
       "away_gf": 1.485,
       "away_ga": 1.719
     },
+    "Genclerbirligi": {
+      "name": "Genclerbirligi",
+      "league": "Süper Lig",
+      "gp": 16.0,
+      "home_gf": 1.19,
+      "home_ga": 1.519,
+      "away_gf": 0.935,
+      "away_ga": 1.856
+    },
     "Konyaspor": {
       "name": "Konyaspor",
       "league": "Süper Lig",
@@ -103,11 +112,11 @@
     "Çorum FK": {
       "name": "Çorum FK",
       "league": "Süper Lig",
-      "gp": 15.0,
-      "home_gf": 1.717,
-      "home_ga": 1.98,
-      "away_gf": 1.349,
-      "away_ga": 2.42
+      "gp": 16.0,
+      "home_gf": 1.68,
+      "home_ga": 1.969,
+      "away_gf": 1.32,
+      "away_ga": 2.406
     },
     "Erzurum BB": {
       "name": "Erzurum BB",
@@ -117,15 +126,6 @@
       "home_ga": 1.406,
       "away_gf": 0.715,
       "away_ga": 1.719
-    },
-    "Genclerbirligi": {
-      "name": "Genclerbirligi",
-      "league": "Süper Lig",
-      "gp": 15.0,
-      "home_gf": 1.12,
-      "home_ga": 1.56,
-      "away_gf": 0.88,
-      "away_ga": 1.907
     },
     "Alanyaspor": {
       "name": "Alanyaspor",
