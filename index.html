@@ -528,6 +528,31 @@
         <span class="text-slate-400">Model Kalibrasyonu (Brier): <strong id="j-brier-val" class="text-cyan-300">-</strong></span>
         <span class="text-slate-400">Ort. CLV: <strong id="j-clv-val" class="text-amber-300">-</strong></span>
       </div>
+      <div id="journal-market-calib" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="j-calib-title" class="text-xs font-bold text-white">İsabet &amp; Kalibrasyon</span>
+          <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[10px] font-bold">
+            <button type="button" id="btn-calib-market" class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 transition">Pazar</button>
+            <button type="button" id="btn-calib-day" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">Gün</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto no-scrollbar">
+          <table class="w-full text-[10px] text-left border-collapse">
+            <thead>
+              <tr class="text-slate-400 border-b border-slate-800">
+                <th id="j-calib-col-label" class="py-1.5 pr-2 font-semibold">Pazar</th>
+                <th class="py-1.5 px-1.5 text-center font-semibold">K/T</th>
+                <th class="py-1.5 px-1.5 text-center font-semibold">İsabet</th>
+                <th class="py-1.5 px-1.5 text-center font-semibold">Model</th>
+                <th class="py-1.5 px-1.5 text-center font-semibold">Sapma</th>
+                <th class="py-1.5 px-1.5 text-center font-semibold">Brier</th>
+                <th class="py-1.5 pl-1.5 text-right font-semibold">Net</th>
+              </tr>
+            </thead>
+            <tbody id="journal-market-calib-body"></tbody>
+          </table>
+        </div>
+      </div>
       <div id="journal-list" class="space-y-2.5"></div>
 
       <!-- 4-Year Historical Odds Calibration Panel -->
@@ -779,6 +804,7 @@
           <button type="button" data-iy15-filter="over" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">1.Y 1.5 Üst</button>
           <button type="button" data-iy15-filter="live" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Sadece Canlı</button>
           <button type="button" data-iy15-filter="upcoming" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Başlamadı</button>
+          <button type="button" data-iy15-filter="real_odds" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">Gerçek Oran</button>
         </div>
 
         <!-- Sort + League -->
@@ -2934,8 +2960,10 @@
         const m = r.match;
         if (iy15State.filter === 'under' && r.bestType !== 'under') return false;
         if (iy15State.filter === 'over' && r.bestType !== 'over') return false;
+        const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
         if (iy15State.filter === 'live' && !m.isLive) return false;
         if (iy15State.filter === 'upcoming' && m.isLive) return false;
+        if (iy15State.filter === 'real_odds' && isEst) return false;
         if (iy15State.league !== 'all' && (m.league || 'Diğer') !== iy15State.league) return false;
         if (iy15State.minProb > 0) {
           const checkProb = iy15State.filter === 'under' ? r.underProb : (iy15State.filter === 'over' ? r.overProb : r.bestProb);
@@ -2977,9 +3005,16 @@
           : 'bg-amber-500/15 text-amber-300 border-amber-500/35';
         const pillTxt = isUnderBest ? '1.Y 1.5 Alt' : '1.Y 1.5 Üst';
 
+        const isEstCard = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
+        const srcBadge = isEstCard
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
         return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>
+              ${srcBadge}
+            </div>
             ${tm}
           </div>
           <div class="flex items-center justify-between gap-2">
@@ -3761,8 +3796,71 @@
         }
       }
 
+      const calibBox = document.getElementById('journal-market-calib');
+      const calibBody = document.getElementById('journal-market-calib-body');
+      if (calibBox && calibBody) {
+        if (typeof window.journalCalibMode === 'undefined') window.journalCalibMode = 'market';
+        const mode = window.journalCalibMode;
+        const colLbl = document.getElementById('j-calib-col-label');
+        const btnM = document.getElementById('btn-calib-market');
+        const btnD = document.getElementById('btn-calib-day');
+        if (colLbl) colLbl.textContent = mode === 'day' ? 'Gün' : 'Pazar';
+        if (btnM && btnD) {
+          btnM.className = mode === 'market' ? 'px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 transition' : 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
+          btnD.className = mode === 'day' ? 'px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 transition' : 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
+        }
+        if (settled.length > 0) {
+          const dayNames = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+          const dayOrder = { 'Pazartesi': 1, 'Salı': 2, 'Çarşamba': 3, 'Perşembe': 4, 'Cuma': 5, 'Cumartesi': 6, 'Pazar': 7 };
+          const byGrp = {};
+          settled.forEach(j => {
+            let key = j.marketLabel || 'Diğer';
+            if (mode === 'day') {
+              const dtSrc = j.commenceTime || j.savedAt || j.createdAt;
+              const dt = dtSrc ? new Date(dtSrc) : new Date();
+              key = isNaN(dt.getTime()) ? 'Bilinmiyor' : dayNames[dt.getDay()];
+            }
+            if (!byGrp[key]) byGrp[key] = { wins: 0, total: 0, probSum: 0, brierSum: 0, net: 0 };
+            const isWin = j.status === 'won';
+            byGrp[key].total++;
+            if (isWin) byGrp[key].wins++;
+            byGrp[key].probSum += Number(j.trueProb || 0);
+            byGrp[key].brierSum += Math.pow((Number(j.trueProb || 0) / 100) - (isWin ? 1 : 0), 2);
+            byGrp[key].net += isWin ? (Number(j.odds || 1) - 1) : -1;
+          });
+          const rows = Object.keys(byGrp).map(mk => {
+            const d = byGrp[mk];
+            const hit = (d.wins / d.total) * 100;
+            const mod = d.probSum / d.total;
+            const gap = hit - mod;
+            const brier = d.brierSum / d.total;
+            return { mk, ...d, hit, mod, gap, brier };
+          }).sort((a, b) => mode === 'day'
+            ? ((dayOrder[a.mk] || 99) - (dayOrder[b.mk] || 99))
+            : (b.total - a.total || a.brier - b.brier));
+
+          calibBody.innerHTML = rows.map(r => {
+            const gapCls = Math.abs(r.gap) <= 6 ? 'text-emerald-300' : (r.gap < -6 ? 'text-rose-300' : 'text-amber-300');
+            const netCls = r.net >= 0 ? 'text-emerald-300' : 'text-rose-300';
+            const brierCls = r.brier < 0.18 ? 'text-emerald-300' : (r.brier <= 0.23 ? 'text-amber-300' : 'text-rose-300');
+            return `<tr class="border-b border-slate-800/60 last:border-0">
+              <td class="py-1.5 pr-2 text-slate-200 font-semibold whitespace-nowrap">${escapeHtml(r.mk)}</td>
+              <td class="py-1.5 px-1.5 text-center text-slate-300">${r.wins}/${r.total}</td>
+              <td class="py-1.5 px-1.5 text-center font-bold text-white">%${r.hit.toFixed(0)}</td>
+              <td class="py-1.5 px-1.5 text-center text-slate-400">%${r.mod.toFixed(0)}</td>
+              <td class="py-1.5 px-1.5 text-center font-bold ${gapCls}">${r.gap >= 0 ? '+' : ''}${r.gap.toFixed(0)}</td>
+              <td class="py-1.5 px-1.5 text-center font-semibold ${brierCls}">${r.brier.toFixed(2)}</td>
+              <td class="py-1.5 pl-1.5 text-right font-bold ${netCls}">${r.net >= 0 ? '+' : ''}${r.net.toFixed(2)}</td>
+            </tr>`;
+          }).join('');
+          calibBox.classList.remove('hidden');
+        } else {
+          calibBox.classList.add('hidden');
+        }
+      }
+
       if (total === 0) {
-        list.innerHTML = '<div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">Henüz günlüğe eklenmiş tahmin yok. Canlı Tahminler sekmesindeki <strong class="text-emerald-300">+ Günlük</strong> butonuyla sinyalleri kaydedebilirsin.</div>';
+        list.innerHTML = '<div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">Henüz günlüğe eklenmiş tahmin yok. Tahmin sekmesindeki <strong class="text-emerald-300">+ Günlük</strong> butonuyla sinyalleri kaydedebilirsin.</div>';
         return;
       }
 
@@ -3815,6 +3913,13 @@
         if (target === 'journal') { renderJournal(); renderHistoricalPanel(); renderTeamStatsPanel(); }
       });
     });
+
+    const btnCalibMarket = document.getElementById('btn-calib-market');
+    const btnCalibDay = document.getElementById('btn-calib-day');
+    if (btnCalibMarket && btnCalibDay) {
+      btnCalibMarket.addEventListener('click', () => { window.journalCalibMode = 'market'; renderJournal(); });
+      btnCalibDay.addEventListener('click', () => { window.journalCalibMode = 'day'; renderJournal(); });
+    }
 
     document.getElementById('btn-clear-journal').addEventListener('click', () => {
       state.journal = [];
@@ -4635,6 +4740,7 @@
                     const elapsedMin = isLive ? (rawMin <= 45 ? rawMin : (rawMin <= 60 ? 45 : Math.min(90, rawMin - 15))) : 0;
                     rawFixtures.push({
                       id: ev.id,
+                      sourceLabel: 'Fikstür Modeli (0 Kredi)',
                       sportKey: sKey,
                       sportGroup: 'soccer',
                       league: sTitle,
@@ -4693,6 +4799,7 @@
                   const isLive = stType === 'in';
                   rawFixtures.push({
                     id: `espn-fix-${ev.id}`,
+                    sourceLabel: 'Fikstür Modeli (ESPN)',
                     sportKey: 'soccer_all',
                     sportGroup: 'soccer',
                     league: (comp.league && comp.league.name) || 'Dünya Futbolu',
@@ -5057,9 +5164,10 @@
             const flt = c.getAttribute('data-iy15-filter');
             c.classList.toggle('text-emerald-300', flt === 'under');
             c.classList.toggle('text-amber-300', flt === 'over');
-            c.classList.toggle('text-slate-300', flt !== 'under' && flt !== 'over');
+            c.classList.toggle('text-sky-300', flt === 'real_odds');
+            c.classList.toggle('text-slate-300', flt !== 'under' && flt !== 'over' && flt !== 'real_odds');
           } else {
-            c.classList.remove('text-emerald-300', 'text-amber-300', 'text-slate-300');
+            c.classList.remove('text-emerald-300', 'text-amber-300', 'text-sky-300', 'text-slate-300');
           }
         });
         renderIy15();
