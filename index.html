@@ -356,6 +356,7 @@
                 <option value="upcoming">Tüm Canlı &amp; Yaklaşan Futbol Maçları</option>
                 <option value="soccer_turkey_super_league">Türkiye Süper Lig</option>
                 <option value="soccer_portugal_primeira_liga">Portekiz Primeira Liga</option>
+                <option value="soccer_spl">İskoçya Premiership</option>
                 <option value="soccer_netherlands_eredivisie">Hollanda Eredivisie (1. Lig)</option>
                 <option value="soccer_netherlands_eerste_divisie">Hollanda Eerste Divisie (2. Lig)</option>
                 <option value="soccer_netherlands_all">Hollanda 1. &amp; 2. Lig (Otomatik)</option>
@@ -838,34 +839,202 @@
       <div id="iy15-list" class="space-y-2.5"></div>
     </section>
 
+    <!-- TAB 7: 1.Y & 2.Y KG VAR / YOK DEDICATED TAB -->
+    <section id="tab-hkg" class="hidden space-y-3">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="repeat-2" class="w-4 h-4 text-sky-400"></i>
+              <span>1.Y / 2.Y KG Var - Yok</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">İlk yarı ve ikinci yarı karşılıklı gol olasılıklarını yan yana karşılaştır ve sırala.</p>
+          </div>
+          <span id="hkg-count-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">0 Maç</span>
+        </div>
+
+        <!-- Half Toggle: 1.Y KG | 2.Y KG -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1">
+          <button type="button" id="btn-hkg-1h" class="py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition">1. Yarı KG Var/Yok</button>
+          <button type="button" id="btn-hkg-2h" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">2. Yarı KG Var/Yok</button>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2 text-center">
+            <div class="text-[10px] text-slate-400">Analiz Edilen</div>
+            <div id="hkg-kpi-total" class="text-sm font-extrabold text-white mt-0.5">0</div>
+          </div>
+          <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl p-2 text-center">
+            <div class="text-[10px] text-sky-300">En İyi KG Var</div>
+            <div id="hkg-kpi-yes" class="text-sm font-extrabold text-sky-300 mt-0.5">--</div>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-2 text-center">
+            <div class="text-[10px] text-emerald-300">En İyi KG Yok</div>
+            <div id="hkg-kpi-no" class="text-sm font-extrabold text-emerald-300 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div id="hkg-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-hkg-filter="all" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-sky-500 text-slate-950 transition">Tümü</button>
+          <button type="button" data-hkg-filter="yes" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">KG Var</button>
+          <button type="button" data-hkg-filter="no" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">KG Yok</button>
+          <button type="button" data-hkg-filter="live" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Sadece Canlı</button>
+          <button type="button" data-hkg-filter="upcoming" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Başlamadı</button>
+          <button type="button" data-hkg-filter="real_odds" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">Gerçek Oran</button>
+        </div>
+
+        <!-- Sort + League -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="hkg-sort-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-sky-200 focus:outline-none focus:border-sky-500">
+            <option value="best_prob">En Yüksek Olasılık</option>
+            <option value="yes_prob">En Yüksek KG Var %</option>
+            <option value="no_prob">En Yüksek KG Yok %</option>
+            <option value="best_odds">En Yüksek Oran</option>
+            <option value="time">Maç Saatine Göre</option>
+          </select>
+          <select id="hkg-league-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-sky-500">
+            <option value="all">Tüm Ligler</option>
+          </select>
+        </div>
+
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="hkg-search-input" type="text" placeholder="Takım veya lig ara..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-medium text-slate-300">Minimum KG Olasılığı</span>
+            <span id="hkg-min-prob-val" class="font-bold text-sky-400">Tümü (%0+)</span>
+          </div>
+          <input id="hkg-min-prob" type="range" min="0" max="85" step="5" value="0" class="w-full accent-sky-500" />
+        </div>
+      </div>
+
+      <div id="hkg-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 8: 1.Y & 2.Y SONUCU (1-X-2) DEDICATED TAB -->
+    <section id="tab-hres" class="hidden space-y-3">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="trophy" class="w-4 h-4 text-violet-400"></i>
+              <span>1.Y / 2.Y Sonucu (1-X-2)</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">İlk yarı ve ikinci yarı 1 / X / 2 sonuç olasılıklarını yan yana karşılaştır ve sırala.</p>
+          </div>
+          <span id="hres-count-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">0 Maç</span>
+        </div>
+
+        <!-- Half Toggle: 1.Y | 2.Y -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1">
+          <button type="button" id="btn-hres-1h" class="py-1.5 rounded-lg text-xs font-bold bg-violet-500 text-white transition">1. Yarı Sonucu</button>
+          <button type="button" id="btn-hres-2h" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">2. Yarı Sonucu</button>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2 text-center">
+            <div class="text-[9px] text-slate-400">Maç</div>
+            <div id="hres-kpi-total" class="text-xs font-extrabold text-white mt-0.5">0</div>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-2 text-center">
+            <div class="text-[9px] text-emerald-300">En İyi 1</div>
+            <div id="hres-kpi-1" class="text-xs font-extrabold text-emerald-300 mt-0.5">--</div>
+          </div>
+          <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-2 text-center">
+            <div class="text-[9px] text-amber-300">En İyi X</div>
+            <div id="hres-kpi-x" class="text-xs font-extrabold text-amber-300 mt-0.5">--</div>
+          </div>
+          <div class="bg-rose-500/10 border border-rose-500/25 rounded-xl p-2 text-center">
+            <div class="text-[9px] text-rose-300">En İyi 2</div>
+            <div id="hres-kpi-2" class="text-xs font-extrabold text-rose-300 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div id="hres-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-hres-filter="all" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-violet-500 text-white transition">Tümü</button>
+          <button type="button" data-hres-filter="1" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">1 (Ev)</button>
+          <button type="button" data-hres-filter="x" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">X (Berab.)</button>
+          <button type="button" data-hres-filter="2" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-rose-300 border border-rose-500/30 transition">2 (Dep)</button>
+          <button type="button" data-hres-filter="live" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Sadece Canlı</button>
+          <button type="button" data-hres-filter="upcoming" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Başlamadı</button>
+          <button type="button" data-hres-filter="real_odds" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">Gerçek Oran</button>
+        </div>
+
+        <!-- Sort + League -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="hres-sort-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-violet-200 focus:outline-none focus:border-violet-500">
+            <option value="best_prob">En Yüksek Olasılık</option>
+            <option value="p1">En Yüksek 1 %</option>
+            <option value="px">En Yüksek X %</option>
+            <option value="p2">En Yüksek 2 %</option>
+            <option value="best_odds">En Yüksek Oran</option>
+            <option value="time">Maç Saatine Göre</option>
+          </select>
+          <select id="hres-league-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-violet-500">
+            <option value="all">Tüm Ligler</option>
+          </select>
+        </div>
+
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="hres-search-input" type="text" placeholder="Takım veya lig ara..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500" />
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-medium text-slate-300">Minimum Sonuç Olasılığı</span>
+            <span id="hres-min-prob-val" class="font-bold text-violet-400">Tümü (%0+)</span>
+          </div>
+          <input id="hres-min-prob" type="range" min="0" max="85" step="5" value="0" class="w-full accent-violet-500" />
+        </div>
+      </div>
+
+      <div id="hres-list" class="space-y-2.5"></div>
+    </section>
+
   </main>
 
   <!-- Bottom Navigation Bar -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0d1322]/95 backdrop-blur-lg border-t border-slate-800 flex justify-center">
-    <div class="w-full max-w-2xl grid grid-cols-6 h-16">
-      <button type="button" data-tab="live" class="nav-btn active flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
+    <div class="w-full max-w-2xl flex items-stretch justify-between overflow-x-auto no-scrollbar h-16 px-1">
+      <button type="button" data-tab="live" class="nav-btn active flex-1 min-w-[54px] flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
         <i data-lucide="activity" class="w-4 h-4"></i>
-        <span class="text-[9.5px] font-semibold truncate max-w-full px-0.5">Tahmin</span>
+        <span class="text-[9px] font-semibold whitespace-nowrap">Tahmin</span>
       </button>
-      <button type="button" data-tab="fixture" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+      <button type="button" data-tab="fixture" class="nav-btn flex-1 min-w-[54px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="calendar-days" class="w-4 h-4"></i>
-        <span class="text-[9.5px] font-semibold truncate max-w-full px-0.5">Fikstür</span>
+        <span class="text-[9px] font-semibold whitespace-nowrap">Fikstür</span>
       </button>
-      <button type="button" data-tab="iy15" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+      <button type="button" data-tab="iy15" class="nav-btn flex-1 min-w-[54px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="timer" class="w-4 h-4"></i>
-        <span class="text-[9.5px] font-semibold truncate max-w-full px-0.5">İY 1.5</span>
+        <span class="text-[9px] font-semibold whitespace-nowrap">İY 1.5</span>
       </button>
-      <button type="button" data-tab="journal" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+      <button type="button" data-tab="hkg" class="nav-btn flex-1 min-w-[56px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <i data-lucide="repeat-2" class="w-4 h-4"></i>
+        <span class="text-[9px] font-semibold whitespace-nowrap">KG İY/2Y</span>
+      </button>
+      <button type="button" data-tab="hres" class="nav-btn flex-1 min-w-[56px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <i data-lucide="trophy" class="w-4 h-4"></i>
+        <span class="text-[9px] font-semibold whitespace-nowrap">İY/2Y MS</span>
+      </button>
+      <button type="button" data-tab="journal" class="nav-btn flex-1 min-w-[54px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="bookmark-check" class="w-4 h-4"></i>
-        <span class="text-[9.5px] font-semibold truncate max-w-full px-0.5">Günlük</span>
+        <span class="text-[9px] font-semibold whitespace-nowrap">Günlük</span>
       </button>
-      <button type="button" data-tab="calc" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+      <button type="button" data-tab="calc" class="nav-btn flex-1 min-w-[54px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="calculator" class="w-4 h-4"></i>
-        <span class="text-[9.5px] font-semibold truncate max-w-full px-0.5">Analiz</span>
+        <span class="text-[9px] font-semibold whitespace-nowrap">Analiz</span>
       </button>
-      <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+      <button type="button" data-tab="settings" class="nav-btn flex-1 min-w-[50px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-        <span class="text-[9.5px] font-semibold truncate max-w-full px-0.5">Ayar</span>
+        <span class="text-[9px] font-semibold whitespace-nowrap">Ayar</span>
       </button>
     </div>
   </nav>
@@ -883,6 +1052,8 @@
       correct_score: 'Muhtemel Skor',
       iy_scores: '1. Yarı Skorları',
       sy_scores: '2. Yarı Skorları',
+      iy_result: '1. Yarı Sonucu',
+      sy_result: '2. Yarı Sonucu',
       double_chance: 'Çifte Şans'
     };
 
@@ -1310,16 +1481,44 @@
         }).sort((a, b) => b.trueProb - a.trueProb).slice(0, 5);
       }
 
+      function buildHalfResult(lH, lA, baseH, baseA, mKey, mLbl, prefix) {
+        let p1 = 0, px = 0, p2 = 0;
+        for (let i = 0; i <= 5; i++) {
+          for (let j = 0; j <= 5; j++) {
+            const pr = poissonPmf(i, lH) * poissonPmf(j, lA);
+            const hTot = baseH + i, aTot = baseA + j;
+            if (hTot > aTot) p1 += pr;
+            else if (hTot === aTot) px += pr;
+            else p2 += pr;
+          }
+        }
+        const tot = p1 + px + p2 || 1;
+        const pct1 = (p1 / tot) * 100;
+        const pctx = (px / tot) * 100;
+        const pct2 = (p2 / tot) * 100;
+        return [
+          { name: `${prefix} 1`, trueProb: pct1, bestOdds: Math.max(1.02, (100 / Math.max(2, pct1)) * 0.94), bestBook: 'Dixon-Coles', marketKey: mKey, marketLabel: mLbl },
+          { name: `${prefix} X`, trueProb: pctx, bestOdds: Math.max(1.02, (100 / Math.max(2, pctx)) * 0.94), bestBook: 'Dixon-Coles', marketKey: mKey, marketLabel: mLbl },
+          { name: `${prefix} 2`, trueProb: pct2, bestOdds: Math.max(1.02, (100 / Math.max(2, pct2)) * 0.94), bestBook: 'Dixon-Coles', marketKey: mKey, marketLabel: mLbl }
+        ].sort((a, b) => b.trueProb - a.trueProb);
+      }
+
       const f1hRem = elapsedMin < 45 ? (elapsedMin > 0 ? Math.max(0.05, (45 - elapsedMin) / 45) * 0.44 : 0.44) : 0;
       const iyScoresList = elapsedMin < 45
         ? buildHalfScores(boostedLambda * homeShare * f1hRem, boostedLambda * (1 - homeShare) * f1hRem, scoreH, scoreA, 'iy_scores', '1. Yarı Skorları')
         : [];
       const syScoresList = buildHalfScores(boostedLambda * homeShare * f2hT, boostedLambda * (1 - homeShare) * f2hT, 0, 0, 'sy_scores', '2. Yarı Skorları');
+      const iyResultList = elapsedMin < 45
+        ? buildHalfResult(boostedLambda * homeShare * f1hRem, boostedLambda * (1 - homeShare) * f1hRem, scoreH, scoreA, 'iy_result', '1. Yarı Sonucu', '1.Y')
+        : [];
+      const syResultList = buildHalfResult(boostedLambda * homeShare * f2hT, boostedLambda * (1 - homeShare) * f2hT, 0, 0, 'sy_result', '2. Yarı Sonucu', '2.Y');
 
       return {
         topScores,
         iy_scores: iyScoresList,
         sy_scores: syScoresList,
+        iy_result: iyResultList,
+        sy_result: syResultList,
         iy_totals: iyTotalsList,
         sy_totals: syTotalsList,
         ms_totals: msTotalsList,
@@ -2175,6 +2374,9 @@
           if (!analyzedMarkets.iy_scores && derived.iy_scores.length > 0) {
             analyzedMarkets.iy_scores = { key: 'iy_scores', label: MARKET_LABELS.iy_scores, avgMargin: 5.5, bookCount: 1, outcomes: derived.iy_scores };
           }
+          if (!analyzedMarkets.iy_result && derived.iy_result && derived.iy_result.length > 0) {
+            analyzedMarkets.iy_result = { key: 'iy_result', label: MARKET_LABELS.iy_result, avgMargin: 5.5, bookCount: 1, outcomes: derived.iy_result };
+          }
         }
         if (!analyzedMarkets.sy_kg) {
           analyzedMarkets.sy_kg = { key: 'sy_kg', label: MARKET_LABELS.sy_kg, avgMargin: 5.5, bookCount: 1, outcomes: derived.sy_kg };
@@ -2184,6 +2386,9 @@
         }
         if (!analyzedMarkets.sy_scores && derived.sy_scores.length > 0) {
           analyzedMarkets.sy_scores = { key: 'sy_scores', label: MARKET_LABELS.sy_scores, avgMargin: 5.5, bookCount: 1, outcomes: derived.sy_scores };
+        }
+        if (!analyzedMarkets.sy_result && derived.sy_result && derived.sy_result.length > 0) {
+          analyzedMarkets.sy_result = { key: 'sy_result', label: MARKET_LABELS.sy_result, avgMargin: 5.5, bookCount: 1, outcomes: derived.sy_result };
         }
         if (analyzedMarkets.totals) {
           const existing = new Set(analyzedMarkets.totals.outcomes.map(o => o.name.replace('MS ', '')));
@@ -3053,6 +3258,326 @@
       }).join('');
     }
 
+    const hkgState = {
+      half: '1h',
+      filter: 'all',
+      sort: 'best_prob',
+      league: 'all',
+      search: '',
+      minProb: 0
+    };
+
+    function getMatchHkgData(m, half) {
+      const mKey = half === '2h' ? 'sy_kg' : 'iy_kg';
+      if (!m || !m.markets || !m.markets[mKey] || !Array.isArray(m.markets[mKey].outcomes)) return null;
+      const outs = m.markets[mKey].outcomes;
+      const yes = outs.find(o => String(o.name || '').includes('Var')) || null;
+      const no = outs.find(o => String(o.name || '').includes('Yok')) || null;
+      if (!yes && !no) return null;
+      const best = (!yes) ? no : (!no ? yes : (yes.trueProb >= no.trueProb ? yes : no));
+      return {
+        match: m,
+        yes,
+        no,
+        best,
+        bestType: (best && String(best.name || '').includes('Var')) ? 'yes' : 'no',
+        bestProb: best ? Number(best.trueProb || 0) : 0,
+        bestOdds: best ? Number(best.bestOdds || 0) : 0,
+        yesProb: yes ? Number(yes.trueProb || 0) : 0,
+        noProb: no ? Number(no.trueProb || 0) : 0
+      };
+    }
+
+    function renderHkg() {
+      const listEl = document.getElementById('hkg-list');
+      const lgSel = document.getElementById('hkg-league-select');
+      const badge = document.getElementById('hkg-count-badge');
+      const kTotal = document.getElementById('hkg-kpi-total');
+      const kYes = document.getElementById('hkg-kpi-yes');
+      const kNo = document.getElementById('hkg-kpi-no');
+      const b1 = document.getElementById('btn-hkg-1h');
+      const b2 = document.getElementById('btn-hkg-2h');
+      if (!listEl || !lgSel) return;
+
+      if (b1 && b2) {
+        b1.className = hkgState.half === '1h' ? 'py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition' : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        b2.className = hkgState.half === '2h' ? 'py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition' : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+
+      const halfLbl = hkgState.half === '2h' ? '2.Y KG' : '1.Y KG';
+      const allRows = (state.matches || []).map(m => getMatchHkgData(m, hkgState.half)).filter(Boolean);
+      if (kTotal) kTotal.textContent = String(allRows.length);
+      const maxY = allRows.reduce((mx, r) => Math.max(mx, r.yesProb), 0);
+      const maxN = allRows.reduce((mx, r) => Math.max(mx, r.noProb), 0);
+      if (kYes) kYes.textContent = maxY > 0 ? `%${maxY.toFixed(1)}` : '--';
+      if (kNo) kNo.textContent = maxN > 0 ? `%${maxN.toFixed(1)}` : '--';
+
+      const lgCounts = {};
+      allRows.forEach(r => {
+        const lg = r.match.league || 'Diğer';
+        lgCounts[lg] = (lgCounts[lg] || 0) + 1;
+      });
+      const leagues = Object.keys(lgCounts).sort((a, b) => a.localeCompare(b, 'tr'));
+      if (hkgState.league !== 'all' && !lgCounts[hkgState.league]) hkgState.league = 'all';
+      lgSel.innerHTML = `<option value="all">Tüm Ligler (${allRows.length})</option>` +
+        leagues.map(lg => `<option value="${escapeHtml(lg)}" ${hkgState.league === lg ? 'selected' : ''}>${escapeHtml(lg)} (${lgCounts[lg]})</option>`).join('');
+
+      const q = (hkgState.search || '').trim().toLowerCase();
+      const filtered = allRows.filter(r => {
+        const m = r.match;
+        const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
+        if (hkgState.filter === 'yes' && r.bestType !== 'yes') return false;
+        if (hkgState.filter === 'no' && r.bestType !== 'no') return false;
+        if (hkgState.filter === 'live' && !m.isLive) return false;
+        if (hkgState.filter === 'upcoming' && m.isLive) return false;
+        if (hkgState.filter === 'real_odds' && isEst) return false;
+        if (hkgState.league !== 'all' && (m.league || 'Diğer') !== hkgState.league) return false;
+        if (hkgState.minProb > 0) {
+          const checkProb = hkgState.filter === 'yes' ? r.yesProb : (hkgState.filter === 'no' ? r.noProb : r.bestProb);
+          if (checkProb < hkgState.minProb) return false;
+        }
+        if (q) {
+          const hay = `${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (hkgState.sort === 'yes_prob') return b.yesProb - a.yesProb;
+        if (hkgState.sort === 'no_prob') return b.noProb - a.noProb;
+        if (hkgState.sort === 'best_odds') return b.bestOdds - a.bestOdds;
+        if (hkgState.sort === 'time') return new Date(a.match.commenceTime || 0) - new Date(b.match.commenceTime || 0);
+        return b.bestProb - a.bestProb;
+      });
+
+      if (badge) badge.textContent = `${filtered.length} Maç`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 text-center space-y-2">
+          <p class="text-sm font-semibold text-slate-300">Bu filtrede ${halfLbl} maçı bulunamadı.</p>
+          <p class="text-[11px] text-slate-500">Filtre veya olasılık eşiğini düşürüp tekrar deneyebilir, ya da Fikstür sekmesinden yeni maç yükleyebilirsin.</p>
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const m = r.match;
+        const tm = m.isLive
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>CANLI ${Number(m.scoreH || 0)}-${Number(m.scoreA || 0)}</span>`
+          : `<span class="text-[10px] font-semibold text-slate-400">${m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>`;
+        const isYesBest = r.bestType === 'yes';
+        const pillCls = isYesBest
+          ? 'bg-sky-500/15 text-sky-300 border-sky-500/35'
+          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+        const pillTxt = isYesBest ? `${halfLbl} Var` : `${halfLbl} Yok`;
+        const isEstCard = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
+        const srcBadge = isEstCard
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
+
+        return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>
+              ${srcBadge}
+            </div>
+            ${tm}
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
+              <div class="mt-1 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${pillCls}">Öneri: ${pillTxt} (%${r.bestProb.toFixed(1)})</span>
+                ${r.bestOdds ? `<span class="text-[10px] text-slate-400">Oran: <strong class="text-slate-200">${r.bestOdds.toFixed(2)}</strong></span>` : ''}
+              </div>
+            </div>
+            <button type="button" data-hkg-open="${escapeHtml(m.id)}" class="hkg-open-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/35 text-sky-200 text-[10px] font-bold transition">Detay</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[10px]">
+            <div class="bg-slate-950/90 border ${isYesBest ? 'border-sky-500/40' : 'border-slate-800/80'} rounded-xl p-2 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sky-300">${halfLbl} Var</span>
+                <span class="text-slate-400">${r.yes ? Number(r.yes.bestOdds || 0).toFixed(2) : '-'}</span>
+              </div>
+              <div class="text-sm font-extrabold text-white">%${r.yesProb.toFixed(1)}</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full bg-sky-400 rounded-full" style="width:${Math.min(100, Math.max(0, r.yesProb)).toFixed(1)}%"></div>
+              </div>
+            </div>
+            <div class="bg-slate-950/90 border ${!isYesBest ? 'border-emerald-500/40' : 'border-slate-800/80'} rounded-xl p-2 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-emerald-300">${halfLbl} Yok</span>
+                <span class="text-slate-400">${r.no ? Number(r.no.bestOdds || 0).toFixed(2) : '-'}</span>
+              </div>
+              <div class="text-sm font-extrabold text-white">%${r.noProb.toFixed(1)}</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full bg-emerald-400 rounded-full" style="width:${Math.min(100, Math.max(0, r.noProb)).toFixed(1)}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    const hresState = {
+      half: '1h',
+      filter: 'all',
+      sort: 'best_prob',
+      league: 'all',
+      search: '',
+      minProb: 0
+    };
+
+    function getMatchHresData(m, half) {
+      const mKey = half === '2h' ? 'sy_result' : 'iy_result';
+      const prefix = half === '2h' ? '2.Y' : '1.Y';
+      if (!m || !m.markets || !m.markets[mKey] || !Array.isArray(m.markets[mKey].outcomes)) return null;
+      const outs = m.markets[mKey].outcomes;
+      const o1 = outs.find(o => String(o.name || '').endsWith(' 1')) || null;
+      const ox = outs.find(o => String(o.name || '').endsWith(' X')) || null;
+      const o2 = outs.find(o => String(o.name || '').endsWith(' 2')) || null;
+      if (!o1 && !ox && !o2) return null;
+      const best = [o1, ox, o2].filter(Boolean).sort((a, b) => Number(b.trueProb || 0) - Number(a.trueProb || 0))[0];
+      const bestType = best === o1 ? '1' : (best === ox ? 'x' : '2');
+      return {
+        match: m, prefix, o1, ox, o2, best, bestType,
+        bestProb: best ? Number(best.trueProb || 0) : 0,
+        bestOdds: best ? Number(best.bestOdds || 0) : 0,
+        p1: o1 ? Number(o1.trueProb || 0) : 0,
+        px: ox ? Number(ox.trueProb || 0) : 0,
+        p2: o2 ? Number(o2.trueProb || 0) : 0
+      };
+    }
+
+    function renderHres() {
+      const listEl = document.getElementById('hres-list');
+      const lgSel = document.getElementById('hres-league-select');
+      const badge = document.getElementById('hres-count-badge');
+      const kTotal = document.getElementById('hres-kpi-total');
+      const k1 = document.getElementById('hres-kpi-1');
+      const kx = document.getElementById('hres-kpi-x');
+      const k2 = document.getElementById('hres-kpi-2');
+      const b1 = document.getElementById('btn-hres-1h');
+      const b2 = document.getElementById('btn-hres-2h');
+      if (!listEl || !lgSel) return;
+
+      if (b1 && b2) {
+        b1.className = hresState.half === '1h' ? 'py-1.5 rounded-lg text-xs font-bold bg-violet-500 text-white transition' : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        b2.className = hresState.half === '2h' ? 'py-1.5 rounded-lg text-xs font-bold bg-violet-500 text-white transition' : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+
+      const halfLbl = hresState.half === '2h' ? '2.Y' : '1.Y';
+      const allRows = (state.matches || []).map(m => getMatchHresData(m, hresState.half)).filter(Boolean);
+      if (kTotal) kTotal.textContent = String(allRows.length);
+      const max1 = allRows.reduce((mx, r) => Math.max(mx, r.p1), 0);
+      const maxx = allRows.reduce((mx, r) => Math.max(mx, r.px), 0);
+      const max2 = allRows.reduce((mx, r) => Math.max(mx, r.p2), 0);
+      if (k1) k1.textContent = max1 > 0 ? `%${max1.toFixed(0)}` : '--';
+      if (kx) kx.textContent = maxx > 0 ? `%${maxx.toFixed(0)}` : '--';
+      if (k2) k2.textContent = max2 > 0 ? `%${max2.toFixed(0)}` : '--';
+
+      const lgCounts = {};
+      allRows.forEach(r => {
+        const lg = r.match.league || 'Diğer';
+        lgCounts[lg] = (lgCounts[lg] || 0) + 1;
+      });
+      const leagues = Object.keys(lgCounts).sort((a, b) => a.localeCompare(b, 'tr'));
+      if (hresState.league !== 'all' && !lgCounts[hresState.league]) hresState.league = 'all';
+      lgSel.innerHTML = `<option value="all">Tüm Ligler (${allRows.length})</option>` +
+        leagues.map(lg => `<option value="${escapeHtml(lg)}" ${hresState.league === lg ? 'selected' : ''}>${escapeHtml(lg)} (${lgCounts[lg]})</option>`).join('');
+
+      const q = (hresState.search || '').trim().toLowerCase();
+      const filtered = allRows.filter(r => {
+        const m = r.match;
+        const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
+        if (['1', 'x', '2'].includes(hresState.filter) && r.bestType !== hresState.filter) return false;
+        if (hresState.filter === 'live' && !m.isLive) return false;
+        if (hresState.filter === 'upcoming' && m.isLive) return false;
+        if (hresState.filter === 'real_odds' && isEst) return false;
+        if (hresState.league !== 'all' && (m.league || 'Diğer') !== hresState.league) return false;
+        if (hresState.minProb > 0) {
+          const chk = hresState.filter === '1' ? r.p1 : (hresState.filter === 'x' ? r.px : (hresState.filter === '2' ? r.p2 : r.bestProb));
+          if (chk < hresState.minProb) return false;
+        }
+        if (q) {
+          const hay = `${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (hresState.sort === 'p1') return b.p1 - a.p1;
+        if (hresState.sort === 'px') return b.px - a.px;
+        if (hresState.sort === 'p2') return b.p2 - a.p2;
+        if (hresState.sort === 'best_odds') return b.bestOdds - a.bestOdds;
+        if (hresState.sort === 'time') return new Date(a.match.commenceTime || 0) - new Date(b.match.commenceTime || 0);
+        return b.bestProb - a.bestProb;
+      });
+
+      if (badge) badge.textContent = `${filtered.length} Maç`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 text-center space-y-2">
+          <p class="text-sm font-semibold text-slate-300">Bu filtrede ${halfLbl} sonucu maçı bulunamadı.</p>
+          <p class="text-[11px] text-slate-500">Filtre veya olasılık eşiğini düşürüp tekrar deneyebilir, ya da Fikstür sekmesinden yeni maç yükleyebilirsin.</p>
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const m = r.match;
+        const tm = m.isLive
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>CANLI ${Number(m.scoreH || 0)}-${Number(m.scoreA || 0)}</span>`
+          : `<span class="text-[10px] font-semibold text-slate-400">${m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>`;
+        const isEstCard = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
+        const srcBadge = isEstCard
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
+        const pillCls = r.bestType === '1'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+          : (r.bestType === 'x' ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : 'bg-rose-500/15 text-rose-300 border-rose-500/35');
+
+        return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>
+              ${srcBadge}
+            </div>
+            ${tm}
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
+              <div class="mt-1 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${pillCls}">Öneri: ${halfLbl} ${r.bestType.toUpperCase()} (%${r.bestProb.toFixed(1)})</span>
+                ${r.bestOdds ? `<span class="text-[10px] text-slate-400">Oran: <strong class="text-slate-200">${r.bestOdds.toFixed(2)}</strong></span>` : ''}
+              </div>
+            </div>
+            <button type="button" data-hres-open="${escapeHtml(m.id)}" class="hres-open-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-violet-200 text-[10px] font-bold transition">Detay</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+            <div class="bg-slate-950/90 border ${r.bestType === '1' ? 'border-emerald-500/40' : 'border-slate-800/80'} rounded-xl p-2 space-y-1">
+              <div class="flex items-center justify-between"><span class="font-bold text-emerald-300">1</span><span class="text-slate-400">${r.o1 ? Number(r.o1.bestOdds || 0).toFixed(2) : '-'}</span></div>
+              <div class="text-xs font-extrabold text-white">%${r.p1.toFixed(1)}</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${Math.min(100, Math.max(0, r.p1)).toFixed(1)}%"></div></div>
+            </div>
+            <div class="bg-slate-950/90 border ${r.bestType === 'x' ? 'border-amber-500/40' : 'border-slate-800/80'} rounded-xl p-2 space-y-1">
+              <div class="flex items-center justify-between"><span class="font-bold text-amber-300">X</span><span class="text-slate-400">${r.ox ? Number(r.ox.bestOdds || 0).toFixed(2) : '-'}</span></div>
+              <div class="text-xs font-extrabold text-white">%${r.px.toFixed(1)}</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-amber-400 rounded-full" style="width:${Math.min(100, Math.max(0, r.px)).toFixed(1)}%"></div></div>
+            </div>
+            <div class="bg-slate-950/90 border ${r.bestType === '2' ? 'border-rose-500/40' : 'border-slate-800/80'} rounded-xl p-2 space-y-1">
+              <div class="flex items-center justify-between"><span class="font-bold text-rose-300">2</span><span class="text-slate-400">${r.o2 ? Number(r.o2.bestOdds || 0).toFixed(2) : '-'}</span></div>
+              <div class="text-xs font-extrabold text-white">%${r.p2.toFixed(1)}</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-rose-400 rounded-full" style="width:${Math.min(100, Math.max(0, r.p2)).toFixed(1)}%"></div></div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
     function renderMatches() {
       renderLeagueBrowser();
       const listEl = document.getElementById('matches-list');
@@ -3900,7 +4425,7 @@
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-tab');
         state.activeTab = target;
-        ['live', 'fixture', 'iy15', 'journal', 'calc', 'settings'].forEach(t => {
+        ['live', 'fixture', 'iy15', 'hkg', 'hres', 'journal', 'calc', 'settings'].forEach(t => {
           document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
         });
         document.querySelectorAll('.nav-btn').forEach(b => {
@@ -3910,6 +4435,8 @@
         });
         if (target === 'fixture') { renderFixture(); }
         if (target === 'iy15') { renderIy15(); }
+        if (target === 'hkg') { renderHkg(); }
+        if (target === 'hres') { renderHres(); }
         if (target === 'journal') { renderJournal(); renderHistoricalPanel(); renderTeamStatsPanel(); }
       });
     });
@@ -4652,19 +5179,32 @@
             ['soccer_turkey_super_league', 'Türkiye Süper Lig'],
             ['soccer_epl', 'İngiltere Premier Lig'],
             ['soccer_efl_champ', 'İngiltere Championship'],
+            ['soccer_england_league1', 'İngiltere League 1'],
+            ['soccer_england_league2', 'İngiltere League 2'],
             ['soccer_spain_la_liga', 'İspanya La Liga'],
             ['soccer_spain_segunda_division', 'İspanya La Liga 2'],
             ['soccer_germany_bundesliga', 'Almanya Bundesliga'],
             ['soccer_germany_bundesliga2', 'Almanya 2. Bundesliga'],
+            ['soccer_germany_liga3', 'Almanya 3. Liga'],
             ['soccer_italy_serie_a', 'İtalya Serie A'],
             ['soccer_italy_serie_b', 'İtalya Serie B'],
             ['soccer_france_ligue_one', 'Fransa Ligue 1'],
             ['soccer_france_ligue_two', 'Fransa Ligue 2'],
             ['soccer_netherlands_eredivisie', 'Hollanda Eredivisie'],
+            ['soccer_netherlands_eerste_divisie', 'Hollanda Eerste Divisie'],
             ['soccer_portugal_primeira_liga', 'Portekiz Primeira Liga'],
+            ['soccer_spl', 'İskoçya Premiership'],
             ['soccer_uefa_champs_league', 'UEFA Şampiyonlar Ligi'],
             ['soccer_uefa_europa_league', 'UEFA Avrupa Ligi'],
-            ['soccer_uefa_europa_conference_league', 'UEFA Konferans Ligi']
+            ['soccer_uefa_europa_conference_league', 'UEFA Konferans Ligi'],
+            ['soccer_uefa_champs_league_women', 'UEFA Kadınlar Şampiyonlar Ligi'],
+            ['soccer_germany_bundesliga_women', 'Almanya Frauen-Bundesliga'],
+            ['soccer_fifa_world_cup_womens', 'FIFA Kadınlar Dünya Kupası'],
+            ['soccer_uefa_nations_league', 'UEFA Uluslar Ligi'],
+            ['soccer_fifa_world_cup', 'FIFA Dünya Kupası'],
+            ['soccer_fifa_world_cup_qualifiers_europe', 'Dünya Kupası Elemeleri (Avrupa)'],
+            ['soccer_fifa_world_cup_qualifiers_south_america', 'Dünya Kupası Elemeleri (G. Amerika)'],
+            ['soccer_conmebol_copa_america', 'Copa América']
           ];
           const buildBaselineMarkets = (homeTeam, awayTeam, label) => {
             const H = typeof findTeamStat === 'function' ? findTeamStat(homeTeam) : null;
@@ -4847,6 +5387,8 @@
             renderMatches();
             if (typeof renderFixture === 'function') renderFixture();
             if (typeof renderIy15 === 'function') renderIy15();
+            if (typeof renderHkg === 'function') renderHkg();
+            if (typeof renderHres === 'function') renderHres();
             if (banner) {
               banner.textContent = `${sourceUsed}: Önümüzdeki 7 gün için ${state.matches.length} futbol maçı yüklendi (0 kredi harcandı).`;
               banner.className = 'rounded-2xl p-3.5 border text-xs leading-relaxed bg-indigo-500/10 border-indigo-500/30 text-indigo-200';
@@ -5214,6 +5756,185 @@
         const btn = e.target.closest('.iy15-open-btn');
         if (!btn) return;
         const mid = btn.getAttribute('data-iy15-open');
+        const m = state.matches.find(x => x.id === mid);
+        if (!m) return;
+        state.filter = 'all';
+        state.selectedLeague = m.league || 'all';
+        state.expandedId = m.id;
+        document.querySelector('.nav-btn[data-tab="live"]').click();
+        renderMatches();
+        setTimeout(() => {
+          const el = document.querySelector(`[data-match-card="${CSS.escape ? CSS.escape(m.id) : m.id}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      });
+    }
+
+
+    // ---------- 1.Y / 2.Y KG TAB CONTROLS ----------
+    const btnHkg1h = document.getElementById('btn-hkg-1h');
+    const btnHkg2h = document.getElementById('btn-hkg-2h');
+    if (btnHkg1h && btnHkg2h) {
+      btnHkg1h.addEventListener('click', () => { hkgState.half = '1h'; renderHkg(); });
+      btnHkg2h.addEventListener('click', () => { hkgState.half = '2h'; renderHkg(); });
+    }
+
+    const hkgChipsEl = document.getElementById('hkg-filter-chips');
+    if (hkgChipsEl) {
+      hkgChipsEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.hkg-chip');
+        if (!chip) return;
+        hkgState.filter = chip.getAttribute('data-hkg-filter') || 'all';
+        hkgChipsEl.querySelectorAll('.hkg-chip').forEach(c => {
+          const active = c === chip;
+          c.classList.toggle('bg-sky-500', active);
+          c.classList.toggle('text-slate-950', active);
+          c.classList.toggle('font-bold', active);
+          c.classList.toggle('bg-slate-950', !active);
+          if (!active) {
+            const flt = c.getAttribute('data-hkg-filter');
+            c.classList.toggle('text-sky-300', flt === 'yes');
+            c.classList.toggle('text-emerald-300', flt === 'no');
+            c.classList.toggle('text-amber-300', flt === 'real_odds');
+            c.classList.toggle('text-slate-300', flt !== 'yes' && flt !== 'no' && flt !== 'real_odds');
+          } else {
+            c.classList.remove('text-sky-300', 'text-emerald-300', 'text-amber-300', 'text-slate-300');
+          }
+        });
+        renderHkg();
+      });
+    }
+
+    const hkgSortSel = document.getElementById('hkg-sort-select');
+    if (hkgSortSel) {
+      hkgSortSel.addEventListener('change', (e) => {
+        hkgState.sort = e.target.value || 'best_prob';
+        renderHkg();
+      });
+    }
+
+    const hkgLgSel = document.getElementById('hkg-league-select');
+    if (hkgLgSel) {
+      hkgLgSel.addEventListener('change', (e) => {
+        hkgState.league = e.target.value || 'all';
+        renderHkg();
+      });
+    }
+
+    const hkgSearch = document.getElementById('hkg-search-input');
+    if (hkgSearch) {
+      hkgSearch.addEventListener('input', (e) => {
+        hkgState.search = e.target.value || '';
+        renderHkg();
+      });
+    }
+
+    const hkgMinProb = document.getElementById('hkg-min-prob');
+    const hkgMinProbVal = document.getElementById('hkg-min-prob-val');
+    if (hkgMinProb) {
+      hkgMinProb.addEventListener('input', (e) => {
+        hkgState.minProb = Number(e.target.value) || 0;
+        if (hkgMinProbVal) hkgMinProbVal.textContent = hkgState.minProb > 0 ? `%${hkgState.minProb}+` : 'Tümü (%0+)';
+        renderHkg();
+      });
+    }
+
+    const hkgListEl = document.getElementById('hkg-list');
+    if (hkgListEl) {
+      hkgListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.hkg-open-btn');
+        if (!btn) return;
+        const mid = btn.getAttribute('data-hkg-open');
+        const m = state.matches.find(x => x.id === mid);
+        if (!m) return;
+        state.filter = 'all';
+        state.selectedLeague = m.league || 'all';
+        state.expandedId = m.id;
+        document.querySelector('.nav-btn[data-tab="live"]').click();
+        renderMatches();
+        setTimeout(() => {
+          const el = document.querySelector(`[data-match-card="${CSS.escape ? CSS.escape(m.id) : m.id}"]`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      });
+    }
+
+
+    // ---------- 1.Y / 2.Y SONUCU (1-X-2) TAB CONTROLS ----------
+    const btnHres1h = document.getElementById('btn-hres-1h');
+    const btnHres2h = document.getElementById('btn-hres-2h');
+    if (btnHres1h && btnHres2h) {
+      btnHres1h.addEventListener('click', () => { hresState.half = '1h'; renderHres(); });
+      btnHres2h.addEventListener('click', () => { hresState.half = '2h'; renderHres(); });
+    }
+
+    const hresChipsEl = document.getElementById('hres-filter-chips');
+    if (hresChipsEl) {
+      hresChipsEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.hres-chip');
+        if (!chip) return;
+        hresState.filter = chip.getAttribute('data-hres-filter') || 'all';
+        hresChipsEl.querySelectorAll('.hres-chip').forEach(c => {
+          const active = c === chip;
+          c.classList.toggle('bg-violet-500', active);
+          c.classList.toggle('text-white', active);
+          c.classList.toggle('font-bold', active);
+          c.classList.toggle('bg-slate-950', !active);
+          if (!active) {
+            const flt = c.getAttribute('data-hres-filter');
+            c.classList.toggle('text-emerald-300', flt === '1');
+            c.classList.toggle('text-amber-300', flt === 'x');
+            c.classList.toggle('text-rose-300', flt === '2');
+            c.classList.toggle('text-sky-300', flt === 'real_odds');
+            c.classList.toggle('text-slate-300', !['1','x','2','real_odds'].includes(flt));
+          } else {
+            c.classList.remove('text-emerald-300', 'text-amber-300', 'text-rose-300', 'text-sky-300', 'text-slate-300');
+          }
+        });
+        renderHres();
+      });
+    }
+
+    const hresSortSel = document.getElementById('hres-sort-select');
+    if (hresSortSel) {
+      hresSortSel.addEventListener('change', (e) => {
+        hresState.sort = e.target.value || 'best_prob';
+        renderHres();
+      });
+    }
+
+    const hresLgSel = document.getElementById('hres-league-select');
+    if (hresLgSel) {
+      hresLgSel.addEventListener('change', (e) => {
+        hresState.league = e.target.value || 'all';
+        renderHres();
+      });
+    }
+
+    const hresSearch = document.getElementById('hres-search-input');
+    if (hresSearch) {
+      hresSearch.addEventListener('input', (e) => {
+        hresState.search = e.target.value || '';
+        renderHres();
+      });
+    }
+
+    const hresMinProb = document.getElementById('hres-min-prob');
+    const hresMinProbVal = document.getElementById('hres-min-prob-val');
+    if (hresMinProb) {
+      hresMinProb.addEventListener('input', (e) => {
+        hresState.minProb = Number(e.target.value) || 0;
+        if (hresMinProbVal) hresMinProbVal.textContent = hresState.minProb > 0 ? `%${hresState.minProb}+` : 'Tümü (%0+)';
+        renderHres();
+      });
+    }
+
+    const hresListEl = document.getElementById('hres-list');
+    if (hresListEl) {
+      hresListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.hres-open-btn');
+        if (!btn) return;
+        const mid = btn.getAttribute('data-hres-open');
         const m = state.matches.find(x => x.id === mid);
         if (!m) return;
         state.filter = 'all';
