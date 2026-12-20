@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T19:52:58.308264+00:00",
+  "updated_at": "2026-12-20T00:27:18.094762+00:00",
   "teams": {
     "Galatasaray": {
       "name": "Galatasaray",
@@ -730,15 +730,6 @@
       "away_gf": 2.933,
       "away_ga": 1.1
     },
-    "Frosinone": {
-      "name": "Frosinone",
-      "league": "Serie A",
-      "gp": 16.0,
-      "home_gf": 2.59,
-      "home_ga": 1.8,
-      "away_gf": 2.035,
-      "away_ga": 2.2
-    },
     "Juventus": {
       "name": "Juventus",
       "league": "Avrupa Ligi",
@@ -747,6 +738,15 @@
       "home_ga": 0.9,
       "away_gf": 2.933,
       "away_ga": 1.1
+    },
+    "Frosinone": {
+      "name": "Frosinone",
+      "league": "Serie A",
+      "gp": 16.0,
+      "home_gf": 2.59,
+      "home_ga": 1.8,
+      "away_gf": 2.035,
+      "away_ga": 2.2
     },
     "Bologna": {
       "name": "Bologna",
@@ -1048,11 +1048,11 @@
     "Heerenveen": {
       "name": "Heerenveen",
       "league": "Eredivisie",
-      "gp": 16.0,
-      "home_gf": 2.38,
-      "home_ga": 1.069,
-      "away_gf": 1.87,
-      "away_ga": 1.306
+      "gp": 17.0,
+      "home_gf": 2.24,
+      "home_ga": 1.006,
+      "away_gf": 1.76,
+      "away_ga": 1.229
     },
     "FC Twente": {
       "name": "FC Twente",
@@ -1138,11 +1138,11 @@
     "FC Utrecht": {
       "name": "FC Utrecht",
       "league": "Eredivisie",
-      "gp": 16.0,
-      "home_gf": 1.96,
-      "home_ga": 2.475,
-      "away_gf": 1.54,
-      "away_ga": 3.025
+      "gp": 17.0,
+      "home_gf": 1.845,
+      "home_ga": 2.329,
+      "away_gf": 1.449,
+      "away_ga": 2.847
     },
     "PEC Zwolle": {
       "name": "PEC Zwolle",
@@ -1225,32 +1225,23 @@
       "away_gf": 1.257,
       "away_ga": 0.943
     },
-    "Arouca": {
-      "name": "Arouca",
-      "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.28,
-      "home_ga": 0.771,
-      "away_gf": 1.006,
-      "away_ga": 0.943
-    },
     "Gil Vicente": {
       "name": "Gil Vicente",
       "league": "Primeira Liga",
-      "gp": 14.0,
+      "gp": 15.0,
       "home_gf": 1.12,
-      "home_ga": 0.9,
+      "home_ga": 0.84,
       "away_gf": 0.88,
-      "away_ga": 1.1
+      "away_ga": 1.027
     },
-    "Académico de Viseu": {
-      "name": "Académico de Viseu",
+    "Arouca": {
+      "name": "Arouca",
       "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.44,
-      "home_ga": 1.221,
-      "away_gf": 1.131,
-      "away_ga": 1.493
+      "gp": 15.0,
+      "home_gf": 1.269,
+      "home_ga": 0.78,
+      "away_gf": 0.997,
+      "away_ga": 0.953
     },
     "Braga": {
       "name": "Braga",
@@ -1261,14 +1252,23 @@
       "away_gf": 1.194,
       "away_ga": 1.336
     },
+    "Académico de Viseu": {
+      "name": "Académico de Viseu",
+      "league": "Primeira Liga",
+      "gp": 14.0,
+      "home_gf": 1.44,
+      "home_ga": 1.221,
+      "away_gf": 1.131,
+      "away_ga": 1.493
+    },
     "Alverca": {
       "name": "Alverca",
       "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.68,
-      "home_ga": 1.286,
-      "away_gf": 1.32,
-      "away_ga": 1.571
+      "gp": 15.0,
+      "home_gf": 1.568,
+      "home_ga": 1.26,
+      "away_gf": 1.232,
+      "away_ga": 1.54
     },
     "FC Famalicao": {
       "name": "FC Famalicao",
@@ -1327,11 +1327,11 @@
     "Casa Pia": {
       "name": "Casa Pia",
       "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 0.72,
-      "home_ga": 1.543,
-      "away_gf": 0.566,
-      "away_ga": 1.886
+      "gp": 15.0,
+      "home_gf": 0.747,
+      "home_ga": 1.5,
+      "away_gf": 0.587,
+      "away_ga": 1.833
     },
     "Maritimo": {
       "name": "Maritimo",
@@ -1381,11 +1381,11 @@
     "Royal Charleroi SC": {
       "name": "Royal Charleroi SC",
       "league": "Pro League",
-      "gp": 14.0,
+      "gp": 15.0,
       "home_gf": 2.24,
-      "home_ga": 1.157,
+      "home_ga": 1.26,
       "away_gf": 1.76,
-      "away_ga": 1.414
+      "away_ga": 1.54
     },
     "Anderlecht": {
       "name": "Anderlecht",
@@ -1396,6 +1396,15 @@
       "away_gf": 1.467,
       "away_ga": 1.467
     },
+    "Racing Genk": {
+      "name": "Racing Genk",
+      "league": "Pro League",
+      "gp": 15.0,
+      "home_gf": 2.016,
+      "home_ga": 1.32,
+      "away_gf": 1.584,
+      "away_ga": 1.613
+    },
     "Standard Liege": {
       "name": "Standard Liege",
       "league": "Pro League",
@@ -1404,15 +1413,6 @@
       "home_ga": 1.414,
       "away_gf": 1.571,
       "away_ga": 1.729
-    },
-    "Racing Genk": {
-      "name": "Racing Genk",
-      "league": "Pro League",
-      "gp": 14.0,
-      "home_gf": 1.92,
-      "home_ga": 1.286,
-      "away_gf": 1.509,
-      "away_ga": 1.571
     },
     "Zulte-Waregem": {
       "name": "Zulte-Waregem",
@@ -1435,11 +1435,11 @@
     "Lommel SK": {
       "name": "Lommel SK",
       "league": "Pro League",
-      "gp": 14.0,
-      "home_gf": 1.36,
-      "home_ga": 1.093,
-      "away_gf": 1.069,
-      "away_ga": 1.336
+      "gp": 15.0,
+      "home_gf": 1.493,
+      "home_ga": 1.2,
+      "away_gf": 1.173,
+      "away_ga": 1.467
     },
     "Oud-Heverlee Leuven": {
       "name": "Oud-Heverlee Leuven",
@@ -1498,11 +1498,11 @@
     "RAAL La Louvière": {
       "name": "RAAL La Louvière",
       "league": "Pro League",
-      "gp": 14.0,
-      "home_gf": 1.36,
-      "home_ga": 1.864,
-      "away_gf": 1.069,
-      "away_ga": 2.279
+      "gp": 15.0,
+      "home_gf": 1.493,
+      "home_ga": 1.92,
+      "away_gf": 1.173,
+      "away_ga": 2.347
     },
     "KV Kortrijk": {
       "name": "KV Kortrijk",
@@ -1786,11 +1786,11 @@
     "Kifisia": {
       "name": "Kifisia",
       "league": "Yunanistan Süper Lig",
-      "gp": 14.0,
-      "home_gf": 1.84,
-      "home_ga": 1.543,
-      "away_gf": 1.446,
-      "away_ga": 1.886
+      "gp": 15.0,
+      "home_gf": 1.867,
+      "home_ga": 1.5,
+      "away_gf": 1.467,
+      "away_ga": 1.833
     },
     "Kalamata": {
       "name": "Kalamata",
@@ -1840,11 +1840,11 @@
     "Atromitos": {
       "name": "Atromitos",
       "league": "Yunanistan Süper Lig",
-      "gp": 14.0,
-      "home_gf": 0.96,
-      "home_ga": 1.543,
-      "away_gf": 0.754,
-      "away_ga": 1.886
+      "gp": 15.0,
+      "home_gf": 0.971,
+      "home_ga": 1.56,
+      "away_gf": 0.763,
+      "away_ga": 1.907
     },
     "Volos NFC": {
       "name": "Volos NFC",
