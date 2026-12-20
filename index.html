@@ -4324,43 +4324,27 @@
             'ned.1': 'Hollanda Eredivisie',
             'por.1': 'Portekiz Primeira Liga'
           };
-          const fmtEspnDate = (dt) => {
-            const y = dt.getFullYear();
-            const m = String(dt.getMonth() + 1).padStart(2, '0');
-            const day = String(dt.getDate()).padStart(2, '0');
-            return `${y}${m}${day}`;
-          };
-          const nowD = new Date();
-          const dayList = [];
-          for (let di = 0; di < 7; di++) {
-            dayList.push(fmtEspnDate(new Date(nowD.getTime() + di * 86400000)));
-          }
-          const seen = new Set();
-          const rawFixtures = [];
-          let httpOkCount = 0;
-          let httpErrCount = 0;
-          let lastHttpStatus = '';
-          let firstErrMsg = '';
-
-          const parseEspnEvent = (ev, fallbackLeague, leagueSlug) => {
-            if (!ev || !ev.id || seen.has(ev.id)) return;
-            const comp = ev.competitions && ev.competitions[0];
-            if (!comp || !Array.isArray(comp.competitors) || comp.competitors.length < 2) return;
-            const hc = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
-            const ac = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
-            const homeTeam = (hc.team && (hc.team.displayName || hc.team.shortDisplayName)) || '';
-            const awayTeam = (ac.team && (ac.team.displayName || ac.team.shortDisplayName)) || '';
-            if (!homeTeam || !awayTeam) return;
-            const stType = ev.status && ev.status.type && ev.status.type.state;
-            if (stType === 'post') return; // skip finished
-            seen.add(ev.id);
-
-            const isLive = stType === 'in';
-            const sh = parseInt(hc.score, 10) || 0;
-            const sa = parseInt(ac.score, 10) || 0;
-
-            const H = findTeamStat(homeTeam);
-            const A = findTeamStat(awayTeam);
+          const oddsLeagueKeys = [
+            ['soccer_turkey_super_league', 'Türkiye Süper Lig'],
+            ['soccer_epl', 'İngiltere Premier Lig'],
+            ['soccer_efl_champ', 'İngiltere Championship'],
+            ['soccer_spain_la_liga', 'İspanya La Liga'],
+            ['soccer_spain_segunda_division', 'İspanya La Liga 2'],
+            ['soccer_germany_bundesliga', 'Almanya Bundesliga'],
+            ['soccer_germany_bundesliga2', 'Almanya 2. Bundesliga'],
+            ['soccer_italy_serie_a', 'İtalya Serie A'],
+            ['soccer_italy_serie_b', 'İtalya Serie B'],
+            ['soccer_france_ligue_one', 'Fransa Ligue 1'],
+            ['soccer_france_ligue_two', 'Fransa Ligue 2'],
+            ['soccer_netherlands_eredivisie', 'Hollanda Eredivisie'],
+            ['soccer_portugal_primeira_liga', 'Portekiz Primeira Liga'],
+            ['soccer_uefa_champs_league', 'UEFA Şampiyonlar Ligi'],
+            ['soccer_uefa_europa_league', 'UEFA Avrupa Ligi'],
+            ['soccer_uefa_europa_conference_league', 'UEFA Konferans Ligi']
+          ];
+          const buildBaselineMarkets = (homeTeam, awayTeam, label) => {
+            const H = typeof findTeamStat === 'function' ? findTeamStat(homeTeam) : null;
+            const A = typeof findTeamStat === 'function' ? findTeamStat(awayTeam) : null;
             const ah = 1.50, aa = 1.15, shPct = 0.20;
             let lh = 1.48, la = 1.12;
             if (H && A) {
@@ -4379,108 +4363,152 @@
             const sAll = p1 + px + p2 || 1;
             p1 /= sAll; px /= sAll; p2 /= sAll;
             const toOdds = (p) => Math.max(1.06, Math.min(25, Number(((1 / Math.max(0.04, p)) * 0.94).toFixed(2))));
-
-            const detectedLg = leagueLabels[leagueSlug] || (ev.season && ev.season.slug ? ev.season.slug : '') || fallbackLeague || 'Futbol';
-            rawFixtures.push({
-              id: `espn-fix-${ev.id}`,
-              sportKey: `soccer_${leagueSlug || 'all'}`,
-              sportGroup: 'soccer',
-              league: leagueLabels[leagueSlug] || fallbackLeague || detectedLg,
-              homeTeam,
-              awayTeam,
-              isLive,
-              hasLiveScore: isLive,
-              liveMinute: isLive ? ((ev.status && ev.status.displayClock) || 'CANLI') : '',
-              elapsedMin: isLive ? 45 : 0,
-              scoreH: sh,
-              scoreA: sa,
-              commenceTime: ev.date || new Date().toISOString(),
-              bookmakers: [
-                {
-                  name: 'Fikstür Modeli (ESPN)',
-                  markets: [
-                    { key: 'h2h', outcomes: [{ name: `MS 1 (${homeTeam})`, price: toOdds(p1) }, { name: 'Beraberlik', price: toOdds(px) }, { name: `MS 2 (${awayTeam})`, price: toOdds(p2) }] },
-                    { key: 'totals', outcomes: [{ name: '2.5 Üst', price: toOdds(po25) }, { name: '2.5 Alt', price: toOdds(1 - po25) }] },
-                    { key: 'btts', outcomes: [{ name: 'MS KG Var', price: toOdds(pbtts) }, { name: 'MS KG Yok', price: toOdds(1 - pbtts) }] }
-                  ]
-                }
-              ]
-            });
+            return [
+              {
+                name: label,
+                markets: [
+                  { key: 'h2h', outcomes: [{ name: `MS 1 (${homeTeam})`, price: toOdds(p1) }, { name: 'Beraberlik', price: toOdds(px) }, { name: `MS 2 (${awayTeam})`, price: toOdds(p2) }] },
+                  { key: 'totals', outcomes: [{ name: '2.5 Üst', price: toOdds(po25) }, { name: '2.5 Alt', price: toOdds(1 - po25) }] },
+                  { key: 'btts', outcomes: [{ name: 'MS KG Var', price: toOdds(pbtts) }, { name: 'MS KG Yok', price: toOdds(1 - pbtts) }] }
+                ]
+              }
+            ];
           };
 
-          // Step 1: Only 7 lightweight requests using soccer/all (covers all global leagues!)
-          const allDayTasks = dayList.map(dateStr => async () => {
-            try {
-              const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${dateStr}&limit=250`);
-              if (!res.ok) { httpErrCount++; lastHttpStatus = `HTTP ${res.status}`; return; }
-              httpOkCount++;
-              const j = await res.json();
-              const leaguesArr = Array.isArray(j.leagues) ? j.leagues : [];
-              const leagueById = {};
-              leaguesArr.forEach(lg => {
-                if (lg.id && (lg.slug || lg.name)) leagueById[lg.id] = { slug: lg.slug || '', name: lg.name || '' };
-              });
-              (j.events || []).forEach(ev => {
-                let lgSlug = (ev.competitions && ev.competitions[0] && ev.competitions[0].league && ev.competitions[0].league.slug) || '';
-                let lgName = (ev.competitions && ev.competitions[0] && ev.competitions[0].league && ev.competitions[0].league.name) || '';
-                if (!lgSlug && ev.leagueId && leagueById[ev.leagueId]) {
-                  lgSlug = leagueById[ev.leagueId].slug;
-                  lgName = leagueById[ev.leagueId].name;
-                }
-                if (!lgName && ev.uid && ev.uid.includes('~l:')) {
-                  const mUid = ev.uid.match(/~l:([^~]+)/);
-                  if (mUid && leagueById[mUid[1]]) {
-                    lgSlug = leagueById[mUid[1]].slug;
-                    lgName = leagueById[mUid[1]].name;
-                  }
-                }
-                parseEspnEvent(ev, lgName || 'Dünya Futbolu', lgSlug || 'all');
-              });
-            } catch (e) {
-              httpErrCount++;
-              if (!firstErrMsg) firstErrMsg = (e && e.message) ? e.message : String(e);
-            }
-          });
-          await Promise.allSettled(allDayTasks.map(fn => fn()));
+          const existingById = {};
+          (state.matches || []).forEach(m => { if (m && m.id) existingById[m.id] = m; });
 
-          // Step 2: If soccer/all returned empty, try major leagues with controlled concurrency (6 at a time)
-          if (rawFixtures.length === 0) {
-            const majorCodes = Object.keys(leagueLabels);
-            const fallbackTasks = [];
-            majorCodes.forEach(code => {
-              dayList.slice(0, 3).forEach(dateStr => {
-                fallbackTasks.push(async () => {
-                  try {
-                    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${dateStr}&limit=100`);
-                    if (!res.ok) { httpErrCount++; lastHttpStatus = `HTTP ${res.status}`; return; }
-                    httpOkCount++;
-                    const j = await res.json();
-                    (j.events || []).forEach(ev => parseEspnEvent(ev, leagueLabels[code], code));
-                  } catch (e) {
-                    httpErrCount++;
-                    if (!firstErrMsg) firstErrMsg = (e && e.message) ? e.message : String(e);
-                  }
-                });
-              });
-            });
-            for (let i = 0; i < fallbackTasks.length; i += 6) {
-              await Promise.allSettled(fallbackTasks.slice(i, i + 6).map(fn => fn()));
+          const rawFixtures = [];
+          const seen = new Set();
+          let sourceUsed = '';
+          const nowMs = Date.now();
+          const maxMs = nowMs + 7 * 86400000;
+
+          // PRIMARY (0 Credit!): The Odds API /v4/sports/{key}/events (does NOT consume quota!)
+          const apiKey = (state.apiKey || '').trim();
+          let oddsHttpOk = 0, oddsErr = '';
+          if (apiKey) {
+            const chunks = [];
+            for (let i = 0; i < oddsLeagueKeys.length; i += 4) chunks.push(oddsLeagueKeys.slice(i, i + 4));
+            for (const ch of chunks) {
+              await Promise.allSettled(ch.map(async ([sKey, sTitle]) => {
+                try {
+                  const res = await fetch(`https://api.the-odds-api.com/v4/sports/${encodeURIComponent(sKey)}/events?apiKey=${encodeURIComponent(apiKey)}`);
+                  if (!res.ok) { oddsErr = `HTTP ${res.status}`; return; }
+                  oddsHttpOk++;
+                  const arr = await res.json();
+                  if (!Array.isArray(arr)) return;
+                  arr.forEach(ev => {
+                    if (!ev || !ev.id || seen.has(ev.id)) return;
+                    const ctMs = ev.commence_time ? new Date(ev.commence_time).getTime() : 0;
+                    if (ctMs > maxMs) return;
+                    seen.add(ev.id);
+                    const homeTeam = ev.home_team || '';
+                    const awayTeam = ev.away_team || '';
+                    if (!homeTeam || !awayTeam) return;
+                    const prev = existingById[ev.id];
+                    if (prev) {
+                      rawFixtures.push(prev);
+                      return;
+                    }
+                    const isLive = ctMs > 0 && ctMs <= nowMs;
+                    const rawMin = isLive ? Math.max(1, Math.floor((nowMs - ctMs) / 60000)) : 0;
+                    const elapsedMin = isLive ? (rawMin <= 45 ? rawMin : (rawMin <= 60 ? 45 : Math.min(90, rawMin - 15))) : 0;
+                    rawFixtures.push({
+                      id: ev.id,
+                      sportKey: sKey,
+                      sportGroup: 'soccer',
+                      league: sTitle,
+                      homeTeam,
+                      awayTeam,
+                      isLive,
+                      hasLiveScore: false,
+                      liveMinute: isLive ? `${elapsedMin}'` : '',
+                      elapsedMin,
+                      scoreH: 0,
+                      scoreA: 0,
+                      commenceTime: ev.commence_time || new Date().toISOString(),
+                      bookmakers: buildBaselineMarkets(homeTeam, awayTeam, 'Fikstür Modeli (0 Kredi)')
+                    });
+                  });
+                } catch (e) {
+                  if (!oddsErr) oddsErr = (e && e.message) ? e.message : String(e);
+                }
+              }));
             }
+            if (rawFixtures.length > 0) sourceUsed = 'The Odds API (0 Kredi /events)';
+          }
+
+          // FALLBACK: ESPN soccer/all (only if Odds API key missing or returned 0)
+          let httpOkCount = 0, lastHttpStatus = '', firstErrMsg = '';
+          if (rawFixtures.length === 0) {
+            const fmtEspnDate = (dt) => {
+              const y = dt.getFullYear();
+              const m = String(dt.getMonth() + 1).padStart(2, '0');
+              const day = String(dt.getDate()).padStart(2, '0');
+              return `${y}${m}${day}`;
+            };
+            const nowD = new Date();
+            const dayList = [];
+            for (let di = 0; di < 7; di++) {
+              dayList.push(fmtEspnDate(new Date(nowD.getTime() + di * 86400000)));
+            }
+            await Promise.allSettled(dayList.map(async dateStr => {
+              try {
+                const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${dateStr}&limit=250`);
+                if (!res.ok) { lastHttpStatus = `HTTP ${res.status}`; return; }
+                httpOkCount++;
+                const j = await res.json();
+                (j.events || []).forEach(ev => {
+                  if (!ev || !ev.id || seen.has(ev.id)) return;
+                  const comp = ev.competitions && ev.competitions[0];
+                  if (!comp || !Array.isArray(comp.competitors) || comp.competitors.length < 2) return;
+                  const hc = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
+                  const ac = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
+                  const homeTeam = (hc.team && (hc.team.displayName || hc.team.shortDisplayName)) || '';
+                  const awayTeam = (ac.team && (ac.team.displayName || ac.team.shortDisplayName)) || '';
+                  if (!homeTeam || !awayTeam) return;
+                  const stType = ev.status && ev.status.type && ev.status.type.state;
+                  if (stType === 'post') return;
+                  seen.add(ev.id);
+                  const isLive = stType === 'in';
+                  rawFixtures.push({
+                    id: `espn-fix-${ev.id}`,
+                    sportKey: 'soccer_all',
+                    sportGroup: 'soccer',
+                    league: (comp.league && comp.league.name) || 'Dünya Futbolu',
+                    homeTeam,
+                    awayTeam,
+                    isLive,
+                    hasLiveScore: isLive,
+                    liveMinute: isLive ? ((ev.status && ev.status.displayClock) || 'CANLI') : '',
+                    elapsedMin: isLive ? 45 : 0,
+                    scoreH: parseInt(hc.score, 10) || 0,
+                    scoreA: parseInt(ac.score, 10) || 0,
+                    commenceTime: ev.date || new Date().toISOString(),
+                    bookmakers: buildBaselineMarkets(homeTeam, awayTeam, 'Fikstür Modeli (ESPN)')
+                  });
+                });
+              } catch (e) {
+                if (!firstErrMsg) firstErrMsg = (e && e.message) ? e.message : String(e);
+              }
+            }));
+            if (rawFixtures.length > 0) sourceUsed = 'ESPN (0 Kredi)';
           }
 
           if (rawFixtures.length === 0) {
-            const detail = httpOkCount === 0
-              ? `Ağ/CORS hatası${lastHttpStatus ? ' (' + lastHttpStatus + ')' : ''}${firstErrMsg ? ' • ' + firstErrMsg : ''}.`
-              : `ESPN yanıt verdi (${httpOkCount} OK) ancak önümüzdeki 7 günde maç dönmedi.`;
+            const detail = apiKey
+              ? `Odds API (${oddsHttpOk} OK${oddsErr ? ', ' + oddsErr : ''}) & ESPN (${httpOkCount} OK${lastHttpStatus ? ', ' + lastHttpStatus : ''}${firstErrMsg ? ', ' + firstErrMsg : ''}).`
+              : `ESPN erişilemedi (${lastHttpStatus || firstErrMsg || 'yanıt yok'}). Bot & API sekmesinde ücretsiz The Odds API anahtarı girersen fikstür 0 krediyle doğrudan /events ucundan gelir.`;
             if (banner) {
-              banner.textContent = `ESPN fikstürü alınamadı: ${detail} İstersen Fikstür sekmesindeki "Bülten Yapıştır" ile maçları toplu ekleyebilirsin.`;
+              banner.textContent = `Fikstür alınamadı: ${detail}`;
               banner.className = 'rounded-2xl p-3.5 border text-xs leading-relaxed bg-amber-500/10 border-amber-500/30 text-amber-200';
               banner.classList.remove('hidden');
             }
-            showToast(`Fikstür boş: ${lastHttpStatus || (firstErrMsg ? firstErrMsg.slice(0, 28) : 'yanıt yok')}`, true);
+            showToast('Fikstür alınamadı. Detay uyarı kutusunda.', true);
           } else {
             rawFixtures.sort((a, b) => new Date(a.commenceTime) - new Date(b.commenceTime));
-            state.matches = rawFixtures.map(m => analyzeMatch(m)).filter(Boolean);
+            state.matches = rawFixtures.map(m => m.bestPick ? m : analyzeMatch(m)).filter(Boolean);
             state.filter = 'all';
             state.selectedLeague = 'all';
             document.querySelectorAll('.filter-chip').forEach(c => {
@@ -4493,13 +4521,11 @@
             renderMatches();
             if (typeof renderFixture === 'function') renderFixture();
             if (banner) {
-              banner.textContent = `ESPN Fikstür (0 Kredi): Önümüzdeki 7 gün için ${state.matches.length} futbol maçı yüklendi.`;
+              banner.textContent = `${sourceUsed}: Önümüzdeki 7 gün için ${state.matches.length} futbol maçı yüklendi (0 kredi harcandı).`;
               banner.className = 'rounded-2xl p-3.5 border text-xs leading-relaxed bg-indigo-500/10 border-indigo-500/30 text-indigo-200';
               banner.classList.remove('hidden');
             }
             showToast(`${state.matches.length} futbol maçı yüklendi (0 Kredi)!`);
-            // Refresh team stats in background without blocking fixture render
-            ensureEspnTeamStatsLoaded().catch(() => {});
           }
         } catch (err) {
           showToast('Fikstür çekme hatası: ' + err.message, true);
