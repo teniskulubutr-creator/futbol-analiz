@@ -977,6 +977,110 @@
       <div id="hkg-list" class="space-y-2.5"></div>
     </section>
 
+    <!-- TAB 9: MAÇ ÖNCESİ ORAN VE RİSK KONTROLÜ -->
+    <section id="tab-risk" class="hidden space-y-3">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+              <span>Maç Öncesi Oran ve Risk Kontrolü</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Hayır/Evet (3.10–4.20), MS KG Var (1.55–1.75) ve İY 1.5 Alt (1.35–1.50) üçlü filtresine göre maçları tara.</p>
+          </div>
+          <span id="risk-count-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 Maç</span>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2 text-center">
+            <div class="text-[10px] text-emerald-300">3/3 Tam Uyum</div>
+            <div id="risk-kpi-3" class="text-sm font-extrabold text-emerald-200 mt-0.5">0</div>
+          </div>
+          <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-2 text-center">
+            <div class="text-[10px] text-amber-300">2/3 Yakın</div>
+            <div id="risk-kpi-2" class="text-sm font-extrabold text-amber-200 mt-0.5">0</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2 text-center">
+            <div class="text-[10px] text-slate-400">Taranan Maç</div>
+            <div id="risk-kpi-total" class="text-sm font-extrabold text-white mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div id="risk-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-risk-filter="all" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-slate-950 transition">Tümü</button>
+          <button type="button" data-risk-filter="3" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">3/3 Tam</button>
+          <button type="button" data-risk-filter="2plus" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">2/3 ve Üstü</button>
+          <button type="button" data-risk-filter="upcoming" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Başlamadı</button>
+          <button type="button" data-risk-filter="real_odds" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">Gerçek Oran</button>
+        </div>
+
+        <!-- Sort + League -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="risk-sort-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-emerald-200 focus:outline-none focus:border-emerald-500">
+            <option value="score">Uyum Puanı (3/3 → 0/3)</option>
+            <option value="yv_prob">Hayır / Evet %</option>
+            <option value="time">Maç Saatine Göre</option>
+          </select>
+          <select id="risk-league-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-emerald-500">
+            <option value="all">Tüm Ligler</option>
+          </select>
+        </div>
+
+        <div class="relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="risk-search-input" type="text" placeholder="Takım veya lig ara..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <!-- Quick Manual İddaa Check -->
+        <details class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-[11px]">
+          <summary class="cursor-pointer font-semibold text-emerald-300 select-none">Hızlı İddaa Oran Kontrolü (Manuel)</summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="grid grid-cols-3 gap-1.5">
+              <label class="block space-y-0.5">
+                <span class="text-[9px] text-slate-400">Hayır/Evet</span>
+                <input id="risk-m-he" type="number" step="0.01" placeholder="3.50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-[9px] text-slate-400">MS KG Var</span>
+                <input id="risk-m-kg" type="number" step="0.01" placeholder="1.65" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-[9px] text-slate-400">İY 1.5 Alt</span>
+                <input id="risk-m-iy15" type="number" step="0.01" placeholder="1.42" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+              </label>
+            </div>
+            <div id="risk-m-result" class="text-[11px] bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-400 text-center">Üç oranı girdiğinde otomatik 3/3 kontrol yapılır.</div>
+          </div>
+        </details>
+
+        <!-- Editable Target Bands -->
+        <details class="bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 text-[11px]">
+          <summary class="cursor-pointer font-semibold text-slate-300 select-none">Hedef Oran Bantlarını Özelleştir</summary>
+          <div class="mt-2 space-y-2 text-[10px]">
+            <div class="grid grid-cols-3 gap-1.5 items-center">
+              <span class="text-slate-300 font-semibold">Hayır / Evet</span>
+              <input id="risk-b-he-min" type="number" step="0.05" value="3.10" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              <input id="risk-b-he-max" type="number" step="0.05" value="4.20" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 items-center">
+              <span class="text-slate-300 font-semibold">MS KG Var</span>
+              <input id="risk-b-kg-min" type="number" step="0.05" value="1.55" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              <input id="risk-b-kg-max" type="number" step="0.05" value="1.75" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 items-center">
+              <span class="text-slate-300 font-semibold">İY 1.5 Alt</span>
+              <input id="risk-b-iy-min" type="number" step="0.05" value="1.35" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              <input id="risk-b-iy-max" type="number" step="0.05" value="1.50" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div id="risk-list" class="space-y-2.5"></div>
+    </section>
+
     <!-- TAB 8: 1.Y & 2.Y SONUCU (1-X-2) DEDICATED TAB -->
     <section id="tab-hres" class="hidden space-y-3">
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -1080,6 +1184,10 @@
       <button type="button" data-tab="hkg" class="nav-btn flex-1 min-w-[56px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="repeat-2" class="w-4 h-4"></i>
         <span class="text-[9px] font-semibold whitespace-nowrap">KG İY/2Y</span>
+      </button>
+      <button type="button" data-tab="risk" class="nav-btn flex-1 min-w-[56px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span class="text-[9px] font-semibold whitespace-nowrap">Oran Filtre</span>
       </button>
       <button type="button" data-tab="hres" class="nav-btn flex-1 min-w-[56px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="trophy" class="w-4 h-4"></i>
@@ -3662,6 +3770,187 @@
       }).join('');
     }
 
+    const riskState = {
+      filter: 'all',
+      sort: 'score',
+      league: 'all',
+      search: ''
+    };
+
+    function getRiskBands() {
+      const val = (id, def) => {
+        const el = document.getElementById(id);
+        const n = el ? Number(el.value) : NaN;
+        return Number.isFinite(n) && n > 0 ? n : def;
+      };
+      return {
+        heMin: val('risk-b-he-min', 3.10),
+        heMax: val('risk-b-he-max', 4.20),
+        kgMin: val('risk-b-kg-min', 1.55),
+        kgMax: val('risk-b-kg-max', 1.75),
+        iyMin: val('risk-b-iy-min', 1.35),
+        iyMax: val('risk-b-iy-max', 1.50)
+      };
+    }
+
+    function getMatchRiskEval(m, bands) {
+      if (!m || !m.markets) return null;
+      const joint = getMatchHkgData(m, 'joint');
+      const yvObj = joint ? joint.combos.find(c => c.key === 'yv') : null;
+      const heOdds = yvObj ? Number(yvObj.odds || 0) : 0;
+      const yvProb = yvObj ? Number(yvObj.prob || 0) : 0;
+
+      const bttsOuts = m.markets.btts && Array.isArray(m.markets.btts.outcomes) ? m.markets.btts.outcomes : [];
+      const bttsYes = bttsOuts.find(o => String(o.name || '').includes('Var'));
+      const kgOdds = bttsYes ? Number(bttsYes.bestOdds || 0) : 0;
+
+      const iyOuts = m.markets.iy_totals && Array.isArray(m.markets.iy_totals.outcomes) ? m.markets.iy_totals.outcomes : [];
+      const iy15Alt = iyOuts.find(o => String(o.name || '').includes('1.5 Alt'));
+      const iyOdds = iy15Alt ? Number(iy15Alt.bestOdds || 0) : 0;
+
+      const okHe = heOdds >= bands.heMin && heOdds <= bands.heMax;
+      const okKg = kgOdds >= bands.kgMin && kgOdds <= bands.kgMax;
+      const okIy = iyOdds >= bands.iyMin && iyOdds <= bands.iyMax;
+      const score = (okHe ? 1 : 0) + (okKg ? 1 : 0) + (okIy ? 1 : 0);
+      const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
+      return { match: m, joint, yvObj, heOdds, yvProb, kgOdds, iyOdds, okHe, okKg, okIy, score, isEst };
+    }
+
+    function updateRiskManual() {
+      const he = Number(document.getElementById('risk-m-he')?.value || 0);
+      const kg = Number(document.getElementById('risk-m-kg')?.value || 0);
+      const iy = Number(document.getElementById('risk-m-iy15')?.value || 0);
+      const out = document.getElementById('risk-m-result');
+      if (!out) return;
+      if (!he && !kg && !iy) {
+        out.className = 'text-[11px] bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-400 text-center';
+        out.textContent = 'Üç oranı girdiğinde otomatik 3/3 kontrol yapılır.';
+        return;
+      }
+      const b = getRiskBands();
+      const okHe = he >= b.heMin && he <= b.heMax;
+      const okKg = kg >= b.kgMin && kg <= b.kgMax;
+      const okIy = iy >= b.iyMin && iy <= b.iyMax;
+      const sc = (he ? (okHe ? 1 : 0) : 0) + (kg ? (okKg ? 1 : 0) : 0) + (iy ? (okIy ? 1 : 0) : 0);
+      const cls = sc === 3 ? 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10' : (sc === 2 ? 'text-amber-300 border-amber-500/35 bg-amber-500/10' : 'text-rose-300 border-rose-500/30 bg-rose-500/10');
+      const vrd = sc === 3 ? '3/3 TAM UYUM — UYGUN' : (sc === 2 ? '2/3 YAKIN — DİKKATLİ İNCELE' : `${sc}/3 — PAS GEÇİLEBİLİR`);
+      out.className = `text-[11px] border rounded-lg p-2 space-y-1 ${cls}`;
+      out.innerHTML = `<div class="font-extrabold">${vrd}</div>
+        <div class="flex flex-wrap justify-center gap-2 text-[10px]">
+          <span>Hayır/Evet: <strong>${he ? (okHe ? '✓' : '✗') : '–'}</strong></span>
+          <span>MS KG Var: <strong>${kg ? (okKg ? '✓' : '✗') : '–'}</strong></span>
+          <span>İY 1.5 Alt: <strong>${iy ? (okIy ? '✓' : '✗') : '–'}</strong></span>
+        </div>`;
+    }
+
+    function renderRisk() {
+      const listEl = document.getElementById('risk-list');
+      const lgSel = document.getElementById('risk-league-select');
+      const badge = document.getElementById('risk-count-badge');
+      const k3 = document.getElementById('risk-kpi-3');
+      const k2 = document.getElementById('risk-kpi-2');
+      const kTot = document.getElementById('risk-kpi-total');
+      if (!listEl || !lgSel) return;
+
+      const bands = getRiskBands();
+      const allRows = (state.matches || []).map(m => getMatchRiskEval(m, bands)).filter(Boolean);
+      const c3 = allRows.filter(r => r.score === 3).length;
+      const c2 = allRows.filter(r => r.score === 2).length;
+      if (k3) k3.textContent = String(c3);
+      if (k2) k2.textContent = String(c2);
+      if (kTot) kTot.textContent = String(allRows.length);
+
+      const lgCounts = {};
+      allRows.forEach(r => {
+        const lg = r.match.league || 'Diğer';
+        lgCounts[lg] = (lgCounts[lg] || 0) + 1;
+      });
+      const leagues = Object.keys(lgCounts).sort((a, b) => a.localeCompare(b, 'tr'));
+      if (riskState.league !== 'all' && !lgCounts[riskState.league]) riskState.league = 'all';
+      lgSel.innerHTML = `<option value="all">Tüm Ligler (${allRows.length})</option>` +
+        leagues.map(lg => `<option value="${escapeHtml(lg)}" ${riskState.league === lg ? 'selected' : ''}>${escapeHtml(lg)} (${lgCounts[lg]})</option>`).join('');
+
+      const q = (riskState.search || '').trim().toLowerCase();
+      const filtered = allRows.filter(r => {
+        const m = r.match;
+        if (riskState.filter === '3' && r.score !== 3) return false;
+        if (riskState.filter === '2plus' && r.score < 2) return false;
+        if (riskState.filter === 'upcoming' && m.isLive) return false;
+        if (riskState.filter === 'real_odds' && r.isEst) return false;
+        if (riskState.league !== 'all' && (m.league || 'Diğer') !== riskState.league) return false;
+        if (q && !`${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (riskState.sort === 'yv_prob') return b.yvProb - a.yvProb;
+        if (riskState.sort === 'time') return new Date(a.match.commenceTime || 0) - new Date(b.match.commenceTime || 0);
+        return (b.score - a.score) || (b.yvProb - a.yvProb);
+      });
+
+      if (badge) badge.textContent = `${filtered.length} Maç`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 text-center space-y-2">
+          <p class="text-sm font-semibold text-slate-300">Bu filtrede kriterlere uyan maç bulunamadı.</p>
+          <p class="text-[11px] text-slate-500"><strong>2/3 ve Üstü</strong> veya <strong>Tümü</strong> filtresini deneyebilir, ya da üstteki <strong>Hızlı İddaa Oran Kontrolü</strong> ile manuel kontrol edebilirsin.</p>
+        </div>`;
+        return;
+      }
+
+      const rowHtml = (lbl, odds, min, max, ok) => {
+        const icon = ok ? '✓' : '✗';
+        const cCls = ok ? 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10' : 'text-slate-400 border-slate-800 bg-slate-950/80';
+        const oCls = ok ? 'text-emerald-200' : 'text-slate-300';
+        return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[10px] ${cCls}">
+          <span class="font-semibold">${lbl} <span class="text-slate-500">(${min.toFixed(2)}–${max.toFixed(2)})</span></span>
+          <span class="font-extrabold ${oCls}">${odds > 0 ? odds.toFixed(2) : '--'} ${icon}</span>
+        </div>`;
+      };
+
+      listEl.innerHTML = filtered.map(r => {
+        const m = r.match;
+        const tm = m.isLive
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>CANLI ${Number(m.scoreH || 0)}-${Number(m.scoreA || 0)}</span>`
+          : `<span class="text-[10px] font-semibold text-slate-400">${m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>`;
+        const srcBadge = r.isEst
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
+        const scPill = r.score === 3
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : (r.score === 2 ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : 'bg-slate-800 text-slate-400 border-slate-700');
+        const scTxt = r.score === 3 ? '3/3 TAM UYUM' : (r.score === 2 ? '2/3 YAKIN' : `${r.score}/3 PAS`);
+
+        return `<div class="bg-slate-900/90 border ${r.score === 3 ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>
+              ${srcBadge}
+            </div>
+            ${tm}
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${scPill}">${scTxt}</span>
+                <span class="text-[10px] text-slate-400">Hayır/Evet Model: <strong class="text-amber-300">%${r.yvProb.toFixed(1)}</strong></span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${r.yvObj ? `<button type="button" data-risk-log="${escapeHtml(m.id)}" class="risk-log-btn px-2 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold transition">+ Günlük</button>` : ''}
+              <button type="button" data-risk-open="${escapeHtml(m.id)}" class="risk-open-btn px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/35 text-sky-200 text-[10px] font-bold transition">Detay</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            ${rowHtml('Hayır / Evet (İY KG Yok / 2Y Var)', r.heOdds, bands.heMin, bands.heMax, r.okHe)}
+            ${rowHtml('Maç Sonu KG Var', r.kgOdds, bands.kgMin, bands.kgMax, r.okKg)}
+            ${rowHtml('İY 1.5 Alt', r.iyOdds, bands.iyMin, bands.iyMax, r.okIy)}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
     const hresState = {
       half: '1h',
       filter: 'all',
@@ -4744,7 +5033,7 @@
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-tab');
         state.activeTab = target;
-        ['live', 'fixture', 'iy15', 'hkg', 'hres', 'journal', 'calc', 'settings'].forEach(t => {
+        ['live', 'fixture', 'iy15', 'hkg', 'risk', 'hres', 'journal', 'calc', 'settings'].forEach(t => {
           document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
         });
         document.querySelectorAll('.nav-btn').forEach(b => {
@@ -4755,6 +5044,7 @@
         if (target === 'fixture') { renderFixture(); }
         if (target === 'iy15') { renderIy15(); }
         if (target === 'hkg') { renderHkg(); }
+        if (target === 'risk') { renderRisk(); }
         if (target === 'hres') { renderHres(); }
         if (target === 'journal') { renderJournal(); renderHistoricalPanel(); renderTeamStatsPanel(); }
       });
@@ -5793,6 +6083,7 @@
             if (typeof renderFixture === 'function') renderFixture();
             if (typeof renderIy15 === 'function') renderIy15();
             if (typeof renderHkg === 'function') renderHkg();
+            if (typeof renderRisk === 'function') renderRisk();
             if (typeof renderHres === 'function') renderHres();
             if (banner) {
               banner.textContent = `${sourceUsed}: Önümüzdeki 7 gün için ${state.matches.length} futbol maçı yüklendi (0 kredi harcandı).`;
@@ -6332,6 +6623,96 @@
 
 
     // ---------- 1.Y / 2.Y SONUCU (1-X-2) TAB CONTROLS ----------
+    // ---------- MAÇ ÖNCESİ ORAN VE RİSK KONTROLÜ CONTROLS ----------
+    const riskChipsEl = document.getElementById('risk-filter-chips');
+    if (riskChipsEl) {
+      riskChipsEl.addEventListener('click', e => {
+        const chip = e.target.closest('.risk-chip');
+        if (!chip) return;
+        riskState.filter = chip.getAttribute('data-risk-filter') || 'all';
+        riskChipsEl.querySelectorAll('.risk-chip').forEach(c => {
+          const active = c === chip;
+          c.classList.toggle('bg-emerald-500', active);
+          c.classList.toggle('text-slate-950', active);
+          c.classList.toggle('font-bold', active);
+          c.classList.toggle('bg-slate-950', !active);
+          if (!active) {
+            const flt = c.getAttribute('data-risk-filter');
+            c.classList.toggle('text-emerald-300', flt === '3');
+            c.classList.toggle('text-amber-300', flt === '2plus');
+            c.classList.toggle('text-sky-300', flt === 'real_odds');
+            c.classList.toggle('text-slate-300', flt === 'all' || flt === 'upcoming');
+          } else {
+            c.classList.remove('text-emerald-300', 'text-amber-300', 'text-sky-300', 'text-slate-300');
+          }
+        });
+        renderRisk();
+      });
+    }
+    const riskSortSel = document.getElementById('risk-sort-select');
+    if (riskSortSel) riskSortSel.addEventListener('change', e => { riskState.sort = e.target.value || 'score'; renderRisk(); });
+    const riskLgSel = document.getElementById('risk-league-select');
+    if (riskLgSel) riskLgSel.addEventListener('change', e => { riskState.league = e.target.value || 'all'; renderRisk(); });
+    const riskSearch = document.getElementById('risk-search-input');
+    if (riskSearch) riskSearch.addEventListener('input', e => { riskState.search = e.target.value || ''; renderRisk(); });
+
+    ['risk-m-he', 'risk-m-kg', 'risk-m-iy15'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updateRiskManual);
+    });
+    ['risk-b-he-min', 'risk-b-he-max', 'risk-b-kg-min', 'risk-b-kg-max', 'risk-b-iy-min', 'risk-b-iy-max'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => { updateRiskManual(); renderRisk(); });
+    });
+
+    const riskListEl = document.getElementById('risk-list');
+    if (riskListEl) {
+      riskListEl.addEventListener('click', e => {
+        const logBtn = e.target.closest('.risk-log-btn');
+        if (logBtn) {
+          const mid = logBtn.getAttribute('data-risk-log');
+          const m = (state.matches || []).find(x => String(x.id) === String(mid));
+          const r = m ? getMatchHkgData(m, 'joint') : null;
+          const comboObj = r ? r.combos.find(c => c.key === 'yv') : null;
+          if (m && r && comboObj) {
+            if ((state.journal || []).some(j => j.matchId === m.id && j.marketKey === 'hkg_joint' && j.pickCombo === 'yv')) {
+              showToast('Bu Hayır/Evet tahmini zaten Günlükte var.');
+              return;
+            }
+            state.journal.unshift({
+              id: `hkg-${m.id}-yv-${Date.now()}`,
+              matchId: m.id,
+              matchTitle: `${m.homeTeam} - ${m.awayTeam}`,
+              league: m.league || 'Futbol',
+              marketKey: 'hkg_joint',
+              marketLabel: "KG İY/2Y (4'lü)",
+              pickCombo: 'yv',
+              pickName: comboObj.label,
+              trueProb: Number(comboObj.prob.toFixed(2)),
+              odds: Number(comboObj.odds.toFixed(2)),
+              jointProbs: {
+                vv: Number(r.vv.toFixed(2)),
+                vy: Number(r.vy.toFixed(2)),
+                yv: Number(r.yv.toFixed(2)),
+                yy: Number(r.yy.toFixed(2))
+              },
+              commenceTime: m.commenceTime || null,
+              savedAt: new Date().toISOString(),
+              status: 'pending'
+            });
+            saveJournal();
+            showToast(`Günlüğe eklendi: ${m.homeTeam} (Hayır/Evet %${comboObj.prob.toFixed(1)})`);
+          }
+          return;
+        }
+        const openBtn = e.target.closest('.risk-open-btn');
+        if (openBtn) {
+          const mid = openBtn.getAttribute('data-risk-open');
+          if (typeof openMatchModal === 'function') openMatchModal(mid);
+        }
+      });
+    }
+
     const btnHres1h = document.getElementById('btn-hres-1h');
     const btnHres2h = document.getElementById('btn-hres-2h');
     if (btnHres1h && btnHres2h) {
