@@ -4295,9 +4295,12 @@
       }
     }
 
+    let activeFixturePromise = null;
     const weekendBtn = document.getElementById('btn-fetch-weekend-fixture');
     if (weekendBtn) {
       weekendBtn.addEventListener('click', async () => {
+        let resolveFx;
+        activeFixturePromise = new Promise(r => { resolveFx = r; });
         weekendBtn.disabled = true;
         const origTxt = weekendBtn.textContent;
         weekendBtn.textContent = 'Çekiliyor...';
@@ -4305,6 +4308,9 @@
         try {
           await ensureEspnTeamStatsLoaded();
           const leagueMap = [
+            ['uefa.champions', 'UEFA Şampiyonlar Ligi'],
+            ['uefa.europa', 'UEFA Avrupa Ligi'],
+            ['uefa.europa.conf', 'UEFA Konferans Ligi'],
             ['tur.1', 'Türkiye Süper Lig'],
             ['eng.1', 'İngiltere Premier Lig'],
             ['eng.2', 'İngiltere Championship'],
@@ -4326,15 +4332,23 @@
             return `${y}${m}${day}`;
           };
           const nowD = new Date();
-          const rangeStr = `${fmtEspnDate(nowD)}-${fmtEspnDate(new Date(nowD.getTime() + 6 * 86400000))}`;
+          const dayList = [];
+          for (let di = 0; di < 7; di++) {
+            dayList.push(fmtEspnDate(new Date(nowD.getTime() + di * 86400000)));
+          }
           const seen = new Set();
           const rawFixtures = [];
           const tasks = [];
+          let httpOkCount = 0;
+          let httpErrCount = 0;
+          let lastHttpStatus = '';
           leagueMap.forEach(([code, label]) => {
-            tasks.push((async () => {
-              try {
-                const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${rangeStr}&limit=100`, { cache: 'no-store' });
-                  if (!res.ok) return;
+            dayList.forEach(dateStr => {
+              tasks.push((async () => {
+                try {
+                  const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${dateStr}&limit=100`, { cache: 'no-store' });
+                  if (!res.ok) { httpErrCount++; lastHttpStatus = `HTTP ${res.status}`; return; }
+                  httpOkCount++;
                   const j = await res.json();
                   (j.events || []).forEach(ev => {
                     if (!ev.id || seen.has(ev.id)) return;
@@ -4401,17 +4415,21 @@
                       ]
                     });
                   });
-                } catch (e) {}
-            })());
+                } catch (e) { httpErrCount++; }
+              })());
+            });
           });
           await Promise.allSettled(tasks);
           if (rawFixtures.length === 0) {
+            const detail = httpOkCount === 0
+              ? `Bağlantı yanıt vermedi${lastHttpStatus ? ' (' + lastHttpStatus + ')' : ''}.`
+              : `16 ligin önümüzdeki 7 gününde eşleşen maç bulunamadı (${httpOkCount} yanıt OK).`;
             if (banner) {
-              banner.textContent = 'Canlı ESPN fikstürüne şu an erişilemedi (bu önizlemede dış bağlantılar kısıtlı olabilir veya maç bulunamadı). Dosyayı Safari/Chrome\'da ya da GitHub Pages\'te açtığında 13 ligin canlı fikstürü otomatik gelir.';
+              banner.textContent = `ESPN fikstürü alınamadı: ${detail} İstersen Fikstür sekmesindeki "Bülten Yapıştır" ile maçları toplu ekleyebilirsin.`;
               banner.className = 'rounded-2xl p-3.5 border text-xs leading-relaxed bg-amber-500/10 border-amber-500/30 text-amber-200';
               banner.classList.remove('hidden');
             }
-            showToast('Lig fikstürü alınamadı (dış bağlantı kısıtlı olabilir).', true);
+            showToast(`Fikstür boş döndü${lastHttpStatus ? ' (' + lastHttpStatus + ')' : ''}.`, true);
           } else {
             rawFixtures.sort((a, b) => new Date(a.commenceTime) - new Date(b.commenceTime));
             state.matches = rawFixtures.map(m => analyzeMatch(m)).filter(Boolean);
@@ -4438,6 +4456,8 @@
         } finally {
           weekendBtn.disabled = false;
           weekendBtn.textContent = origTxt;
+          if (resolveFx) resolveFx();
+          activeFixturePromise = null;
         }
       });
     }
@@ -4447,20 +4467,21 @@
       fxFetchBtn.addEventListener('click', async () => {
         fxFetchBtn.disabled = true;
         const origHtml = fxFetchBtn.innerHTML;
-        fxFetchBtn.textContent = 'Çekiliyor...';
+        fxFetchBtn.textContent = 'Çekiliyor (16 lig × 7 gün)...';
         const fxBanner = document.getElementById('fixture-status-banner');
         weekendBtn.click();
-        setTimeout(() => {
-          fxFetchBtn.disabled = false;
-          fxFetchBtn.innerHTML = origHtml;
-          renderFixture();
-          const liveBanner = document.getElementById('api-status-banner');
-          if (fxBanner && liveBanner && !liveBanner.classList.contains('hidden')) {
-            fxBanner.textContent = liveBanner.textContent;
-            fxBanner.className = liveBanner.className;
-            fxBanner.classList.remove('hidden');
-          }
-        }, 1800);
+        if (activeFixturePromise) {
+          await activeFixturePromise;
+        }
+        fxFetchBtn.disabled = false;
+        fxFetchBtn.innerHTML = origHtml;
+        renderFixture();
+        const liveBanner = document.getElementById('api-status-banner');
+        if (fxBanner && liveBanner && !liveBanner.classList.contains('hidden')) {
+          fxBanner.textContent = liveBanner.textContent;
+          fxBanner.className = liveBanner.className;
+          fxBanner.classList.remove('hidden');
+        }
       });
     }
 
