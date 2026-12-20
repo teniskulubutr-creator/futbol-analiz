@@ -502,7 +502,10 @@
             <h2 class="text-sm font-bold text-white">Tahmin Günlüğü &amp; Performans</h2>
             <p class="text-[11px] text-slate-400">Kaydettiğin sinyallerin isabet oranı ve kasa getirisi</p>
           </div>
-          <button type="button" id="btn-clear-journal" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-[11px] font-semibold transition">Temizle</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-export-journal-csv" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold transition">CSV İndir</button>
+            <button type="button" id="btn-clear-journal" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-[11px] font-semibold transition">Temizle</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-4 gap-2">
@@ -535,6 +538,7 @@
           <div class="flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[10px] font-bold">
             <button type="button" id="btn-calib-market" class="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 transition">Pazar</button>
             <button type="button" id="btn-calib-day" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">Gün</button>
+            <button type="button" id="btn-calib-hkg" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition">4'lü KG</button>
           </div>
         </div>
         <div class="overflow-x-auto no-scrollbar">
@@ -553,6 +557,7 @@
             <tbody id="journal-market-calib-body"></tbody>
           </table>
         </div>
+        <div id="journal-hkg-bs4-note" class="hidden text-[10px] text-slate-400 pt-1 border-t border-slate-800/70 flex items-center justify-between gap-2"></div>
       </div>
       <div id="journal-list" class="space-y-2.5"></div>
 
@@ -848,19 +853,20 @@
               <i data-lucide="repeat-2" class="w-4 h-4 text-sky-400"></i>
               <span>1.Y / 2.Y KG Var - Yok</span>
             </h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">İlk yarı ve ikinci yarı karşılıklı gol olasılıklarını yan yana karşılaştır ve sırala.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Her iki yarının aynı anda olasılıklarını (4'lü birleşik) veya tek yarı bazlı analizini gör.</p>
           </div>
           <span id="hkg-count-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">0 Maç</span>
         </div>
 
-        <!-- Half Toggle: 1.Y KG | 2.Y KG -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1">
-          <button type="button" id="btn-hkg-1h" class="py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition">1. Yarı KG Var/Yok</button>
-          <button type="button" id="btn-hkg-2h" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">2. Yarı KG Var/Yok</button>
+        <!-- Mode Toggle: Birleşik (4'lü) | 1.Y KG | 2.Y KG -->
+        <div class="grid grid-cols-3 gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+          <button type="button" id="btn-hkg-joint" class="py-1.5 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition">Birleşik (4'lü)</button>
+          <button type="button" id="btn-hkg-1h" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">1.Y KG</button>
+          <button type="button" id="btn-hkg-2h" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">2.Y KG</button>
         </div>
 
-        <!-- Summary KPI Strip -->
-        <div class="grid grid-cols-3 gap-2">
+        <!-- Summary KPI Strip (Single Half) -->
+        <div id="hkg-kpi-single" class="hidden grid grid-cols-3 gap-2">
           <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2 text-center">
             <div class="text-[10px] text-slate-400">Analiz Edilen</div>
             <div id="hkg-kpi-total" class="text-sm font-extrabold text-white mt-0.5">0</div>
@@ -875,11 +881,35 @@
           </div>
         </div>
 
+        <!-- Summary KPI Strip (Joint 4-Way Average) -->
+        <div id="hkg-kpi-joint" class="grid grid-cols-4 gap-1.5">
+          <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] text-sky-300 leading-tight">Ort. Var/Var</div>
+            <div id="hkg-kpi-vv" class="text-xs font-extrabold text-sky-200 mt-0.5">--</div>
+          </div>
+          <div class="bg-violet-500/10 border border-violet-500/25 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] text-violet-300 leading-tight">Ort. Var/Yok</div>
+            <div id="hkg-kpi-vy" class="text-xs font-extrabold text-violet-200 mt-0.5">--</div>
+          </div>
+          <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] text-amber-300 leading-tight">Ort. Yok/Var</div>
+            <div id="hkg-kpi-yv" class="text-xs font-extrabold text-amber-200 mt-0.5">--</div>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] text-emerald-300 leading-tight">Ort. Yok/Yok</div>
+            <div id="hkg-kpi-yy" class="text-xs font-extrabold text-emerald-200 mt-0.5">--</div>
+          </div>
+        </div>
+
         <!-- Filter Chips -->
         <div id="hkg-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button type="button" data-hkg-filter="all" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-sky-500 text-slate-950 transition">Tümü</button>
-          <button type="button" data-hkg-filter="yes" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">KG Var</button>
-          <button type="button" data-hkg-filter="no" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">KG Yok</button>
+          <button type="button" data-hkg-filter="vv" class="hkg-chip hkg-chip-joint shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">Var / Var</button>
+          <button type="button" data-hkg-filter="vy" class="hkg-chip hkg-chip-joint shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-violet-300 border border-violet-500/30 transition">Var / Yok</button>
+          <button type="button" data-hkg-filter="yv" class="hkg-chip hkg-chip-joint shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">Yok / Var</button>
+          <button type="button" data-hkg-filter="yy" class="hkg-chip hkg-chip-joint shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">Yok / Yok</button>
+          <button type="button" data-hkg-filter="yes" class="hkg-chip hkg-chip-single hidden shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">KG Var</button>
+          <button type="button" data-hkg-filter="no" class="hkg-chip hkg-chip-single hidden shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">KG Yok</button>
           <button type="button" data-hkg-filter="live" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Sadece Canlı</button>
           <button type="button" data-hkg-filter="upcoming" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Başlamadı</button>
           <button type="button" data-hkg-filter="real_odds" class="hkg-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">Gerçek Oran</button>
@@ -889,6 +919,10 @@
         <div class="grid grid-cols-2 gap-2">
           <select id="hkg-sort-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-sky-200 focus:outline-none focus:border-sky-500">
             <option value="best_prob">En Yüksek Olasılık</option>
+            <option value="vv_prob">1.Y Var / 2.Y Var %</option>
+            <option value="vy_prob">1.Y Var / 2.Y Yok %</option>
+            <option value="yv_prob">1.Y Yok / 2.Y Var %</option>
+            <option value="yy_prob">1.Y Yok / 2.Y Yok %</option>
             <option value="yes_prob">En Yüksek KG Var %</option>
             <option value="no_prob">En Yüksek KG Yok %</option>
             <option value="best_odds">En Yüksek Oran</option>
@@ -906,11 +940,38 @@
 
         <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 space-y-1">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="font-medium text-slate-300">Minimum KG Olasılığı</span>
+            <span class="font-medium text-slate-300">Minimum Seçili Olasılık</span>
             <span id="hkg-min-prob-val" class="font-bold text-sky-400">Tümü (%0+)</span>
           </div>
           <input id="hkg-min-prob" type="range" min="0" max="85" step="5" value="0" class="w-full accent-sky-500" />
         </div>
+
+        <details class="bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 text-[11px] text-slate-400">
+          <summary class="cursor-pointer font-semibold text-sky-300 select-none">Model Notu: Uzman Metodoloji (Dixon-Coles + Birleşik Yarı Modeli)</summary>
+          <ul class="mt-2 space-y-1.5 list-disc pl-4 text-[10px] leading-relaxed text-slate-400">
+            <li><strong class="text-slate-200">Dixon-Coles τ Düzeltmesi (ρ = -0.10):</strong> 1.Y ve 2.Y skor matrislerinde Poisson’un düşük skorları (0-0, 1-1) eksik tahmin etme hatasını giderir.</li>
+            <li><strong class="text-slate-200">1.Y → 2.Y Tempo Bağlantısı (φ):</strong> İki yarıyı bağımsız çarpmak yerine Fréchet sınırları içinde tempolu/açık maç korelasyonunu hesaba katar (toplam %100.0).</li>
+            <li><strong class="text-slate-200">Empirical Bayes Daraltma:</strong> Gerçek oran olmadan sadece fikstür modeline dayalı maçlarda aşırı uç tahminleri lig baz oranlarına (1.Y ~%20, 2.Y ~%26) hafifçe çeker.</li>
+            <li><strong class="text-slate-200">Kalibrasyon & Disiplin:</strong> Yüksek isabet için Günlük sekmesindeki Brier skoru ve <span class="text-emerald-300 font-semibold">Gerçek Oran</span> filtresini takip edin.</li>
+          </ul>
+        </details>
+
+        <details class="bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 text-[11px] text-slate-400">
+          <summary class="cursor-pointer font-semibold text-emerald-300 select-none">Değer &amp; Kasa Kontrolü (EV% + ¼ Kelly)</summary>
+          <div class="mt-2 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-0.5">
+                <span class="text-[10px] text-slate-400">Model Olasılığı (%)</span>
+                <input id="hkg-ev-prob" type="number" min="1" max="99" step="0.5" value="55" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-[10px] text-slate-400">Büro Oranı</span>
+                <input id="hkg-ev-odds" type="number" min="1.01" max="50" step="0.01" value="1.95" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+              </label>
+            </div>
+            <div id="hkg-ev-out" class="grid grid-cols-3 gap-1.5 text-center"></div>
+          </div>
+        </details>
       </div>
 
       <div id="hkg-list" class="space-y-2.5"></div>
@@ -1366,7 +1427,28 @@
       pBttsYes = Math.min(99.0, Math.max(1.0, pBttsYes));
       const pBttsNo = 100 - pBttsYes;
 
-      // 1st Half BTTS (44% of pre-match goals; if live >45' and not both scored, settled/estimated)
+      // Dixon-Coles low-score τ-adjusted bivariate Poisson BTTS probability for a half
+      function dixonColesHalfBtts(lH, lA, baseH, baseA, rhoHalf) {
+        let sumAll = 0, sumYes = 0;
+        const r = Math.max(-0.16, Math.min(0.0, rhoHalf));
+        for (let dh = 0; dh <= 5; dh++) {
+          for (let da = 0; da <= 5; da++) {
+            let tau = 1.0;
+            if (dh === 0 && da === 0) tau = 1 - lH * lA * r;
+            else if (dh === 0 && da === 1) tau = 1 + lH * r;
+            else if (dh === 1 && da === 0) tau = 1 + lA * r;
+            else if (dh === 1 && da === 1) tau = 1 - r;
+            tau = Math.max(0.2, tau);
+            const pr = poissonPmf(dh, lH) * poissonPmf(da, lA) * tau;
+            sumAll += pr;
+            if ((baseH + dh) > 0 && (baseA + da) > 0) sumYes += pr;
+          }
+        }
+        return sumAll > 0 ? (sumYes / sumAll) * 100 : 20;
+      }
+
+      const halfRho = Math.max(-0.13, Math.min(-0.06, -0.13 + (Math.max(1.8, Math.min(3.6, totalLambda)) - 1.8) * 0.039));
+      // 1st Half BTTS (44% of pre-match goals, Dixon-Coles τ-adjusted)
       let p1hYes;
       if (elapsedMin >= 45) {
         p1hYes = (scoreH > 0 && scoreA > 0) ? 95 : 8; // 1st half ended
@@ -1374,19 +1456,15 @@
         const f1h = elapsedMin > 0 ? Math.max(0.05, (45 - elapsedMin) / 45) * 0.44 : 0.44;
         const l1hH = totalLambda * homeShare * f1h;
         const l1hA = totalLambda * (1 - homeShare) * f1h;
-        const h1 = scoreH > 0 ? 1 : (1 - Math.exp(-l1hH));
-        const a1 = scoreA > 0 ? 1 : (1 - Math.exp(-l1hA));
-        const tempoCorr = totalLambda >= 2.8 ? Math.min(5, (totalLambda - 2.6) * 2.5) : 0;
-        p1hYes = Math.min(88, Math.max(4, h1 * a1 * 100 + tempoCorr));
+        p1hYes = Math.min(88, Math.max(4, dixonColesHalfBtts(l1hH, l1hA, scoreH, scoreA, halfRho)));
       }
       const p1hNo = 100 - p1hYes;
 
-      // 2nd Half BTTS (56% of match goals + open-game tempo correlation)
+      // 2nd Half BTTS (56% of match goals, Dixon-Coles τ-adjusted)
       const f2h = elapsedMin > 45 ? Math.max(0.08, (90 - Math.min(89, elapsedMin)) / 45) * 0.56 : 0.56;
       const l2hH = totalLambda * homeShare * f2h;
       const l2hA = totalLambda * (1 - homeShare) * f2h;
-      const tempoCorr2 = totalLambda >= 2.8 ? Math.min(6, (totalLambda - 2.6) * 3.0) : 0;
-      const p2hYes = Math.min(90, Math.max(4, (1 - Math.exp(-l2hH)) * (1 - Math.exp(-l2hA)) * 100 + tempoCorr2));
+      const p2hYes = Math.min(90, Math.max(4, dixonColesHalfBtts(l2hH, l2hA, 0, 0, halfRho)));
       const p2hNo = 100 - p2hYes;
 
       // 1st Half Over/Under (0.5, 1.5, and 2.5)
@@ -3259,7 +3337,7 @@
     }
 
     const hkgState = {
-      half: '1h',
+      half: 'joint', // 'joint' | '1h' | '2h'
       filter: 'all',
       sort: 'best_prob',
       league: 'all',
@@ -3267,16 +3345,90 @@
       minProb: 0
     };
 
+    // Bounded bivariate Bernoulli coupling + Empirical Bayes shrinkage for 4-way (1H KG × 2H KG)
+    function computeJointHalfKg(p1YesPct, p2YesPct, totalLambda, isEst) {
+      let p1 = Math.max(0.02, Math.min(0.96, Number(p1YesPct || 20) / 100));
+      let p2 = Math.max(0.02, Math.min(0.96, Number(p2YesPct || 26) / 100));
+
+      // Empirical Bayes shrinkage toward realistic half-BTTS base rates for synthetic fixtures
+      if (isEst) {
+        const w = 0.14;
+        p1 = p1 * (1 - w) + 0.20 * w;
+        p2 = p2 * (1 - w) + 0.26 * w;
+      }
+
+      // Mild positive game-state / tempo correlation (φ) between halves, clamped to Fréchet bounds
+      const lam = Number(totalLambda || 2.55);
+      const phi = Math.max(0.05, Math.min(0.14, 0.07 + (lam - 2.4) * 0.035));
+      const maxCov = Math.min(p1, p2) - p1 * p2;
+      const minCov = Math.max(0, p1 + p2 - 1) - p1 * p2;
+      const rawCov = phi * Math.sqrt(p1 * (1 - p1) * p2 * (1 - p2));
+      const cov = Math.max(minCov, Math.min(maxCov, rawCov));
+
+      const vv = Math.max(0.002, p1 * p2 + cov) * 100;
+      const vy = Math.max(0.002, p1 * (1 - p2) - cov) * 100;
+      const yv = Math.max(0.002, (1 - p1) * p2 - cov) * 100;
+      const yy = Math.max(0.002, (1 - p1) * (1 - p2) + cov) * 100;
+      const s = vv + vy + yv + yy || 100;
+
+      const norm = {
+        vv: (vv / s) * 100,
+        vy: (vy / s) * 100,
+        yv: (yv / s) * 100,
+        yy: (yy / s) * 100,
+        phi
+      };
+      return norm;
+    }
+
     function getMatchHkgData(m, half) {
-      const mKey = half === '2h' ? 'sy_kg' : 'iy_kg';
-      if (!m || !m.markets || !m.markets[mKey] || !Array.isArray(m.markets[mKey].outcomes)) return null;
-      const outs = m.markets[mKey].outcomes;
-      const yes = outs.find(o => String(o.name || '').includes('Var')) || null;
-      const no = outs.find(o => String(o.name || '').includes('Yok')) || null;
+      const m1 = m && m.markets && m.markets.iy_kg && Array.isArray(m.markets.iy_kg.outcomes) ? m.markets.iy_kg.outcomes : null;
+      const m2 = m && m.markets && m.markets.sy_kg && Array.isArray(m.markets.sy_kg.outcomes) ? m.markets.sy_kg.outcomes : null;
+      if (!m1 && !m2) return null;
+
+      const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
+      const y1 = m1 ? m1.find(o => String(o.name || '').includes('Var')) : null;
+      const n1 = m1 ? m1.find(o => String(o.name || '').includes('Yok')) : null;
+      const y2 = m2 ? m2.find(o => String(o.name || '').includes('Var')) : null;
+      const n2 = m2 ? m2.find(o => String(o.name || '').includes('Yok')) : null;
+
+      if (half === 'joint') {
+        if (!y1 || !y2) return null;
+        const lamEst = Number((m.modelStats && m.modelStats.totalLambda) || 2.55);
+        const j = computeJointHalfKg(y1.trueProb, y2.trueProb, lamEst, isEst);
+        const fair = (p) => Math.max(1.02, (100 / Math.max(1.2, p)) * 0.94);
+        const combos = [
+          { key: 'vv', short: 'Var / Var', label: '1.Y Var / 2.Y Var', prob: j.vv, odds: fair(j.vv), color: 'sky' },
+          { key: 'vy', short: 'Var / Yok', label: '1.Y Var / 2.Y Yok', prob: j.vy, odds: fair(j.vy), color: 'violet' },
+          { key: 'yv', short: 'Yok / Var', label: '1.Y Yok / 2.Y Var', prob: j.yv, odds: fair(j.yv), color: 'amber' },
+          { key: 'yy', short: 'Yok / Yok', label: '1.Y Yok / 2.Y Yok', prob: j.yy, odds: fair(j.yy), color: 'emerald' }
+        ];
+        const sorted = combos.slice().sort((a, b) => b.prob - a.prob);
+        const best = sorted[0];
+        return {
+          match: m,
+          isJoint: true,
+          isEst,
+          combos,
+          best,
+          bestType: best.key,
+          bestProb: best.prob,
+          bestOdds: best.odds,
+          vv: j.vv, vy: j.vy, yv: j.yv, yy: j.yy,
+          phi: j.phi,
+          p1Yes: Number(y1.trueProb || 0),
+          p2Yes: Number(y2.trueProb || 0)
+        };
+      }
+
+      const yes = half === '2h' ? y2 : y1;
+      const no = half === '2h' ? n2 : n1;
       if (!yes && !no) return null;
       const best = (!yes) ? no : (!no ? yes : (yes.trueProb >= no.trueProb ? yes : no));
       return {
         match: m,
+        isJoint: false,
+        isEst,
         yes,
         no,
         best,
@@ -3292,25 +3444,50 @@
       const listEl = document.getElementById('hkg-list');
       const lgSel = document.getElementById('hkg-league-select');
       const badge = document.getElementById('hkg-count-badge');
+      const kSingle = document.getElementById('hkg-kpi-single');
+      const kJoint = document.getElementById('hkg-kpi-joint');
       const kTotal = document.getElementById('hkg-kpi-total');
       const kYes = document.getElementById('hkg-kpi-yes');
       const kNo = document.getElementById('hkg-kpi-no');
+      const kVv = document.getElementById('hkg-kpi-vv');
+      const kVy = document.getElementById('hkg-kpi-vy');
+      const kYv = document.getElementById('hkg-kpi-yv');
+      const kYy = document.getElementById('hkg-kpi-yy');
+      const bJ = document.getElementById('btn-hkg-joint');
       const b1 = document.getElementById('btn-hkg-1h');
       const b2 = document.getElementById('btn-hkg-2h');
       if (!listEl || !lgSel) return;
 
-      if (b1 && b2) {
-        b1.className = hkgState.half === '1h' ? 'py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition' : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
-        b2.className = hkgState.half === '2h' ? 'py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 transition' : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
-      }
+      const isJoint = hkgState.half === 'joint';
+      const activeBtnCls = 'py-1.5 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition';
+      const idleBtnCls = 'py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+      if (bJ) bJ.className = isJoint ? activeBtnCls : idleBtnCls;
+      if (b1) b1.className = hkgState.half === '1h' ? activeBtnCls : idleBtnCls;
+      if (b2) b2.className = hkgState.half === '2h' ? activeBtnCls : idleBtnCls;
 
-      const halfLbl = hkgState.half === '2h' ? '2.Y KG' : '1.Y KG';
+      if (kJoint) kJoint.classList.toggle('hidden', !isJoint);
+      if (kSingle) kSingle.classList.toggle('hidden', isJoint);
+
+      document.querySelectorAll('.hkg-chip-joint').forEach(el => el.classList.toggle('hidden', !isJoint));
+      document.querySelectorAll('.hkg-chip-single').forEach(el => el.classList.toggle('hidden', isJoint));
+
+      const halfLbl = isJoint ? 'Birleşik KG' : (hkgState.half === '2h' ? '2.Y KG' : '1.Y KG');
       const allRows = (state.matches || []).map(m => getMatchHkgData(m, hkgState.half)).filter(Boolean);
-      if (kTotal) kTotal.textContent = String(allRows.length);
-      const maxY = allRows.reduce((mx, r) => Math.max(mx, r.yesProb), 0);
-      const maxN = allRows.reduce((mx, r) => Math.max(mx, r.noProb), 0);
-      if (kYes) kYes.textContent = maxY > 0 ? `%${maxY.toFixed(1)}` : '--';
-      if (kNo) kNo.textContent = maxN > 0 ? `%${maxN.toFixed(1)}` : '--';
+
+      if (isJoint) {
+        const n = allRows.length || 1;
+        const avg = (k) => allRows.reduce((s, r) => s + Number(r[k] || 0), 0) / n;
+        if (kVv) kVv.textContent = allRows.length ? `%${avg('vv').toFixed(1)}` : '--';
+        if (kVy) kVy.textContent = allRows.length ? `%${avg('vy').toFixed(1)}` : '--';
+        if (kYv) kYv.textContent = allRows.length ? `%${avg('yv').toFixed(1)}` : '--';
+        if (kYy) kYy.textContent = allRows.length ? `%${avg('yy').toFixed(1)}` : '--';
+      } else {
+        if (kTotal) kTotal.textContent = String(allRows.length);
+        const maxY = allRows.reduce((mx, r) => Math.max(mx, r.yesProb), 0);
+        const maxN = allRows.reduce((mx, r) => Math.max(mx, r.noProb), 0);
+        if (kYes) kYes.textContent = maxY > 0 ? `%${maxY.toFixed(1)}` : '--';
+        if (kNo) kNo.textContent = maxN > 0 ? `%${maxN.toFixed(1)}` : '--';
+      }
 
       const lgCounts = {};
       allRows.forEach(r => {
@@ -3325,15 +3502,21 @@
       const q = (hkgState.search || '').trim().toLowerCase();
       const filtered = allRows.filter(r => {
         const m = r.match;
-        const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
-        if (hkgState.filter === 'yes' && r.bestType !== 'yes') return false;
-        if (hkgState.filter === 'no' && r.bestType !== 'no') return false;
+        if (isJoint) {
+          if (['vv', 'vy', 'yv', 'yy'].includes(hkgState.filter) && r.bestType !== hkgState.filter) return false;
+        } else {
+          if (hkgState.filter === 'yes' && r.bestType !== 'yes') return false;
+          if (hkgState.filter === 'no' && r.bestType !== 'no') return false;
+        }
         if (hkgState.filter === 'live' && !m.isLive) return false;
         if (hkgState.filter === 'upcoming' && m.isLive) return false;
-        if (hkgState.filter === 'real_odds' && isEst) return false;
+        if (hkgState.filter === 'real_odds' && r.isEst) return false;
         if (hkgState.league !== 'all' && (m.league || 'Diğer') !== hkgState.league) return false;
         if (hkgState.minProb > 0) {
-          const checkProb = hkgState.filter === 'yes' ? r.yesProb : (hkgState.filter === 'no' ? r.noProb : r.bestProb);
+          let checkProb = r.bestProb;
+          if (isJoint && ['vv', 'vy', 'yv', 'yy'].includes(hkgState.filter)) checkProb = r[hkgState.filter];
+          else if (!isJoint && hkgState.filter === 'yes') checkProb = r.yesProb;
+          else if (!isJoint && hkgState.filter === 'no') checkProb = r.noProb;
           if (checkProb < hkgState.minProb) return false;
         }
         if (q) {
@@ -3344,8 +3527,15 @@
       });
 
       filtered.sort((a, b) => {
-        if (hkgState.sort === 'yes_prob') return b.yesProb - a.yesProb;
-        if (hkgState.sort === 'no_prob') return b.noProb - a.noProb;
+        if (isJoint) {
+          if (hkgState.sort === 'vv_prob') return b.vv - a.vv;
+          if (hkgState.sort === 'vy_prob') return b.vy - a.vy;
+          if (hkgState.sort === 'yv_prob') return b.yv - a.yv;
+          if (hkgState.sort === 'yy_prob') return b.yy - a.yy;
+        } else {
+          if (hkgState.sort === 'yes_prob') return b.yesProb - a.yesProb;
+          if (hkgState.sort === 'no_prob') return b.noProb - a.noProb;
+        }
         if (hkgState.sort === 'best_odds') return b.bestOdds - a.bestOdds;
         if (hkgState.sort === 'time') return new Date(a.match.commenceTime || 0) - new Date(b.match.commenceTime || 0);
         return b.bestProb - a.bestProb;
@@ -3361,20 +3551,72 @@
         return;
       }
 
+      const colorMap = {
+        sky:     { border: 'border-sky-500/45', text: 'text-sky-300', bar: 'bg-sky-400', pill: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
+        violet:  { border: 'border-violet-500/45', text: 'text-violet-300', bar: 'bg-violet-400', pill: 'bg-violet-500/15 text-violet-300 border-violet-500/35' },
+        amber:   { border: 'border-amber-500/45', text: 'text-amber-300', bar: 'bg-amber-400', pill: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
+        emerald: { border: 'border-emerald-500/45', text: 'text-emerald-300', bar: 'bg-emerald-400', pill: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' }
+      };
+
       listEl.innerHTML = filtered.map(r => {
         const m = r.match;
         const tm = m.isLive
           ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>CANLI ${Number(m.scoreH || 0)}-${Number(m.scoreA || 0)}</span>`
           : `<span class="text-[10px] font-semibold text-slate-400">${m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>`;
+        const srcBadge = r.isEst
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
+
+        if (isJoint) {
+          const bc = colorMap[r.best.color] || colorMap.sky;
+          const cells = r.combos.map(c => {
+            const cm = colorMap[c.color];
+            const isTop = c.key === r.bestType;
+            return `<button type="button" data-hkg-log="${escapeHtml(m.id)}" data-hkg-combo="${c.key}" title="Bu kombinasyonu Günlüğe kaydet" class="hkg-log-btn text-left w-full bg-slate-950/90 hover:bg-slate-900 border ${isTop ? cm.border : 'border-slate-800/80'} rounded-xl p-2 space-y-1 transition">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold ${cm.text} text-[10px] truncate">${c.label}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${c.odds.toFixed(2)}</span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <span class="text-sm font-extrabold text-white">%${c.prob.toFixed(1)}</span>
+                ${isTop ? `<span class="text-[9px] font-bold ${cm.text}">EN OLASI</span>` : `<span class="text-[9px] font-semibold text-slate-500">+ Günlük</span>`}
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${cm.bar} rounded-full" style="width:${Math.min(100, Math.max(0, c.prob)).toFixed(1)}%"></div>
+              </div>
+            </button>`;
+          }).join('');
+
+          return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>
+                ${srcBadge}
+              </div>
+              ${tm}
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${bc.pill}">${r.best.label} (%${r.bestProb.toFixed(1)})</span>
+                  <span class="text-[10px] text-slate-400">Adil Oran: <strong class="text-slate-200">${r.bestOdds.toFixed(2)}</strong></span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-hkg-log="${escapeHtml(m.id)}" data-hkg-combo="${r.bestType}" class="hkg-log-btn px-2 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold transition">+ Günlük</button>
+                <button type="button" data-hkg-open="${escapeHtml(m.id)}" class="hkg-open-btn px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/35 text-sky-200 text-[10px] font-bold transition">Detay</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">${cells}</div>
+          </div>`;
+        }
+
         const isYesBest = r.bestType === 'yes';
         const pillCls = isYesBest
           ? 'bg-sky-500/15 text-sky-300 border-sky-500/35'
           : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
         const pillTxt = isYesBest ? `${halfLbl} Var` : `${halfLbl} Yok`;
-        const isEstCard = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
-        const srcBadge = isEstCard
-          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
-          : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
 
         return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -4329,12 +4571,77 @@
         const colLbl = document.getElementById('j-calib-col-label');
         const btnM = document.getElementById('btn-calib-market');
         const btnD = document.getElementById('btn-calib-day');
-        if (colLbl) colLbl.textContent = mode === 'day' ? 'Gün' : 'Pazar';
-        if (btnM && btnD) {
-          btnM.className = mode === 'market' ? 'px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 transition' : 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
-          btnD.className = mode === 'day' ? 'px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 transition' : 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
-        }
-        if (settled.length > 0) {
+        const btnH = document.getElementById('btn-calib-hkg');
+        const bs4Note = document.getElementById('journal-hkg-bs4-note');
+        if (colLbl) colLbl.textContent = mode === 'day' ? 'Gün' : (mode === 'hkg' ? 'Kombinasyon' : 'Pazar');
+        const actCls = 'px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 transition';
+        const idlCls = 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white transition';
+        if (btnM) btnM.className = mode === 'market' ? actCls : idlCls;
+        if (btnD) btnD.className = mode === 'day' ? actCls : idlCls;
+        if (btnH) btnH.className = mode === 'hkg' ? actCls : idlCls;
+
+        if (mode === 'hkg') {
+          const hkgSettled = settled.filter(j => j.marketKey === 'hkg_joint' && j.jointProbs && j.actualCombo);
+          const comboDefs = [
+            { k: 'vv', lbl: '1.Y Var / 2.Y Var' },
+            { k: 'vy', lbl: '1.Y Var / 2.Y Yok' },
+            { k: 'yv', lbl: '1.Y Yok / 2.Y Var' },
+            { k: 'yy', lbl: '1.Y Yok / 2.Y Yok' }
+          ];
+          if (hkgSettled.length === 0) {
+            calibBody.innerHTML = `<tr><td colspan="7" class="py-3 text-center text-[10px] text-slate-400">Henüz sonuçlanmış 4'lü KG kaydı yok. <strong class="text-sky-300">KG İY/2Y</strong> sekmesinden <strong class="text-emerald-300">+ Günlük</strong> ile ekleyip sonucu seçebilirsin.</td></tr>`;
+            if (bs4Note) { bs4Note.classList.add('hidden'); bs4Note.innerHTML = ''; }
+          } else {
+            let bs4Sum = 0;
+            const rows = comboDefs.map(cd => {
+              let hits = 0, probSum = 0, brierSum = 0, net = 0, pickCount = 0;
+              hkgSettled.forEach(j => {
+                const p = Number((j.jointProbs && j.jointProbs[cd.k]) || 0);
+                const y = j.actualCombo === cd.k ? 1 : 0;
+                if (y === 1) hits++;
+                probSum += p;
+                const sqErr = Math.pow((p / 100) - y, 2);
+                brierSum += sqErr;
+                if (j.pickCombo === cd.k) {
+                  pickCount++;
+                  net += y === 1 ? (Number(j.odds || 1) - 1) : -1;
+                }
+              });
+              const n = hkgSettled.length;
+              const hit = (hits / n) * 100;
+              const mod = probSum / n;
+              const brier = brierSum / n;
+              bs4Sum += brier;
+              return { mk: cd.lbl, wins: hits, total: n, hit, mod, gap: hit - mod, brier, net, pickCount };
+            });
+
+            calibBody.innerHTML = rows.map(r => {
+              const gapCls = Math.abs(r.gap) <= 6 ? 'text-emerald-300' : (r.gap < -6 ? 'text-rose-300' : 'text-amber-300');
+              const netCls = r.net >= 0 ? 'text-emerald-300' : 'text-rose-300';
+              const brierCls = r.brier < 0.14 ? 'text-emerald-300' : (r.brier <= 0.20 ? 'text-amber-300' : 'text-rose-300');
+              return `<tr class="border-b border-slate-800/60 last:border-0">
+                <td class="py-1.5 pr-2 text-slate-200 font-semibold whitespace-nowrap">${escapeHtml(r.mk)}</td>
+                <td class="py-1.5 px-1.5 text-center text-slate-300">${r.wins}/${r.total}</td>
+                <td class="py-1.5 px-1.5 text-center font-bold text-white">%${r.hit.toFixed(0)}</td>
+                <td class="py-1.5 px-1.5 text-center text-slate-400">%${r.mod.toFixed(0)}</td>
+                <td class="py-1.5 px-1.5 text-center font-bold ${gapCls}">${r.gap >= 0 ? '+' : ''}${r.gap.toFixed(0)}</td>
+                <td class="py-1.5 px-1.5 text-center font-semibold ${brierCls}">${r.brier.toFixed(3)}</td>
+                <td class="py-1.5 pl-1.5 text-right font-bold ${r.pickCount ? netCls : 'text-slate-500'}">${r.pickCount ? ((r.net >= 0 ? '+' : '') + r.net.toFixed(2)) : '—'}</td>
+              </tr>`;
+            }).join('');
+            if (bs4Note) {
+              const bs4Cls = bs4Sum < 0.58 ? 'text-emerald-300' : (bs4Sum <= 0.72 ? 'text-amber-300' : 'text-rose-300');
+              const topGapRow = rows.slice().sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))[0];
+              const driftTxt = (hkgSettled.length >= 5 && topGapRow && Math.abs(topGapRow.gap) >= 8)
+                ? `<div class="text-[9px] text-amber-300 mt-1 w-full">Eğilim: <strong>${escapeHtml(topGapRow.mk)}</strong> tahminleri gerçekleşenden ${topGapRow.gap > 0 ? `%${topGapRow.gap.toFixed(0)} daha düşük` : `%${Math.abs(topGapRow.gap).toFixed(0)} daha yüksek`} gidiyor.</div>`
+                : '';
+              bs4Note.innerHTML = `<div class="w-full"><div class="flex items-center justify-between gap-2"><span>Örneklem: <strong class="text-white">${hkgSettled.length}</strong> maç (4'lü KG)</span><span>BS₄: <strong class="${bs4Cls}">${bs4Sum.toFixed(3)}</strong> <span class="text-slate-500">(düşük = iyi)</span></span></div>${driftTxt}</div>`;
+              bs4Note.classList.remove('hidden');
+            }
+          }
+          calibBox.classList.remove('hidden');
+        } else if (settled.length > 0) {
+          if (bs4Note) { bs4Note.classList.add('hidden'); bs4Note.innerHTML = ''; }
           const dayNames = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
           const dayOrder = { 'Pazartesi': 1, 'Salı': 2, 'Çarşamba': 3, 'Perşembe': 4, 'Cuma': 5, 'Cumartesi': 6, 'Pazar': 7 };
           const byGrp = {};
@@ -4380,6 +4687,7 @@
           }).join('');
           calibBox.classList.remove('hidden');
         } else {
+          if (bs4Note) { bs4Note.classList.add('hidden'); bs4Note.innerHTML = ''; }
           calibBox.classList.add('hidden');
         }
       }
@@ -4411,11 +4719,22 @@
                 <div class="text-[10px] text-slate-400">Oran: ${item.odds.toFixed(2)}${item.closingOdds && item.closingOdds !== item.odds ? ` • CLV: <strong class="${item.odds >= item.closingOdds ? 'text-emerald-300' : 'text-rose-300'}">${(((item.odds - item.closingOdds) / item.closingOdds) * 100).toFixed(1)}%</strong>` : ''}</div>
               </div>
             </div>
-            <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-800/70">
-              <button type="button" data-j-win="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-bold transition">Kazandı ✓</button>
-              <button type="button" data-j-loss="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold transition">Kaybetti ✗</button>
-              <button type="button" data-j-del="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold transition">Sil</button>
-            </div>
+            ${item.marketKey === 'hkg_joint'
+              ? `<div class="flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-slate-800/70">
+                  <span class="text-[9px] font-semibold text-slate-400">Gerçekleşen:</span>
+                  <div class="flex flex-wrap items-center gap-1">
+                    ${[['vv','Var/Var'],['vy','Var/Yok'],['yv','Yok/Var'],['yy','Yok/Yok']].map(([k, lbl]) => {
+                      const sel = item.actualCombo === k;
+                      return `<button type="button" data-j-hkg="${escapeHtml(item.id)}" data-j-combo="${k}" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${sel ? 'bg-sky-500 text-slate-950' : 'bg-slate-800/90 hover:bg-slate-700 text-slate-300'}">${lbl}</button>`;
+                    }).join('')}
+                    <button type="button" data-j-del="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 text-[10px] font-semibold transition">Sil</button>
+                  </div>
+                </div>`
+              : `<div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-800/70">
+                  <button type="button" data-j-win="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-bold transition">Kazandı ✓</button>
+                  <button type="button" data-j-loss="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold transition">Kaybetti ✗</button>
+                  <button type="button" data-j-del="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold transition">Sil</button>
+                </div>`}
           </div>`;
       }).join('');
     }
@@ -4443,10 +4762,10 @@
 
     const btnCalibMarket = document.getElementById('btn-calib-market');
     const btnCalibDay = document.getElementById('btn-calib-day');
-    if (btnCalibMarket && btnCalibDay) {
-      btnCalibMarket.addEventListener('click', () => { window.journalCalibMode = 'market'; renderJournal(); });
-      btnCalibDay.addEventListener('click', () => { window.journalCalibMode = 'day'; renderJournal(); });
-    }
+    const btnCalibHkg = document.getElementById('btn-calib-hkg');
+    if (btnCalibMarket) btnCalibMarket.addEventListener('click', () => { window.journalCalibMode = 'market'; renderJournal(); });
+    if (btnCalibDay) btnCalibDay.addEventListener('click', () => { window.journalCalibMode = 'day'; renderJournal(); });
+    if (btnCalibHkg) btnCalibHkg.addEventListener('click', () => { window.journalCalibMode = 'hkg'; renderJournal(); });
 
     document.getElementById('btn-clear-journal').addEventListener('click', () => {
       state.journal = [];
@@ -4454,6 +4773,82 @@
       renderJournal();
       showToast('Tahmin günlüğü temizlendi.');
     });
+
+    const btnExportCsv = document.getElementById('btn-export-journal-csv');
+    if (btnExportCsv) {
+      btnExportCsv.addEventListener('click', () => {
+        if (!state.journal || state.journal.length === 0) {
+          showToast('İndirilecek günlük kaydı yok.');
+          return;
+        }
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const header = ['Tarih', 'Lig', 'Maç', 'Pazar', 'Tahmin', 'Model %', 'Oran', 'Sonuç', 'Gerçekleşen 4lü', 'Brier', 'Net Birim'];
+        const lines = [header.map(esc).join(',')];
+        state.journal.forEach(j => {
+          const dt = j.commenceTime || j.savedAt || '';
+          const stTr = j.status === 'won' ? 'Kazandı' : (j.status === 'lost' ? 'Kaybetti' : 'Bekliyor');
+          const p = Number(j.trueProb || 0);
+          let brier = '';
+          let net = '';
+          if (j.status === 'won' || j.status === 'lost') {
+            const isWin = j.status === 'won';
+            if (j.marketKey === 'hkg_joint' && j.jointProbs && j.actualCombo) {
+              brier = ['vv', 'vy', 'yv', 'yy'].reduce((acc, k) => acc + Math.pow((Number(j.jointProbs[k] || 0) / 100) - (j.actualCombo === k ? 1 : 0), 2), 0).toFixed(4);
+            } else {
+              brier = Math.pow((p / 100) - (isWin ? 1 : 0), 2).toFixed(4);
+            }
+            net = (isWin ? (Number(j.odds || 1) - 1) : -1).toFixed(2);
+          }
+          lines.push([dt, j.league || '', j.matchTitle || '', j.marketLabel || '', j.pickName || '', p.toFixed(1), Number(j.odds || 0).toFixed(2), stTr, j.actualCombo || '', brier, net].map(esc).join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tahmin-gunlugu-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Günlük CSV olarak indirildi.');
+      });
+    }
+
+    function updateHkgEvCalc() {
+      const pEl = document.getElementById('hkg-ev-prob');
+      const oEl = document.getElementById('hkg-ev-odds');
+      const outEl = document.getElementById('hkg-ev-out');
+      if (!pEl || !oEl || !outEl) return;
+      const pPct = Math.max(0.5, Math.min(99.5, Number(pEl.value) || 0));
+      const odds = Math.max(1.01, Number(oEl.value) || 1.01);
+      const p = pPct / 100;
+      const fair = 1 / p;
+      const ev = (p * odds - 1) * 100;
+      const b = odds - 1;
+      const kellyFull = Math.max(0, (p * b - (1 - p)) / b);
+      const qKellyPct = Math.min(5, kellyFull * 0.25 * 100);
+      const evCls = ev > 0 ? 'text-emerald-300' : 'text-rose-300';
+      const sigTxt = ev >= 3 ? 'OYNA' : (ev > 0 ? 'DÜŞÜK' : 'PAS');
+      const sigCls = ev >= 3 ? 'text-emerald-300' : (ev > 0 ? 'text-amber-300' : 'text-rose-300');
+      outEl.innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+          <div class="text-[9px] text-slate-400">Adil Oran</div>
+          <div class="text-xs font-extrabold text-white">${fair.toFixed(2)}</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+          <div class="text-[9px] text-slate-400">EV%</div>
+          <div class="text-xs font-extrabold ${evCls}">${ev >= 0 ? '+' : ''}${ev.toFixed(1)}%</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+          <div class="text-[9px] text-slate-400">¼ Kelly (${sigTxt})</div>
+          <div class="text-xs font-extrabold ${sigCls}">%${qKellyPct.toFixed(1)}</div>
+        </div>`;
+    }
+    const hkgEvP = document.getElementById('hkg-ev-prob');
+    const hkgEvO = document.getElementById('hkg-ev-odds');
+    if (hkgEvP) hkgEvP.addEventListener('input', updateHkgEvCalc);
+    if (hkgEvO) hkgEvO.addEventListener('input', updateHkgEvCalc);
+    updateHkgEvCalc();
 
     document.getElementById('toggle-hist-calib').addEventListener('change', e => {
       state.histCalibEnabled = e.target.checked;
@@ -4529,10 +4924,20 @@
     });
 
     document.getElementById('journal-list').addEventListener('click', e => {
+      const hkgSetBtn = e.target.closest('[data-j-hkg]');
       const winBtn = e.target.closest('[data-j-win]');
       const lossBtn = e.target.closest('[data-j-loss]');
       const delBtn = e.target.closest('[data-j-del]');
-      if (winBtn) {
+      if (hkgSetBtn) {
+        const it = state.journal.find(x => x.id === hkgSetBtn.getAttribute('data-j-hkg'));
+        const combo = hkgSetBtn.getAttribute('data-j-combo');
+        if (it && combo) {
+          it.actualCombo = combo;
+          it.status = (combo === it.pickCombo) ? 'won' : 'lost';
+          saveJournal();
+          renderJournal();
+        }
+      } else if (winBtn) {
         const it = state.journal.find(x => x.id === winBtn.getAttribute('data-j-win'));
         if (it) { it.status = 'won'; saveJournal(); renderJournal(); }
       } else if (lossBtn) {
@@ -5772,12 +6177,37 @@
 
 
     // ---------- 1.Y / 2.Y KG TAB CONTROLS ----------
+    const btnHkgJoint = document.getElementById('btn-hkg-joint');
     const btnHkg1h = document.getElementById('btn-hkg-1h');
     const btnHkg2h = document.getElementById('btn-hkg-2h');
-    if (btnHkg1h && btnHkg2h) {
-      btnHkg1h.addEventListener('click', () => { hkgState.half = '1h'; renderHkg(); });
-      btnHkg2h.addEventListener('click', () => { hkgState.half = '2h'; renderHkg(); });
-    }
+    const setHkgMode = (mode) => {
+      hkgState.half = mode;
+      hkgState.filter = 'all';
+      const chipsWrap = document.getElementById('hkg-filter-chips');
+      if (chipsWrap) {
+        chipsWrap.querySelectorAll('.hkg-chip').forEach(c => {
+          const flt = c.getAttribute('data-hkg-filter');
+          const active = flt === 'all';
+          c.classList.toggle('bg-sky-500', active);
+          c.classList.toggle('text-slate-950', active);
+          c.classList.toggle('font-bold', active);
+          c.classList.toggle('bg-slate-950', !active);
+          if (!active) {
+            c.classList.toggle('text-sky-300', flt === 'yes' || flt === 'vv');
+            c.classList.toggle('text-violet-300', flt === 'vy');
+            c.classList.toggle('text-amber-300', flt === 'yv' || flt === 'real_odds');
+            c.classList.toggle('text-emerald-300', flt === 'no' || flt === 'yy');
+            c.classList.toggle('text-slate-300', ['live', 'upcoming'].includes(flt));
+          } else {
+            c.classList.remove('text-sky-300', 'text-violet-300', 'text-amber-300', 'text-emerald-300', 'text-slate-300');
+          }
+        });
+      }
+      renderHkg();
+    };
+    if (btnHkgJoint) btnHkgJoint.addEventListener('click', () => setHkgMode('joint'));
+    if (btnHkg1h) btnHkg1h.addEventListener('click', () => setHkgMode('1h'));
+    if (btnHkg2h) btnHkg2h.addEventListener('click', () => setHkgMode('2h'));
 
     const hkgChipsEl = document.getElementById('hkg-filter-chips');
     if (hkgChipsEl) {
@@ -5793,12 +6223,13 @@
           c.classList.toggle('bg-slate-950', !active);
           if (!active) {
             const flt = c.getAttribute('data-hkg-filter');
-            c.classList.toggle('text-sky-300', flt === 'yes');
-            c.classList.toggle('text-emerald-300', flt === 'no');
-            c.classList.toggle('text-amber-300', flt === 'real_odds');
-            c.classList.toggle('text-slate-300', flt !== 'yes' && flt !== 'no' && flt !== 'real_odds');
+            c.classList.toggle('text-sky-300', flt === 'yes' || flt === 'vv');
+            c.classList.toggle('text-violet-300', flt === 'vy');
+            c.classList.toggle('text-amber-300', flt === 'yv' || flt === 'real_odds');
+            c.classList.toggle('text-emerald-300', flt === 'no' || flt === 'yy');
+            c.classList.toggle('text-slate-300', ['live', 'upcoming'].includes(flt));
           } else {
-            c.classList.remove('text-sky-300', 'text-emerald-300', 'text-amber-300', 'text-slate-300');
+            c.classList.remove('text-sky-300', 'text-violet-300', 'text-amber-300', 'text-emerald-300', 'text-slate-300');
           }
         });
         renderHkg();
@@ -5842,6 +6273,46 @@
     const hkgListEl = document.getElementById('hkg-list');
     if (hkgListEl) {
       hkgListEl.addEventListener('click', (e) => {
+        const logBtn = e.target.closest('.hkg-log-btn');
+        if (logBtn) {
+          const mid = logBtn.getAttribute('data-hkg-log');
+          const comboKey = logBtn.getAttribute('data-hkg-combo');
+          const m = (state.matches || []).find(x => String(x.id) === String(mid));
+          const r = m ? getMatchHkgData(m, 'joint') : null;
+          const comboObj = r ? r.combos.find(c => c.key === comboKey) : null;
+          if (m && r && comboObj) {
+            const exists = (state.journal || []).some(j => j.matchId === m.id && j.marketKey === 'hkg_joint' && j.pickCombo === comboKey);
+            if (exists) {
+              showToast("Bu 4'lü KG tahmini zaten Günlükte var.");
+              return;
+            }
+            const entry = {
+              id: `hkg-${m.id}-${comboKey}-${Date.now()}`,
+              matchId: m.id,
+              matchTitle: `${m.homeTeam} - ${m.awayTeam}`,
+              league: m.league || 'Futbol',
+              marketKey: 'hkg_joint',
+              marketLabel: "KG İY/2Y (4'lü)",
+              pickCombo: comboKey,
+              pickName: comboObj.label,
+              trueProb: Number(comboObj.prob.toFixed(2)),
+              odds: Number(comboObj.odds.toFixed(2)),
+              jointProbs: {
+                vv: Number(r.vv.toFixed(2)),
+                vy: Number(r.vy.toFixed(2)),
+                yv: Number(r.yv.toFixed(2)),
+                yy: Number(r.yy.toFixed(2))
+              },
+              commenceTime: m.commenceTime || null,
+              savedAt: new Date().toISOString(),
+              status: 'pending'
+            };
+            state.journal.unshift(entry);
+            saveJournal();
+            showToast(`Günlüğe eklendi: ${m.homeTeam} (${comboObj.label} %${comboObj.prob.toFixed(1)})`);
+          }
+          return;
+        }
         const btn = e.target.closest('.hkg-open-btn');
         if (!btn) return;
         const mid = btn.getAttribute('data-hkg-open');
