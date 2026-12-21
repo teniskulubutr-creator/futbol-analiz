@@ -2843,7 +2843,8 @@
               banner.textContent = 'Seçili ligde şu an açık canlı veya yaklaşan maç bulunamadı. "Tüm Canlı & Yaklaşanlar" seçeneğini deneyebilirsin.';
               banner.classList.remove('hidden');
             } else {
-              saveApiCache(rawList);
+              // Cache merged list after analysis
+              window._pendingApiRaw = rawList;
             }
           }
         } else {
@@ -2864,6 +2865,14 @@
           return !analyzedIds.has(String(m.id)) && !analyzedTeams.has(normKey(m));
         });
         state.matches = [...analyzed, ...keptOthers].sort((a, b) => (b.bestPick?.trueProb || 0) - (a.bestPick?.trueProb || 0));
+        if (typeof saveApiCache === 'function' && window._pendingApiRaw) {
+          saveApiCache(window._pendingApiRaw);
+          window._pendingApiRaw = null;
+        }
+        if (typeof renderIy15 === 'function') renderIy15();
+        if (typeof renderHkg === 'function') renderHkg();
+        if (typeof renderRisk === 'function') renderRisk();
+        if (typeof renderHres === 'function') renderHres();
 
         if (state.journal.length > 0) {
           let jChanged = false;
@@ -3717,7 +3726,7 @@
           ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>CANLI ${Number(m.scoreH || 0)}-${Number(m.scoreA || 0)}</span>`
           : `<span class="text-[10px] font-semibold text-slate-400">${m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>`;
         const srcBadge = r.isEst
-          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold" title="0-kredi fikstür: canlı oran yok, lig ortalaması kullanıldı">Lig Ort. (Oransız)</span>'
           : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
 
         if (isJoint) {
@@ -4814,9 +4823,15 @@
       const cached = loadApiCache();
       if (cached) {
         const tStr = new Date(cached.ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        const manualOnes = state.matches.filter(m => String(m.id).startsWith('manual-'));
+        const normKey = m => `${String(m.homeTeam || '').trim().toLowerCase()}|${String(m.awayTeam || '').trim().toLowerCase()}`;
         const analyzed = cached.rawList.map(analyzeMatch).filter(Boolean);
-        state.matches = [...manualOnes, ...analyzed].sort((a, b) => b.bestPick.trueProb - a.bestPick.trueProb);
+        const analyzedIds = new Set(analyzed.map(m => String(m.id)));
+        const analyzedTeams = new Set(analyzed.map(normKey));
+        const keptOthers = state.matches.filter(m => {
+          if (String(m.id || '').startsWith('demo-') && analyzed.length > 0) return false;
+          return !analyzedIds.has(String(m.id)) && !analyzedTeams.has(normKey(m));
+        });
+        state.matches = [...analyzed, ...keptOthers].sort((a, b) => (b.bestPick?.trueProb || 0) - (a.bestPick?.trueProb || 0));
         if (banner) {
           banner.className = 'rounded-2xl p-3.5 border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 text-xs';
           banner.textContent = `Kota Koruması (0 Kredi): Son API taraması önbellekten yüklendi (${tStr}). Oranları yenilemek için "Tara"ya bas; canlı skorlar ücretsiz güncellenir.`;
@@ -6173,11 +6188,30 @@
             ['soccer_fifa_world_cup_qualifiers_south_america', 'Dünya Kupası Elemeleri (G. Amerika)'],
             ['soccer_conmebol_copa_america', 'Copa América']
           ];
-          const buildBaselineMarkets = (homeTeam, awayTeam, label) => {
+          const getLeagueBaseLambdas = (lgName) => {
+            const s = String(lgName || '').toLowerCase();
+            if (s.includes('bundesliga') && !s.includes('2.')) return [1.74, 1.38];
+            if (s.includes('eredivisie') || s.includes('eerste')) return [1.72, 1.32];
+            if (s.includes('2. bundesliga') || s.includes('3. liga')) return [1.62, 1.28];
+            if (s.includes('premier league') && !s.includes('scottish')) return [1.62, 1.28];
+            if (s.includes('iskoç') || s.includes('scottish') || s.includes('premiership')) return [1.58, 1.24];
+            if (s.includes('süper lig') || s.includes('super lig')) return [1.56, 1.20];
+            if (s.includes('şampiyonlar') || s.includes('champions')) return [1.64, 1.26];
+            if (s.includes('avrupa ligi') || s.includes('europa')) return [1.58, 1.22];
+            if (s.includes('ligue 1')) return [1.52, 1.16];
+            if (s.includes('portekiz') || s.includes('primeira')) return [1.52, 1.12];
+            if (s.includes('serie a')) return [1.46, 1.12];
+            if (s.includes('la liga')) return [1.44, 1.08];
+            if (s.includes('championship')) return [1.46, 1.14];
+            if (s.includes('league one') || s.includes('league two')) return [1.48, 1.16];
+            return [1.50, 1.15];
+          };
+          const buildBaselineMarkets = (homeTeam, awayTeam, label, lgName) => {
             const H = typeof findTeamStat === 'function' ? findTeamStat(homeTeam) : null;
             const A = typeof findTeamStat === 'function' ? findTeamStat(awayTeam) : null;
-            const ah = 1.50, aa = 1.15, shPct = 0.20;
-            let lh = 1.48, la = 1.12;
+            const [ah, aa] = getLeagueBaseLambdas(lgName);
+            const shPct = 0.20;
+            let lh = ah, la = aa;
             if (H && A) {
               lh = Math.max(0.35, (ah * (H.home_gf / ah) * (A.away_ga / aa)) * (1 - shPct) + ah * shPct);
               la = Math.max(0.30, (aa * (A.away_gf / aa) * (H.home_ga / ah)) * (1 - shPct) + aa * shPct);
@@ -6260,7 +6294,7 @@
                       scoreH: 0,
                       scoreA: 0,
                       commenceTime: ev.commence_time || new Date().toISOString(),
-                      bookmakers: buildBaselineMarkets(homeTeam, awayTeam, 'Fikstür Modeli (0 Kredi)')
+                      bookmakers: buildBaselineMarkets(homeTeam, awayTeam, 'Fikstür Modeli (0 Kredi)', sTitle)
                     });
                   });
                 } catch (e) {
@@ -6319,7 +6353,7 @@
                     scoreH: parseInt(hc.score, 10) || 0,
                     scoreA: parseInt(ac.score, 10) || 0,
                     commenceTime: ev.date || new Date().toISOString(),
-                    bookmakers: buildBaselineMarkets(homeTeam, awayTeam, 'Fikstür Modeli (ESPN)')
+                    bookmakers: buildBaselineMarkets(homeTeam, awayTeam, 'Fikstür Modeli (ESPN)', (comp.league && comp.league.name) || 'Dünya Futbolu')
                   });
                 });
               } catch (e) {
