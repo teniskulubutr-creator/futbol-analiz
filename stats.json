@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T18:38:43.291693+00:00",
+  "updated_at": "2026-12-21T00:44:38.338305+00:00",
   "teams": {
     "Galatasaray": {
       "name": "Galatasaray",
@@ -415,6 +415,15 @@
       "away_gf": 1.43,
       "away_ga": 1.169
     },
+    "Alavés": {
+      "name": "Alavés",
+      "league": "La Liga",
+      "gp": 17.0,
+      "home_gf": 1.779,
+      "home_ga": 1.271,
+      "away_gf": 1.398,
+      "away_ga": 1.553
+    },
     "Espanyol": {
       "name": "Espanyol",
       "league": "La Liga",
@@ -423,15 +432,6 @@
       "home_ga": 0.9,
       "away_gf": 0.984,
       "away_ga": 1.1
-    },
-    "Alavés": {
-      "name": "Alavés",
-      "league": "La Liga",
-      "gp": 16.0,
-      "home_gf": 1.75,
-      "home_ga": 1.35,
-      "away_gf": 1.375,
-      "away_ga": 1.65
     },
     "Rayo Vallecano": {
       "name": "Rayo Vallecano",
@@ -454,11 +454,11 @@
     "Deportivo": {
       "name": "Deportivo",
       "league": "La Liga",
-      "gp": 16.0,
-      "home_gf": 1.4,
-      "home_ga": 1.35,
-      "away_gf": 1.1,
-      "away_ga": 1.65
+      "gp": 17.0,
+      "home_gf": 1.318,
+      "home_ga": 1.429,
+      "away_gf": 1.035,
+      "away_ga": 1.747
     },
     "Osasuna": {
       "name": "Osasuna",
@@ -478,6 +478,15 @@
       "away_gf": 0.776,
       "away_ga": 1.618
     },
+    "Getafe": {
+      "name": "Getafe",
+      "league": "La Liga",
+      "gp": 17.0,
+      "home_gf": 0.593,
+      "home_ga": 1.376,
+      "away_gf": 0.466,
+      "away_ga": 1.682
+    },
     "Celta Vigo": {
       "name": "Celta Vigo",
       "league": "Avrupa Ligi",
@@ -490,29 +499,20 @@
     "Levante": {
       "name": "Levante",
       "league": "La Liga",
-      "gp": 16.0,
-      "home_gf": 1.54,
-      "home_ga": 1.688,
-      "away_gf": 1.21,
-      "away_ga": 2.062
-    },
-    "Getafe": {
-      "name": "Getafe",
-      "league": "La Liga",
-      "gp": 16.0,
-      "home_gf": 0.56,
-      "home_ga": 1.463,
-      "away_gf": 0.44,
-      "away_ga": 1.788
+      "gp": 17.0,
+      "home_gf": 1.449,
+      "home_ga": 1.641,
+      "away_gf": 1.139,
+      "away_ga": 2.006
     },
     "Elche": {
       "name": "Elche",
       "league": "La Liga",
-      "gp": 16.0,
-      "home_gf": 1.19,
-      "home_ga": 1.463,
-      "away_gf": 0.935,
-      "away_ga": 1.788
+      "gp": 17.0,
+      "home_gf": 1.12,
+      "home_ga": 1.482,
+      "away_gf": 0.88,
+      "away_ga": 1.812
     },
     "Málaga": {
       "name": "Málaga",
@@ -661,11 +661,11 @@
     "Schalke 04": {
       "name": "Schalke 04",
       "league": "Bundesliga",
-      "gp": 13.0,
-      "home_gf": 0.775,
-      "home_ga": 1.454,
-      "away_gf": 0.609,
-      "away_ga": 1.777
+      "gp": 14.0,
+      "home_gf": 0.88,
+      "home_ga": 1.414,
+      "away_gf": 0.691,
+      "away_ga": 1.729
     },
     "1. FC Union Berlin": {
       "name": "1. FC Union Berlin",
@@ -679,11 +679,11 @@
     "Borussia Mönchengladbach": {
       "name": "Borussia Mönchengladbach",
       "league": "Bundesliga",
-      "gp": 13.0,
-      "home_gf": 1.551,
-      "home_ga": 2.354,
-      "away_gf": 1.218,
-      "away_ga": 2.877
+      "gp": 14.0,
+      "home_gf": 1.52,
+      "home_ga": 2.314,
+      "away_gf": 1.194,
+      "away_ga": 2.829
     },
     "Lazio": {
       "name": "Lazio",
@@ -760,11 +760,11 @@
     "Atalanta": {
       "name": "Atalanta",
       "league": "Serie A",
-      "gp": 15.0,
-      "home_gf": 2.091,
-      "home_ga": 1.62,
-      "away_gf": 1.643,
-      "away_ga": 1.98
+      "gp": 16.0,
+      "home_gf": 2.1,
+      "home_ga": 1.631,
+      "away_gf": 1.65,
+      "away_ga": 1.994
     },
     "Napoli": {
       "name": "Napoli",
@@ -793,15 +793,6 @@
       "away_gf": 1.43,
       "away_ga": 2.131
     },
-    "Genoa": {
-      "name": "Genoa",
-      "league": "Serie A",
-      "gp": 15.0,
-      "home_gf": 1.12,
-      "home_ga": 1.5,
-      "away_gf": 0.88,
-      "away_ga": 1.833
-    },
     "Cagliari": {
       "name": "Cagliari",
       "league": "Serie A",
@@ -810,6 +801,15 @@
       "home_ga": 1.238,
       "away_gf": 0.605,
       "away_ga": 1.513
+    },
+    "Genoa": {
+      "name": "Genoa",
+      "league": "Serie A",
+      "gp": 16.0,
+      "home_gf": 1.05,
+      "home_ga": 1.519,
+      "away_gf": 0.825,
+      "away_ga": 1.856
     },
     "Sassuolo": {
       "name": "Sassuolo",
@@ -838,6 +838,15 @@
       "away_gf": 1.155,
       "away_ga": 2.338
     },
+    "Udinese": {
+      "name": "Udinese",
+      "league": "Serie A",
+      "gp": 16.0,
+      "home_gf": 1.26,
+      "home_ga": 1.856,
+      "away_gf": 0.99,
+      "away_ga": 2.269
+    },
     "Venezia": {
       "name": "Venezia",
       "league": "Serie A",
@@ -855,15 +864,6 @@
       "home_ga": 1.688,
       "away_gf": 0.66,
       "away_ga": 2.062
-    },
-    "Udinese": {
-      "name": "Udinese",
-      "league": "Serie A",
-      "gp": 15.0,
-      "home_gf": 1.195,
-      "home_ga": 1.98,
-      "away_gf": 0.939,
-      "away_ga": 2.42
     },
     "Paris Saint-Germain": {
       "name": "Paris Saint-Germain",
@@ -1147,11 +1147,11 @@
     "PEC Zwolle": {
       "name": "PEC Zwolle",
       "league": "Eredivisie",
-      "gp": 16.0,
-      "home_gf": 1.19,
-      "home_ga": 1.575,
-      "away_gf": 0.935,
-      "away_ga": 1.925
+      "gp": 17.0,
+      "home_gf": 1.12,
+      "home_ga": 1.535,
+      "away_gf": 0.88,
+      "away_ga": 1.876
     },
     "Sparta Rotterdam": {
       "name": "Sparta Rotterdam",
@@ -1219,11 +1219,11 @@
     "Santa Clara": {
       "name": "Santa Clara",
       "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.6,
-      "home_ga": 0.771,
-      "away_gf": 1.257,
-      "away_ga": 0.943
+      "gp": 15.0,
+      "home_gf": 1.568,
+      "home_ga": 0.78,
+      "away_gf": 1.232,
+      "away_ga": 0.953
     },
     "Gil Vicente": {
       "name": "Gil Vicente",
@@ -1300,7 +1300,7 @@
     "Vitória de Guimaraes": {
       "name": "Vitória de Guimaraes",
       "league": "Primeira Liga",
-      "gp": 14.0,
+      "gp": 15.0,
       "home_gf": 1.12,
       "home_ga": 0.9,
       "away_gf": 0.88,
@@ -1309,11 +1309,11 @@
     "Estrela": {
       "name": "Estrela",
       "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.68,
-      "home_ga": 1.671,
-      "away_gf": 1.32,
-      "away_ga": 2.043
+      "gp": 15.0,
+      "home_gf": 1.643,
+      "home_ga": 1.62,
+      "away_gf": 1.291,
+      "away_ga": 1.98
     },
     "Rio Ave": {
       "name": "Rio Ave",
@@ -1336,11 +1336,11 @@
     "Maritimo": {
       "name": "Maritimo",
       "league": "Primeira Liga",
-      "gp": 13.0,
+      "gp": 14.0,
       "home_gf": 1.12,
-      "home_ga": 1.938,
+      "home_ga": 1.864,
       "away_gf": 0.88,
-      "away_ga": 2.369
+      "away_ga": 2.279
     },
     "Estoril": {
       "name": "Estoril",
@@ -1381,11 +1381,11 @@
     "KAA Gent": {
       "name": "KAA Gent",
       "league": "Pro League",
-      "gp": 14.0,
-      "home_gf": 1.84,
-      "home_ga": 0.771,
-      "away_gf": 1.446,
-      "away_ga": 0.943
+      "gp": 15.0,
+      "home_gf": 1.867,
+      "home_ga": 0.9,
+      "away_gf": 1.467,
+      "away_ga": 1.1
     },
     "Royal Charleroi SC": {
       "name": "Royal Charleroi SC",
@@ -1441,6 +1441,15 @@
       "away_gf": 1.173,
       "away_ga": 1.467
     },
+    "KVC Westerlo": {
+      "name": "KVC Westerlo",
+      "league": "Pro League",
+      "gp": 15.0,
+      "home_gf": 2.24,
+      "home_ga": 2.22,
+      "away_gf": 1.76,
+      "away_ga": 2.713
+    },
     "Sint-Truidense": {
       "name": "Sint-Truidense",
       "league": "Pro League",
@@ -1476,15 +1485,6 @@
       "home_ga": 1.74,
       "away_gf": 1.232,
       "away_ga": 2.127
-    },
-    "KVC Westerlo": {
-      "name": "KVC Westerlo",
-      "league": "Pro League",
-      "gp": 14.0,
-      "home_gf": 2.16,
-      "home_ga": 2.25,
-      "away_gf": 1.697,
-      "away_ga": 2.75
     },
     "KV Mechelen": {
       "name": "KV Mechelen",
@@ -1777,11 +1777,11 @@
     "Aris": {
       "name": "Aris",
       "league": "Yunanistan Süper Lig",
-      "gp": 14.0,
-      "home_gf": 1.52,
-      "home_ga": 1.414,
-      "away_gf": 1.194,
-      "away_ga": 1.729
+      "gp": 15.0,
+      "home_gf": 1.419,
+      "home_ga": 1.32,
+      "away_gf": 1.115,
+      "away_ga": 1.613
     },
     "Kifisia": {
       "name": "Kifisia",
