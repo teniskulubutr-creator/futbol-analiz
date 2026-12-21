@@ -2850,12 +2850,20 @@
           rawList = getDemoMatches();
         }
 
-        const manualOnes = state.matches.filter(m => String(m.id).startsWith('manual-'));
+        const normKey = m => `${String(m.homeTeam || '').trim().toLowerCase()}|${String(m.awayTeam || '').trim().toLowerCase()}`;
         nextOddsMap = {};
         const analyzed = rawList.map(analyzeMatch).filter(Boolean);
         prevOddsMap = { ...prevOddsMap, ...nextOddsMap };
         try { localStorage.setItem(PREV_ODDS_KEY, JSON.stringify(prevOddsMap)); } catch (e) {}
-        state.matches = [...manualOnes, ...analyzed].sort((a, b) => b.bestPick.trueProb - a.bestPick.trueProb);
+        const analyzedIds = new Set(analyzed.map(m => String(m.id)));
+        const analyzedTeams = new Set(analyzed.map(normKey));
+        // Preserve existing fixture & manual matches that weren't returned with live odds
+        const keptOthers = state.matches.filter(m => {
+          const isDemo = String(m.id || '').startsWith('demo-');
+          if (isDemo && analyzed.length > 0) return false;
+          return !analyzedIds.has(String(m.id)) && !analyzedTeams.has(normKey(m));
+        });
+        state.matches = [...analyzed, ...keptOthers].sort((a, b) => (b.bestPick?.trueProb || 0) - (a.bestPick?.trueProb || 0));
 
         if (state.journal.length > 0) {
           let jChanged = false;
