@@ -3755,6 +3755,7 @@
               </div>
             </div>
           </div>
+          ${(() => { const lm = getLineMoveInfo(m); return lm && lm.badgeHtml ? lm.badgeHtml : ''; })()}
         </div>`;
       }).join('');
     }
@@ -4165,6 +4166,7 @@
               </div>
             </div>
             <div class="grid grid-cols-2 gap-1.5">${cells}</div>
+            ${(() => { const lm = getLineMoveInfo(m); return lm && lm.badgeHtml ? lm.badgeHtml : ''; })()}
           </div>`;
         }
 
@@ -4242,6 +4244,115 @@
       };
     }
 
+    // ---------- OTOMATİK ORAN HAREKETİ TAKİBİ (AÇILIŞ → GÜNCEL) ----------
+    const LINE_MOVE_KEY = 'odds_bot_line_moves_v1';
+    let lineMoveCache = null;
+    function loadLineMoves() {
+      if (lineMoveCache) return lineMoveCache;
+      try {
+        lineMoveCache = JSON.parse(localStorage.getItem(LINE_MOVE_KEY) || '{}') || {};
+      } catch (e) { lineMoveCache = {}; }
+      return lineMoveCache;
+    }
+    function saveLineMoves() {
+      try {
+        if (!lineMoveCache) return;
+        const keys = Object.keys(lineMoveCache);
+        if (keys.length > 400) {
+          keys.sort((a, b) => (lineMoveCache[a].tsCurr || 0) - (lineMoveCache[b].tsCurr || 0));
+          keys.slice(0, keys.length - 400).forEach(k => delete lineMoveCache[k]);
+        }
+        localStorage.setItem(LINE_MOVE_KEY, JSON.stringify(lineMoveCache));
+      } catch (e) {}
+    }
+    function getMoveKey(m) {
+      if (!m) return '';
+      if (m.id && !String(m.id).startsWith('espn-fix-')) return String(m.id);
+      return `${String(m.homeTeam || '').toLowerCase().trim()}|${String(m.awayTeam || '').toLowerCase().trim()}`;
+    }
+    function getMatchCoreOdds(m) {
+      if (!m || !m.markets) return { iy15u: 0, kg: 0, o25: 0, ms1: 0 };
+      const iyOuts = m.markets.iy_totals && Array.isArray(m.markets.iy_totals.outcomes) ? m.markets.iy_totals.outcomes : [];
+      const iy15Alt = iyOuts.find(o => String(o.name || '').includes('1.5 Alt'));
+      const bttsOuts = m.markets.btts && Array.isArray(m.markets.btts.outcomes) ? m.markets.btts.outcomes : [];
+      const bttsYes = bttsOuts.find(o => String(o.name || '').includes('Var'));
+      const totOuts = m.markets.totals && Array.isArray(m.markets.totals.outcomes) ? m.markets.totals.outcomes : [];
+      const o25Obj = totOuts.find(o => String(o.name || '').includes('2.5 Üst'));
+      const h2hOuts = m.markets.h2h && Array.isArray(m.markets.h2h.outcomes) ? m.markets.h2h.outcomes : [];
+      const ms1Obj = h2hOuts.find(o => String(o.name || '').startsWith('MS 1') || String(o.name || '').includes(m.homeTeam || '___'));
+      return {
+        iy15u: iy15Alt ? Number(iy15Alt.bestOdds || 0) : 0,
+        kg: bttsYes ? Number(bttsYes.bestOdds || 0) : 0,
+        o25: o25Obj ? Number(o25Obj.bestOdds || 0) : 0,
+        ms1: ms1Obj ? Number(ms1Obj.bestOdds || 0) : 0
+      };
+    }
+    function recordLineMoveSnapshot(m) {
+      if (!m || !m.markets) return null;
+      const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
+      if (isEst) return null;
+      const key = getMoveKey(m);
+      if (!key) return null;
+      const c = getMatchCoreOdds(m);
+      if (!c.iy15u && !c.kg && !c.o25) return null;
+      const store = loadLineMoves();
+      const now = Date.now();
+      let rec = store[key];
+      let dirty = false;
+      if (!rec) {
+        rec = { open: { ...c }, curr: { ...c }, tsOpen: now, tsCurr: now, scans: 1 };
+        store[key] = rec;
+        dirty = true;
+      } else {
+        const changed = (c.iy15u && Math.abs(c.iy15u - (rec.curr.iy15u || 0)) >= 0.01) ||
+                        (c.kg && Math.abs(c.kg - (rec.curr.kg || 0)) >= 0.01) ||
+                        (c.o25 && Math.abs(c.o25 - (rec.curr.o25 || 0)) >= 0.01) ||
+                        (c.ms1 && Math.abs(c.ms1 - (rec.curr.ms1 || 0)) >= 0.01);
+        if (changed) {
+          rec.curr = { ...c };
+          rec.tsCurr = now;
+          rec.scans = (rec.scans || 1) + 1;
+          dirty = true;
+        }
+      }
+      if (dirty) saveLineMoves();
+      return rec;
+    }
+    function getLineMoveInfo(m) {
+      const rec = recordLineMoveSnapshot(m);
+      if (!rec || !rec.open || !rec.curr) {
+        return { tracked: false, hasMove: false, signalYv: false, signalVv: false, signalYy: false, badgeHtml: '' };
+      }
+      const iyOpen = Number(rec.open.iy15u || 0), iyCurr = Number(rec.curr.iy15u || 0);
+      const kgOpen = Number(rec.open.kg || 0), kgCurr = Number(rec.curr.kg || 0);
+      const o25Open = Number(rec.open.o25 || 0), o25Curr = Number(rec.curr.o25 || 0);
+      const iyDiff = (iyOpen && iyCurr) ? (iyCurr - iyOpen) : 0;
+      const kgDiff = (kgOpen && kgCurr) ? (kgCurr - kgOpen) : 0;
+      const o25Diff = (o25Open && o25Curr) ? (o25Curr - o25Open) : 0;
+      const hasMove = Math.abs(iyDiff) >= 0.01 || Math.abs(kgDiff) >= 0.01 || Math.abs(o25Diff) >= 0.01;
+      const signalYv = (iyDiff <= -0.02) && (kgDiff <= 0.02);
+      const signalVv = (iyDiff >= 0.02) && (kgDiff <= -0.02);
+      const signalYy = (o25Diff >= 0.02) && (kgDiff >= 0.02);
+      const fmt = (lbl, o, c, d) => {
+        if (!o || !c) return '';
+        const arr = Math.abs(d) < 0.01 ? '•' : (d < 0 ? '↓' : '↑');
+        const col = Math.abs(d) < 0.01 ? 'text-slate-400' : (d < 0 ? 'text-emerald-300' : 'text-amber-300');
+        return `<span class="${col}">${lbl}: <strong>${o.toFixed(2)}→${c.toFixed(2)} ${arr}</strong></span>`;
+      };
+      let badgeHtml = '';
+      if (!hasMove) {
+        badgeHtml = `<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-md border border-slate-800 bg-slate-950/70 text-[9px] text-slate-400"><span>Oran Hareketi: İlk tarama kaydedildi (sonraki taramada kıyaslanır)</span><span class="text-slate-500">•</span></div>`;
+      } else {
+        const sigCls = signalYv ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-sky-500/30 bg-sky-500/10 text-sky-200';
+        const sigTag = signalYv ? '✓ +7p Hayır/Evet' : (signalVv ? '⚡ Var/Var Eğilimi' : (signalYy ? '🛡 Yok/Yok Eğilimi' : 'İzleniyor'));
+        badgeHtml = `<div class="flex flex-wrap items-center justify-between gap-1.5 px-2 py-1 rounded-md border text-[9px] ${sigCls}">
+          <span class="flex flex-wrap items-center gap-2">${fmt('İY1.5A', iyOpen, iyCurr, iyDiff)}${fmt('KG', kgOpen, kgCurr, kgDiff)}${fmt('2.5Ü', o25Open, o25Curr, o25Diff)}</span>
+          <span class="font-bold shrink-0">${sigTag}</span>
+        </div>`;
+      }
+      return { tracked: true, hasMove, iyOpen, iyCurr, iyDiff, kgOpen, kgCurr, kgDiff, o25Open, o25Curr, o25Diff, signalYv, signalVv, signalYy, badgeHtml };
+    }
+
     function getMatchRiskEval(m, bands) {
       if (!m || !m.markets) return null;
       const joint = getMatchHkgData(m, 'joint');
@@ -4286,7 +4397,10 @@
       if (okProb) autoPts += 4;
       if (okP1Low) autoPts += 4;
 
-      return { match: m, joint, yvObj, heOdds, yvProb, kgOdds, iyOdds, o25Odds, ms1Odds, p1Yes, okHe, okKg, okIy, okProb, okO25, okBal, okP1Low, autoPts, score, isEst };
+      const lineMove = getLineMoveInfo(m);
+      const movePts = lineMove.signalYv ? 7 : 0;
+      const totalAuto = autoPts + movePts;
+      return { match: m, joint, yvObj, heOdds, yvProb, kgOdds, iyOdds, o25Odds, ms1Odds, p1Yes, okHe, okKg, okIy, okProb, okO25, okBal, okP1Low, autoPts, movePts, totalAuto, lineMove, score, isEst };
     }
 
     function updateRiskManual() {
@@ -4391,7 +4505,7 @@
       filtered.sort((a, b) => {
         if (riskState.sort === 'yv_prob') return b.yvProb - a.yvProb;
         if (riskState.sort === 'time') return new Date(a.match.commenceTime || 0) - new Date(b.match.commenceTime || 0);
-        return (b.score - a.score) || (b.autoPts - a.autoPts) || (b.yvProb - a.yvProb);
+        return (b.score - a.score) || (b.totalAuto - a.totalAuto) || (b.yvProb - a.yvProb);
       });
 
       if (badge) badge.textContent = `${filtered.length} Maç`;
@@ -4440,7 +4554,7 @@
               <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
               <div class="mt-1 flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${scPill}">${scTxt}</span>
-                <span class="text-[10px] text-slate-400">Model: <strong class="text-amber-300">%${r.yvProb.toFixed(1)}</strong> • Oto Puan: <strong class="${r.autoPts >= 50 ? 'text-emerald-300' : (r.autoPts >= 36 ? 'text-amber-300' : 'text-slate-300')}">${r.autoPts}/65</strong></span>
+                <span class="text-[10px] text-slate-400">Model: <strong class="text-amber-300">%${r.yvProb.toFixed(1)}</strong> • Oto: <strong class="${r.autoPts >= 50 ? 'text-emerald-300' : (r.autoPts >= 36 ? 'text-amber-300' : 'text-slate-300')}">${r.autoPts}/65</strong>${r.movePts ? ` <strong class="text-emerald-300">+${r.movePts}p</strong>` : ''}</span>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -4461,6 +4575,7 @@
               <div class="rounded-md border px-1 py-1 ${r.okBal ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-slate-800 bg-slate-950/70 text-slate-400'}">Denge: <strong>${r.ms1Odds ? r.ms1Odds.toFixed(2) : '-'}</strong> ${r.okBal ? '✓' : '✗'}</div>
               <div class="rounded-md border px-1 py-1 ${r.okP1Low ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-slate-800 bg-slate-950/70 text-slate-400'}">1Y KG: <strong>%${r.p1Yes ? r.p1Yes.toFixed(0) : '-'}</strong> ${r.okP1Low ? '✓' : '✗'}</div>
             </div>
+            ${r.lineMove && r.lineMove.badgeHtml ? r.lineMove.badgeHtml : ''}
           </div>
         </div>`;
       }).join('');
