@@ -986,7 +986,7 @@
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
               <span>Maç Öncesi Oran ve Risk Kontrolü</span>
             </h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">Hayır/Evet (3.10–4.20), MS KG Var (1.55–1.75) ve İY 1.5 Alt (1.35–1.50) üçlü filtresine göre maçları tara.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Hayır/Evet (3.10–4.20), MS KG Var (1.55–1.75), İY 1.5 Alt (1.35–1.50) ve Model ≥ %24 dörtlü filtresine göre maçları tara.</p>
           </div>
           <span id="risk-count-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 Maç</span>
         </div>
@@ -994,11 +994,11 @@
         <!-- Summary KPI Strip -->
         <div class="grid grid-cols-3 gap-2">
           <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2 text-center">
-            <div class="text-[10px] text-emerald-300">3/3 Tam Uyum</div>
+            <div class="text-[10px] text-emerald-300">4/4 Tam Uyum</div>
             <div id="risk-kpi-3" class="text-sm font-extrabold text-emerald-200 mt-0.5">0</div>
           </div>
           <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-2 text-center">
-            <div class="text-[10px] text-amber-300">2/3 Yakın</div>
+            <div class="text-[10px] text-amber-300">3/4 Yakın</div>
             <div id="risk-kpi-2" class="text-sm font-extrabold text-amber-200 mt-0.5">0</div>
           </div>
           <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2 text-center">
@@ -1010,8 +1010,8 @@
         <!-- Filter Chips -->
         <div id="risk-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button type="button" data-risk-filter="all" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-slate-950 transition">Tümü</button>
-          <button type="button" data-risk-filter="3" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">3/3 Tam</button>
-          <button type="button" data-risk-filter="2plus" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">2/3 ve Üstü</button>
+          <button type="button" data-risk-filter="4" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">4/4 Tam</button>
+          <button type="button" data-risk-filter="3plus" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">3/4 ve Üstü</button>
           <button type="button" data-risk-filter="upcoming" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Başlamadı</button>
           <button type="button" data-risk-filter="real_odds" class="risk-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">Gerçek Oran</button>
         </div>
@@ -1019,7 +1019,7 @@
         <!-- Sort + League -->
         <div class="grid grid-cols-2 gap-2">
           <select id="risk-sort-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-emerald-200 focus:outline-none focus:border-emerald-500">
-            <option value="score">Uyum Puanı (3/3 → 0/3)</option>
+            <option value="score">Uyum Puanı (4/4 → 0/4)</option>
             <option value="yv_prob">Hayır / Evet %</option>
             <option value="time">Maç Saatine Göre</option>
           </select>
@@ -1074,6 +1074,11 @@
               <input id="risk-b-iy-min" type="number" step="0.05" value="1.35" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
               <input id="risk-b-iy-max" type="number" step="0.05" value="1.50" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
             </div>
+            <div class="grid grid-cols-3 gap-1.5 items-center">
+              <span class="text-amber-300 font-semibold">Min Model %</span>
+              <input id="risk-b-prob-min" type="number" step="1" min="5" max="70" value="24" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              <span class="text-[9px] text-slate-500">Hayır/Evet ≥ %</span>
+            </div>
           </div>
         </details>
       </div>
@@ -1081,28 +1086,49 @@
       <div id="risk-list" class="space-y-2.5"></div>
     </section>
 
-    <!-- TAB 8: 1.Y & 2.Y SONUCU (1-X-2) DEDICATED TAB -->
+    <!-- TAB 8: İLK YARI / MAÇ SONUCU (İY/MS 9'LU) DEDICATED TAB -->
     <section id="tab-hres" class="hidden space-y-3">
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-white flex items-center gap-1.5">
               <i data-lucide="trophy" class="w-4 h-4 text-violet-400"></i>
-              <span>1.Y / 2.Y Sonucu (1-X-2)</span>
+              <span>İlk Yarı / Maç Sonucu (İY/MS)</span>
             </h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">İlk yarı ve ikinci yarı 1 / X / 2 sonuç olasılıklarını yan yana karşılaştır ve sırala.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Her maç için 9 olası İY/MS kombinasyonunu (1/1, X/1, 2/1, vb.) Dixon-Coles matrisiyle hesaplar.</p>
           </div>
           <span id="hres-count-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">0 Maç</span>
         </div>
 
-        <!-- Half Toggle: 1.Y | 2.Y -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1">
-          <button type="button" id="btn-hres-1h" class="py-1.5 rounded-lg text-xs font-bold bg-violet-500 text-white transition">1. Yarı Sonucu</button>
-          <button type="button" id="btn-hres-2h" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">2. Yarı Sonucu</button>
+        <!-- Mode Toggle: İY/MS (9'lu) | 1.Y | 2.Y -->
+        <div class="grid grid-cols-3 gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+          <button type="button" id="btn-hres-htft" class="py-1.5 rounded-lg text-[11px] font-bold bg-violet-500 text-white transition">İY/MS (9'lu)</button>
+          <button type="button" id="btn-hres-1h" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">1. Yarı</button>
+          <button type="button" id="btn-hres-2h" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">2. Yarı</button>
         </div>
 
-        <!-- Summary KPI Strip -->
-        <div class="grid grid-cols-4 gap-1.5">
+        <!-- Summary KPI Strip (HT/FT Average) -->
+        <div id="hres-kpi-htft" class="grid grid-cols-4 gap-1.5">
+          <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] text-emerald-300">Ort. 1/1</div>
+            <div id="hres-kpi-11" class="text-xs font-extrabold text-emerald-200 mt-0.5">--</div>
+          </div>
+          <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] text-sky-300">Ort. X/1</div>
+            <div id="hres-kpi-x1" class="text-xs font-extrabold text-sky-200 mt-0.5">--</div>
+          </div>
+          <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] text-amber-300">Ort. X/X</div>
+            <div id="hres-kpi-xx" class="text-xs font-extrabold text-amber-200 mt-0.5">--</div>
+          </div>
+          <div class="bg-rose-500/10 border border-rose-500/25 rounded-xl p-1.5 text-center">
+            <div class="text-[9px] text-rose-300">Ort. 2/2</div>
+            <div id="hres-kpi-22" class="text-xs font-extrabold text-rose-200 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <!-- Summary KPI Strip (Single Half) -->
+        <div id="hres-kpi-single" class="hidden grid grid-cols-4 gap-1.5">
           <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2 text-center">
             <div class="text-[9px] text-slate-400">Maç</div>
             <div id="hres-kpi-total" class="text-xs font-extrabold text-white mt-0.5">0</div>
@@ -1124,9 +1150,14 @@
         <!-- Filter Chips -->
         <div id="hres-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button type="button" data-hres-filter="all" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-violet-500 text-white transition">Tümü</button>
-          <button type="button" data-hres-filter="1" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">1 (Ev)</button>
-          <button type="button" data-hres-filter="x" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">X (Berab.)</button>
-          <button type="button" data-hres-filter="2" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-rose-300 border border-rose-500/30 transition">2 (Dep)</button>
+          <button type="button" data-hres-filter="1/1" class="hres-chip hres-chip-htft shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">1/1</button>
+          <button type="button" data-hres-filter="X/1" class="hres-chip hres-chip-htft shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">X/1</button>
+          <button type="button" data-hres-filter="X/X" class="hres-chip hres-chip-htft shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">X/X</button>
+          <button type="button" data-hres-filter="X/2" class="hres-chip hres-chip-htft shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-violet-300 border border-violet-500/30 transition">X/2</button>
+          <button type="button" data-hres-filter="2/2" class="hres-chip hres-chip-htft shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-rose-300 border border-rose-500/30 transition">2/2</button>
+          <button type="button" data-hres-filter="1" class="hres-chip hres-chip-single hidden shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">1 (Ev)</button>
+          <button type="button" data-hres-filter="x" class="hres-chip hres-chip-single hidden shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">X (Berab.)</button>
+          <button type="button" data-hres-filter="2" class="hres-chip hres-chip-single hidden shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-rose-300 border border-rose-500/30 transition">2 (Dep)</button>
           <button type="button" data-hres-filter="live" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Sadece Canlı</button>
           <button type="button" data-hres-filter="upcoming" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Başlamadı</button>
           <button type="button" data-hres-filter="real_odds" class="hres-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">Gerçek Oran</button>
@@ -1136,6 +1167,12 @@
         <div class="grid grid-cols-2 gap-2">
           <select id="hres-sort-select" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-violet-200 focus:outline-none focus:border-violet-500">
             <option value="best_prob">En Yüksek Olasılık</option>
+            <option value="htft_11">1/1 %</option>
+            <option value="htft_x1">X/1 %</option>
+            <option value="htft_xx">X/X %</option>
+            <option value="htft_x2">X/2 %</option>
+            <option value="htft_22">2/2 %</option>
+            <option value="htft_rev">Sürpriz (1/2 + 2/1) %</option>
             <option value="p1">En Yüksek 1 %</option>
             <option value="px">En Yüksek X %</option>
             <option value="p2">En Yüksek 2 %</option>
@@ -1154,10 +1191,10 @@
 
         <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 space-y-1">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="font-medium text-slate-300">Minimum Sonuç Olasılığı</span>
+            <span class="font-medium text-slate-300">Minimum Seçili Olasılık</span>
             <span id="hres-min-prob-val" class="font-bold text-violet-400">Tümü (%0+)</span>
           </div>
-          <input id="hres-min-prob" type="range" min="0" max="85" step="5" value="0" class="w-full accent-violet-500" />
+          <input id="hres-min-prob" type="range" min="0" max="75" step="5" value="0" class="w-full accent-violet-500" />
         </div>
       </div>
 
@@ -1191,7 +1228,7 @@
       </button>
       <button type="button" data-tab="hres" class="nav-btn flex-1 min-w-[56px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="trophy" class="w-4 h-4"></i>
-        <span class="text-[9px] font-semibold whitespace-nowrap">İY/2Y MS</span>
+        <span class="text-[9px] font-semibold whitespace-nowrap">İY/MS</span>
       </button>
       <button type="button" data-tab="journal" class="nav-btn flex-1 min-w-[54px] flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition">
         <i data-lucide="bookmark-check" class="w-4 h-4"></i>
@@ -3789,7 +3826,8 @@
         kgMin: val('risk-b-kg-min', 1.55),
         kgMax: val('risk-b-kg-max', 1.75),
         iyMin: val('risk-b-iy-min', 1.35),
-        iyMax: val('risk-b-iy-max', 1.50)
+        iyMax: val('risk-b-iy-max', 1.50),
+        minYvProb: val('risk-b-prob-min', 24)
       };
     }
 
@@ -3811,9 +3849,10 @@
       const okHe = heOdds >= bands.heMin && heOdds <= bands.heMax;
       const okKg = kgOdds >= bands.kgMin && kgOdds <= bands.kgMax;
       const okIy = iyOdds >= bands.iyMin && iyOdds <= bands.iyMax;
-      const score = (okHe ? 1 : 0) + (okKg ? 1 : 0) + (okIy ? 1 : 0);
+      const okProb = yvProb >= bands.minYvProb;
+      const score = (okHe ? 1 : 0) + (okKg ? 1 : 0) + (okIy ? 1 : 0) + (okProb ? 1 : 0);
       const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
-      return { match: m, joint, yvObj, heOdds, yvProb, kgOdds, iyOdds, okHe, okKg, okIy, score, isEst };
+      return { match: m, joint, yvObj, heOdds, yvProb, kgOdds, iyOdds, okHe, okKg, okIy, okProb, score, isEst };
     }
 
     function updateRiskManual() {
@@ -3854,8 +3893,8 @@
 
       const bands = getRiskBands();
       const allRows = (state.matches || []).map(m => getMatchRiskEval(m, bands)).filter(Boolean);
-      const c3 = allRows.filter(r => r.score === 3).length;
-      const c2 = allRows.filter(r => r.score === 2).length;
+      const c3 = allRows.filter(r => r.score === 4).length;
+      const c2 = allRows.filter(r => r.score === 3).length;
       if (k3) k3.textContent = String(c3);
       if (k2) k2.textContent = String(c2);
       if (kTot) kTot.textContent = String(allRows.length);
@@ -3873,8 +3912,8 @@
       const q = (riskState.search || '').trim().toLowerCase();
       const filtered = allRows.filter(r => {
         const m = r.match;
-        if (riskState.filter === '3' && r.score !== 3) return false;
-        if (riskState.filter === '2plus' && r.score < 2) return false;
+        if (riskState.filter === '4' && r.score !== 4) return false;
+        if (riskState.filter === '3plus' && r.score < 3) return false;
         if (riskState.filter === 'upcoming' && m.isLive) return false;
         if (riskState.filter === 'real_odds' && r.isEst) return false;
         if (riskState.league !== 'all' && (m.league || 'Diğer') !== riskState.league) return false;
@@ -3916,12 +3955,12 @@
         const srcBadge = r.isEst
           ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
           : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
-        const scPill = r.score === 3
+        const scPill = r.score === 4
           ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-          : (r.score === 2 ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : 'bg-slate-800 text-slate-400 border-slate-700');
-        const scTxt = r.score === 3 ? '3/3 TAM UYUM' : (r.score === 2 ? '2/3 YAKIN' : `${r.score}/3 PAS`);
+          : (r.score === 3 ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : 'bg-slate-800 text-slate-400 border-slate-700');
+        const scTxt = r.score === 4 ? '4/4 TAM UYUM' : (r.score === 3 ? '3/4 YAKIN' : `${r.score}/4 PAS`);
 
-        return `<div class="bg-slate-900/90 border ${r.score === 3 ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-3 space-y-2">
+        return `<div class="bg-slate-900/90 border ${r.score === 4 ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>
@@ -3946,13 +3985,17 @@
             ${rowHtml('Hayır / Evet (İY KG Yok / 2Y Var)', r.heOdds, bands.heMin, bands.heMax, r.okHe)}
             ${rowHtml('Maç Sonu KG Var', r.kgOdds, bands.kgMin, bands.kgMax, r.okKg)}
             ${rowHtml('İY 1.5 Alt', r.iyOdds, bands.iyMin, bands.iyMax, r.okIy)}
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[10px] ${r.okProb ? 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10' : 'text-slate-400 border-slate-800 bg-slate-950/80'}">
+              <span class="font-semibold">Model Hayır / Evet <span class="text-slate-500">(≥ %${bands.minYvProb.toFixed(0)})</span></span>
+              <span class="font-extrabold ${r.okProb ? 'text-emerald-200' : 'text-slate-300'}">%${r.yvProb.toFixed(1)} ${r.okProb ? '✓' : '✗'}</span>
+            </div>
           </div>
         </div>`;
       }).join('');
     }
 
     const hresState = {
-      half: '1h',
+      half: 'htft', // 'htft' | '1h' | '2h'
       filter: 'all',
       sort: 'best_prob',
       league: 'all',
@@ -3960,7 +4003,150 @@
       minProb: 0
     };
 
+    // Exact 9-way HT/FT (İY/MS) distribution from Dixon-Coles 1H (44%) x 2H (56%) score matrices
+    function computeHtFtFromMatch(m) {
+      if (!m || !m.markets) return null;
+      const h2hOuts = m.markets.h2h && Array.isArray(m.markets.h2h.outcomes) ? m.markets.h2h.outcomes : [];
+      const o1 = h2hOuts.find(o => String(o.name || '').startsWith('MS 1') || String(o.name || '').includes(m.homeTeam || '___'));
+      const ox = h2hOuts.find(o => String(o.name || '').toLowerCase().includes('berab') || String(o.name || '') === 'X');
+      const o2 = h2hOuts.find(o => String(o.name || '').startsWith('MS 2') || String(o.name || '').includes(m.awayTeam || '___'));
+
+      let pHome = o1 ? Number(o1.trueProb || 0) : 0;
+      let pDraw = ox ? Number(ox.trueProb || 0) : 0;
+      let pAway = o2 ? Number(o2.trueProb || 0) : 0;
+      const pSum = pHome + pDraw + pAway;
+      if (pSum > 0) {
+        pHome /= pSum; pDraw /= pSum; pAway /= pSum;
+      } else {
+        // Fallback to iy_result if h2h absent
+        const iyO = m.markets.iy_result && Array.isArray(m.markets.iy_result.outcomes) ? m.markets.iy_result.outcomes : [];
+        if (iyO.length === 0) return null;
+        pHome = Number((iyO.find(x => String(x.name || '').endsWith(' 1')) || {}).trueProb || 36) / 100;
+        pDraw = Number((iyO.find(x => String(x.name || '').endsWith(' X')) || {}).trueProb || 36) / 100;
+        pAway = Number((iyO.find(x => String(x.name || '').endsWith(' 2')) || {}).trueProb || 28) / 100;
+        const s2 = pHome + pDraw + pAway || 1;
+        pHome /= s2; pDraw /= s2; pAway /= s2;
+      }
+
+      // Estimate total expected goals (λ) from MS 2.5 totals if available
+      let lamTot = 2.60;
+      const totOuts = m.markets.totals && Array.isArray(m.markets.totals.outcomes) ? m.markets.totals.outcomes : [];
+      const o25 = totOuts.find(o => String(o.name || '').includes('2.5 Üst'));
+      if (o25 && Number(o25.trueProb) > 2 && Number(o25.trueProb) < 98) {
+        const target = Number(o25.trueProb) / 100;
+        let lo = 0.8, hi = 5.5;
+        for (let it = 0; it < 14; it++) {
+          const mid = (lo + hi) / 2;
+          const pOver = 1 - Math.exp(-mid) * (1 + mid + (mid * mid) / 2);
+          if (pOver < target) lo = mid; else hi = mid;
+        }
+        lamTot = (lo + hi) / 2;
+      }
+
+      // Split total λ into home & away share aligned with win expectancy
+      const expShare = Math.max(0.18, Math.min(0.82, pHome + 0.5 * pDraw));
+      const lamH = lamTot * expShare;
+      const lamA = lamTot * (1 - expShare);
+      const rhoH = Math.max(-0.13, Math.min(-0.06, -0.13 + (Math.max(1.8, Math.min(3.6, lamTot)) - 1.8) * 0.039));
+
+      const f1 = 0.44, f2 = 0.56;
+      const scoreH = Number(m.scoreH || 0);
+      const scoreA = Number(m.scoreA || 0);
+      const elapsed = Number(m.elapsedMin || 0);
+
+      function dcMatrix(lH, lA, maxG) {
+        const mat = [];
+        let sum = 0;
+        for (let i = 0; i <= maxG; i++) {
+          mat[i] = [];
+          for (let j = 0; j <= maxG; j++) {
+            let tau = 1.0;
+            if (i === 0 && j === 0) tau = 1 - lH * lA * rhoH;
+            else if (i === 0 && j === 1) tau = 1 + lH * rhoH;
+            else if (i === 1 && j === 0) tau = 1 + lA * rhoH;
+            else if (i === 1 && j === 1) tau = 1 - rhoH;
+            tau = Math.max(0.2, tau);
+            const pr = poissonPmf(i, lH) * poissonPmf(j, lA) * tau;
+            mat[i][j] = pr;
+            sum += pr;
+          }
+        }
+        if (sum > 0) {
+          for (let i = 0; i <= maxG; i++) for (let j = 0; j <= maxG; j++) mat[i][j] /= sum;
+        }
+        return mat;
+      }
+
+      const maxG = 4;
+      const m1 = elapsed >= 45 ? null : dcMatrix(lamH * f1, lamA * f1, maxG);
+      const m2 = dcMatrix(lamH * f2 * (elapsed > 45 ? Math.max(0.08, (90 - Math.min(89, elapsed)) / 45) : 1), lamA * f2 * (elapsed > 45 ? Math.max(0.08, (90 - Math.min(89, elapsed)) / 45) : 1), maxG);
+
+      // Build HT state & 2H score difference distribution
+      const diff2 = {};
+      for (let h2 = 0; h2 <= maxG; h2++) {
+        for (let a2 = 0; a2 <= maxG; a2++) {
+          const d = h2 - a2;
+          diff2[d] = (diff2[d] || 0) + m2[h2][a2];
+        }
+      }
+
+      const grid = { '1/1': 0, '1/X': 0, '1/2': 0, 'X/1': 0, 'X/X': 0, 'X/2': 0, '2/1': 0, '2/X': 0, '2/2': 0 };
+      const code = d => d > 0 ? '1' : (d === 0 ? 'X' : '2');
+
+      if (!m1) {
+        // 1st half ended — lock HT state to current score difference
+        const d1 = scoreH - scoreA;
+        const c1 = code(d1);
+        Object.keys(diff2).forEach(k => {
+          const d2 = Number(k);
+          grid[`${c1}/${code(d1 + d2)}`] += diff2[k];
+        });
+      } else {
+        for (let h1 = 0; h1 <= maxG; h1++) {
+          for (let a1 = 0; a1 <= maxG; a1++) {
+            const p1 = m1[h1][a1];
+            const d1 = (scoreH + h1) - (scoreA + a1);
+            const c1 = code(d1);
+            Object.keys(diff2).forEach(k => {
+              const d2 = Number(k);
+              grid[`${c1}/${code(d1 + d2)}`] += p1 * diff2[k];
+            });
+          }
+        }
+      }
+
+      const tot = Object.values(grid).reduce((a, b) => a + b, 0) || 1;
+      const order = ['1/1', '1/X', '1/2', 'X/1', 'X/X', 'X/2', '2/1', '2/X', '2/2'];
+      const items = order.map(key => {
+        const pct = (grid[key] / tot) * 100;
+        return {
+          key,
+          prob: pct,
+          odds: Math.max(1.05, pct > 0.3 ? (100 / pct) * 0.92 : 95)
+        };
+      });
+      const best = items.slice().sort((a, b) => b.prob - a.prob)[0];
+      const byKey = {};
+      items.forEach(it => { byKey[it.key] = it; });
+      return { items, byKey, best, revProb: (byKey['1/2'].prob + byKey['2/1'].prob) };
+    }
+
     function getMatchHresData(m, half) {
+      if (half === 'htft') {
+        const htft = computeHtFtFromMatch(m);
+        if (!htft) return null;
+        return {
+          match: m,
+          isHtft: true,
+          htft,
+          bestType: htft.best.key,
+          bestProb: htft.best.prob,
+          bestOdds: htft.best.odds,
+          p1: htft.byKey['1/1'].prob,
+          px: htft.byKey['X/X'].prob,
+          p2: htft.byKey['2/2'].prob
+        };
+      }
       const mKey = half === '2h' ? 'sy_result' : 'iy_result';
       const prefix = half === '2h' ? '2.Y' : '1.Y';
       if (!m || !m.markets || !m.markets[mKey] || !Array.isArray(m.markets[mKey].outcomes)) return null;
@@ -3972,7 +4158,7 @@
       const best = [o1, ox, o2].filter(Boolean).sort((a, b) => Number(b.trueProb || 0) - Number(a.trueProb || 0))[0];
       const bestType = best === o1 ? '1' : (best === ox ? 'x' : '2');
       return {
-        match: m, prefix, o1, ox, o2, best, bestType,
+        match: m, isHtft: false, prefix, o1, ox, o2, best, bestType,
         bestProb: best ? Number(best.trueProb || 0) : 0,
         bestOdds: best ? Number(best.bestOdds || 0) : 0,
         p1: o1 ? Number(o1.trueProb || 0) : 0,
@@ -3985,28 +4171,51 @@
       const listEl = document.getElementById('hres-list');
       const lgSel = document.getElementById('hres-league-select');
       const badge = document.getElementById('hres-count-badge');
+      const kHtft = document.getElementById('hres-kpi-htft');
+      const kSingle = document.getElementById('hres-kpi-single');
       const kTotal = document.getElementById('hres-kpi-total');
       const k1 = document.getElementById('hres-kpi-1');
       const kx = document.getElementById('hres-kpi-x');
       const k2 = document.getElementById('hres-kpi-2');
+      const k11 = document.getElementById('hres-kpi-11');
+      const kx1 = document.getElementById('hres-kpi-x1');
+      const kxx = document.getElementById('hres-kpi-xx');
+      const k22 = document.getElementById('hres-kpi-22');
+      const bH = document.getElementById('btn-hres-htft');
       const b1 = document.getElementById('btn-hres-1h');
       const b2 = document.getElementById('btn-hres-2h');
       if (!listEl || !lgSel) return;
 
-      if (b1 && b2) {
-        b1.className = hresState.half === '1h' ? 'py-1.5 rounded-lg text-xs font-bold bg-violet-500 text-white transition' : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
-        b2.className = hresState.half === '2h' ? 'py-1.5 rounded-lg text-xs font-bold bg-violet-500 text-white transition' : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
-      }
+      const isHtft = hresState.half === 'htft';
+      const actCls = 'py-1.5 rounded-lg text-[11px] font-bold bg-violet-500 text-white transition';
+      const idlCls = 'py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+      if (bH) bH.className = isHtft ? actCls : idlCls;
+      if (b1) b1.className = hresState.half === '1h' ? actCls : idlCls;
+      if (b2) b2.className = hresState.half === '2h' ? actCls : idlCls;
+      if (kHtft) kHtft.classList.toggle('hidden', !isHtft);
+      if (kSingle) kSingle.classList.toggle('hidden', isHtft);
+      document.querySelectorAll('.hres-chip-htft').forEach(el => el.classList.toggle('hidden', !isHtft));
+      document.querySelectorAll('.hres-chip-single').forEach(el => el.classList.toggle('hidden', isHtft));
 
-      const halfLbl = hresState.half === '2h' ? '2.Y' : '1.Y';
+      const halfLbl = isHtft ? 'İY/MS' : (hresState.half === '2h' ? '2.Y' : '1.Y');
       const allRows = (state.matches || []).map(m => getMatchHresData(m, hresState.half)).filter(Boolean);
-      if (kTotal) kTotal.textContent = String(allRows.length);
-      const max1 = allRows.reduce((mx, r) => Math.max(mx, r.p1), 0);
-      const maxx = allRows.reduce((mx, r) => Math.max(mx, r.px), 0);
-      const max2 = allRows.reduce((mx, r) => Math.max(mx, r.p2), 0);
-      if (k1) k1.textContent = max1 > 0 ? `%${max1.toFixed(0)}` : '--';
-      if (kx) kx.textContent = maxx > 0 ? `%${maxx.toFixed(0)}` : '--';
-      if (k2) k2.textContent = max2 > 0 ? `%${max2.toFixed(0)}` : '--';
+
+      if (isHtft) {
+        const n = allRows.length || 1;
+        const avg = k => allRows.reduce((s, r) => s + Number((r.htft.byKey[k] || {}).prob || 0), 0) / n;
+        if (k11) k11.textContent = allRows.length ? `%${avg('1/1').toFixed(1)}` : '--';
+        if (kx1) kx1.textContent = allRows.length ? `%${avg('X/1').toFixed(1)}` : '--';
+        if (kxx) kxx.textContent = allRows.length ? `%${avg('X/X').toFixed(1)}` : '--';
+        if (k22) k22.textContent = allRows.length ? `%${avg('2/2').toFixed(1)}` : '--';
+      } else {
+        if (kTotal) kTotal.textContent = String(allRows.length);
+        const max1 = allRows.reduce((mx, r) => Math.max(mx, r.p1), 0);
+        const maxx = allRows.reduce((mx, r) => Math.max(mx, r.px), 0);
+        const max2 = allRows.reduce((mx, r) => Math.max(mx, r.p2), 0);
+        if (k1) k1.textContent = max1 > 0 ? `%${max1.toFixed(0)}` : '--';
+        if (kx) kx.textContent = maxx > 0 ? `%${maxx.toFixed(0)}` : '--';
+        if (k2) k2.textContent = max2 > 0 ? `%${max2.toFixed(0)}` : '--';
+      }
 
       const lgCounts = {};
       allRows.forEach(r => {
@@ -4022,26 +4231,40 @@
       const filtered = allRows.filter(r => {
         const m = r.match;
         const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
-        if (['1', 'x', '2'].includes(hresState.filter) && r.bestType !== hresState.filter) return false;
+        if (isHtft) {
+          if (['1/1', 'X/1', 'X/X', 'X/2', '2/2'].includes(hresState.filter) && r.bestType !== hresState.filter) return false;
+        } else {
+          if (['1', 'x', '2'].includes(hresState.filter) && r.bestType !== hresState.filter) return false;
+        }
         if (hresState.filter === 'live' && !m.isLive) return false;
         if (hresState.filter === 'upcoming' && m.isLive) return false;
         if (hresState.filter === 'real_odds' && isEst) return false;
         if (hresState.league !== 'all' && (m.league || 'Diğer') !== hresState.league) return false;
         if (hresState.minProb > 0) {
-          const chk = hresState.filter === '1' ? r.p1 : (hresState.filter === 'x' ? r.px : (hresState.filter === '2' ? r.p2 : r.bestProb));
+          let chk = r.bestProb;
+          if (isHtft && r.htft.byKey[hresState.filter]) chk = r.htft.byKey[hresState.filter].prob;
+          else if (!isHtft && hresState.filter === '1') chk = r.p1;
+          else if (!isHtft && hresState.filter === 'x') chk = r.px;
+          else if (!isHtft && hresState.filter === '2') chk = r.p2;
           if (chk < hresState.minProb) return false;
         }
-        if (q) {
-          const hay = `${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       filtered.sort((a, b) => {
-        if (hresState.sort === 'p1') return b.p1 - a.p1;
-        if (hresState.sort === 'px') return b.px - a.px;
-        if (hresState.sort === 'p2') return b.p2 - a.p2;
+        if (isHtft) {
+          if (hresState.sort === 'htft_11') return b.htft.byKey['1/1'].prob - a.htft.byKey['1/1'].prob;
+          if (hresState.sort === 'htft_x1') return b.htft.byKey['X/1'].prob - a.htft.byKey['X/1'].prob;
+          if (hresState.sort === 'htft_xx') return b.htft.byKey['X/X'].prob - a.htft.byKey['X/X'].prob;
+          if (hresState.sort === 'htft_x2') return b.htft.byKey['X/2'].prob - a.htft.byKey['X/2'].prob;
+          if (hresState.sort === 'htft_22') return b.htft.byKey['2/2'].prob - a.htft.byKey['2/2'].prob;
+          if (hresState.sort === 'htft_rev') return b.htft.revProb - a.htft.revProb;
+        } else {
+          if (hresState.sort === 'p1') return b.p1 - a.p1;
+          if (hresState.sort === 'px') return b.px - a.px;
+          if (hresState.sort === 'p2') return b.p2 - a.p2;
+        }
         if (hresState.sort === 'best_odds') return b.bestOdds - a.bestOdds;
         if (hresState.sort === 'time') return new Date(a.match.commenceTime || 0) - new Date(b.match.commenceTime || 0);
         return b.bestProb - a.bestProb;
@@ -4051,7 +4274,7 @@
 
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 text-center space-y-2">
-          <p class="text-sm font-semibold text-slate-300">Bu filtrede ${halfLbl} sonucu maçı bulunamadı.</p>
+          <p class="text-sm font-semibold text-slate-300">Bu filtrede ${halfLbl} maçı bulunamadı.</p>
           <p class="text-[11px] text-slate-500">Filtre veya olasılık eşiğini düşürüp tekrar deneyebilir, ya da Fikstür sekmesinden yeni maç yükleyebilirsin.</p>
         </div>`;
         return;
@@ -4066,6 +4289,46 @@
         const srcBadge = isEstCard
           ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
           : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
+
+        if (isHtft) {
+          const cells = r.htft.items.map(it => {
+            const isTop = it.key === r.bestType;
+            const isRev = it.key === '1/2' || it.key === '2/1';
+            const borderCls = isTop ? 'border-violet-400/70 bg-violet-500/15' : 'border-slate-800/80 bg-slate-950/90';
+            const lblCls = isTop ? 'text-violet-200' : (isRev ? 'text-amber-300/90' : 'text-slate-300');
+            return `<div class="border ${borderCls} rounded-xl p-1.5 text-center space-y-0.5">
+              <div class="flex items-center justify-between text-[9px] px-0.5">
+                <span class="font-bold ${lblCls}">${it.key}</span>
+                <span class="text-slate-500">${it.odds.toFixed(1)}</span>
+              </div>
+              <div class="text-xs font-extrabold text-white">%${it.prob.toFixed(1)}</div>
+              <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${isTop ? 'bg-violet-400' : (isRev ? 'bg-amber-400/80' : 'bg-sky-400/70')} rounded-full" style="width:${Math.min(100, Math.max(0, it.prob * 2)).toFixed(1)}%"></div>
+              </div>
+            </div>`;
+          }).join('');
+          return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>
+                ${srcBadge}
+              </div>
+              ${tm}
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md border bg-violet-500/15 text-violet-200 border-violet-500/35 text-[10px] font-bold">En Olası İY/MS: ${r.bestType} (%${r.bestProb.toFixed(1)})</span>
+                  <span class="text-[10px] text-slate-400">Adil: <strong class="text-slate-200">${r.bestOdds.toFixed(2)}</strong></span>
+                </div>
+              </div>
+              <button type="button" data-hres-open="${escapeHtml(m.id)}" class="hres-open-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-violet-200 text-[10px] font-bold transition">Detay</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">${cells}</div>
+          </div>`;
+        }
+
         const pillCls = r.bestType === '1'
           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
           : (r.bestType === 'x' ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : 'bg-rose-500/15 text-rose-300 border-rose-500/35');
@@ -4108,6 +4371,7 @@
         </div>`;
       }).join('');
     }
+
 
     function renderMatches() {
       renderLeagueBrowser();
@@ -6638,8 +6902,8 @@
           c.classList.toggle('bg-slate-950', !active);
           if (!active) {
             const flt = c.getAttribute('data-risk-filter');
-            c.classList.toggle('text-emerald-300', flt === '3');
-            c.classList.toggle('text-amber-300', flt === '2plus');
+            c.classList.toggle('text-emerald-300', flt === '4');
+            c.classList.toggle('text-amber-300', flt === '3plus');
             c.classList.toggle('text-sky-300', flt === 'real_odds');
             c.classList.toggle('text-slate-300', flt === 'all' || flt === 'upcoming');
           } else {
@@ -6660,7 +6924,7 @@
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', updateRiskManual);
     });
-    ['risk-b-he-min', 'risk-b-he-max', 'risk-b-kg-min', 'risk-b-kg-max', 'risk-b-iy-min', 'risk-b-iy-max'].forEach(id => {
+    ['risk-b-he-min', 'risk-b-he-max', 'risk-b-kg-min', 'risk-b-kg-max', 'risk-b-iy-min', 'risk-b-iy-max', 'risk-b-prob-min'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', () => { updateRiskManual(); renderRisk(); });
     });
@@ -6713,12 +6977,28 @@
       });
     }
 
+    const btnHresHtft = document.getElementById('btn-hres-htft');
     const btnHres1h = document.getElementById('btn-hres-1h');
     const btnHres2h = document.getElementById('btn-hres-2h');
-    if (btnHres1h && btnHres2h) {
-      btnHres1h.addEventListener('click', () => { hresState.half = '1h'; renderHres(); });
-      btnHres2h.addEventListener('click', () => { hresState.half = '2h'; renderHres(); });
-    }
+    const setHresMode = (mode) => {
+      hresState.half = mode;
+      hresState.filter = 'all';
+      const wrap = document.getElementById('hres-filter-chips');
+      if (wrap) {
+        wrap.querySelectorAll('.hres-chip').forEach(c => {
+          const flt = c.getAttribute('data-hres-filter');
+          const active = flt === 'all';
+          c.classList.toggle('bg-violet-500', active);
+          c.classList.toggle('text-white', active);
+          c.classList.toggle('font-bold', active);
+          c.classList.toggle('bg-slate-950', !active);
+        });
+      }
+      renderHres();
+    };
+    if (btnHresHtft) btnHresHtft.addEventListener('click', () => setHresMode('htft'));
+    if (btnHres1h) btnHres1h.addEventListener('click', () => setHresMode('1h'));
+    if (btnHres2h) btnHres2h.addEventListener('click', () => setHresMode('2h'));
 
     const hresChipsEl = document.getElementById('hres-filter-chips');
     if (hresChipsEl) {
