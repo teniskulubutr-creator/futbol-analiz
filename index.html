@@ -780,11 +780,17 @@
           <div>
             <h2 class="text-base font-bold text-white flex items-center gap-1.5">
               <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
-              <span>1. Yarı 1.5 Alt / Üst</span>
+              <span>1.Y / 2.Y 1.5 Alt / Üst</span>
             </h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">Tüm maçların ilk yarı 1.5 gol Alt ve Üst olasılıklarını yan yana karşılaştır ve sırala.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">İlk yarı ve ikinci yarı 1.5 Alt/Üst olasılıkları ile gol dakikası bazlı strateji puanını incele.</p>
           </div>
           <span id="iy15-count-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">0 Maç</span>
+        </div>
+
+        <!-- Half Toggle: 1. Yarı 1.5 | 2. Yarı 1.5 -->
+        <div class="grid grid-cols-2 gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+          <button type="button" id="btn-iy15-1h" class="py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition">1. Yarı 1.5</button>
+          <button type="button" id="btn-iy15-2h" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">2. Yarı 1.5</button>
         </div>
 
         <!-- Summary KPI Strip -->
@@ -806,8 +812,8 @@
         <!-- Filter Chips -->
         <div id="iy15-filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button type="button" data-iy15-filter="all" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500 text-slate-950 transition">Tümü</button>
-          <button type="button" data-iy15-filter="under" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">1.Y 1.5 Alt</button>
-          <button type="button" data-iy15-filter="over" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">1.Y 1.5 Üst</button>
+          <button type="button" data-iy15-filter="under" id="iy15-chip-under" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-emerald-300 border border-emerald-500/30 transition">1.Y 1.5 Alt</button>
+          <button type="button" data-iy15-filter="over" id="iy15-chip-over" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-amber-300 border border-amber-500/30 transition">1.Y 1.5 Üst</button>
           <button type="button" data-iy15-filter="live" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Sadece Canlı</button>
           <button type="button" data-iy15-filter="upcoming" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 transition">Başlamadı</button>
           <button type="button" data-iy15-filter="real_odds" class="iy15-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-950 text-sky-300 border border-sky-500/30 transition">Gerçek Oran</button>
@@ -839,6 +845,34 @@
           </div>
           <input id="iy15-min-prob" type="range" min="0" max="85" step="5" value="0" class="w-full accent-amber-500" />
         </div>
+
+        <!-- Gol Dakikası Strateji Skorlayıcı (1.Y & 2.Y 1.5 Alt / Üst) -->
+        <details class="bg-slate-950/70 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px]">
+          <summary id="ou-min-summary" class="cursor-pointer font-bold text-amber-300 select-none">0–100 Gol Dakikası Strateji Skorlayıcı (1.Y / 2.Y 1.5)</summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="grid grid-cols-2 gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1">
+              <button type="button" id="ou-sc-under" class="py-1 rounded text-[10px] font-bold bg-emerald-500 text-slate-950 transition">1.5 Alt Stratejisi</button>
+              <button type="button" id="ou-sc-over" class="py-1 rounded text-[10px] font-semibold text-slate-400 hover:text-white transition">1.5 Üst Stratejisi</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+              <label class="block space-y-0.5">
+                <span class="text-slate-400" id="ou-sc-odds-lbl">Yarı 1.5 Oranı</span>
+                <input id="ou-sc-odds" type="number" step="0.01" placeholder="1.42" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400" id="ou-sc-ms-lbl">MS 2.5 Oranı</span>
+                <input id="ou-sc-ms25" type="number" step="0.01" placeholder="1.80" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">Model %</span>
+                <input id="ou-sc-prob" type="number" step="0.5" placeholder="66" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+            </div>
+            <div id="ou-sc-checks" class="space-y-1.5 text-[10px]"></div>
+            <div id="ou-sc-out" class="rounded-xl border border-slate-700 bg-slate-900 p-2.5 text-center space-y-0.5"></div>
+            <div id="ou-sc-tip" class="text-[9px] text-amber-200/90 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5"></div>
+          </div>
+        </details>
       </div>
 
       <div id="iy15-list" class="space-y-2.5"></div>
@@ -972,6 +1006,48 @@
             <div id="hkg-ev-out" class="grid grid-cols-3 gap-1.5 text-center"></div>
           </div>
         </details>
+
+        <!-- 0–100 4'lü KG Strateji Skorlayıcı (Tüm Seçenekler) -->
+        <details class="bg-slate-950/70 border border-sky-500/35 rounded-xl px-3 py-2 text-[11px]">
+          <summary class="cursor-pointer font-bold text-sky-300 select-none">0–100 4'lü KG Strateji Skorlayıcı (Var/Var · Var/Yok · Yok/Var · Yok/Yok)</summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="grid grid-cols-4 gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1">
+              <button type="button" data-qsc="vv" class="qsc-btn py-1 rounded text-[10px] font-semibold text-sky-300 hover:bg-slate-800 transition">Var/Var</button>
+              <button type="button" data-qsc="vy" class="qsc-btn py-1 rounded text-[10px] font-semibold text-violet-300 hover:bg-slate-800 transition">Var/Yok</button>
+              <button type="button" data-qsc="yv" class="qsc-btn py-1 rounded text-[10px] font-bold bg-amber-500 text-slate-950 transition">Yok/Var</button>
+              <button type="button" data-qsc="yy" class="qsc-btn py-1 rounded text-[10px] font-semibold text-emerald-300 hover:bg-slate-800 transition">Yok/Yok</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">Kombo Oranı</span>
+                <input id="qsc-combo-odds" type="number" step="0.01" placeholder="3.50" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">MS KG Var</span>
+                <input id="qsc-kg-odds" type="number" step="0.01" placeholder="1.65" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">İY 1.5 Alt</span>
+                <input id="qsc-iy15-odds" type="number" step="0.01" placeholder="1.42" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">2.5 Üst Oranı</span>
+                <input id="qsc-o25-odds" type="number" step="0.01" placeholder="1.80" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">MS 1 Oranı</span>
+                <input id="qsc-ms1-odds" type="number" step="0.01" placeholder="2.20" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">Model %</span>
+                <input id="qsc-prob" type="number" step="0.5" placeholder="25" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+            </div>
+            <div id="qsc-checks" class="space-y-1.5 text-[10px]"></div>
+            <div id="qsc-out" class="rounded-xl border border-slate-700 bg-slate-900 p-2.5 text-center space-y-0.5"></div>
+            <div id="qsc-tip" class="text-[9px] text-emerald-300/90 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2.5 py-1.5"></div>
+          </div>
+        </details>
       </div>
 
       <div id="hkg-list" class="space-y-2.5"></div>
@@ -1052,6 +1128,50 @@
               </label>
             </div>
             <div id="risk-m-result" class="text-[11px] bg-slate-900 border border-slate-800 rounded-lg p-2 text-slate-400 text-center">Üç oranı girdiğinde otomatik 3/3 kontrol yapılır.</div>
+          </div>
+        </details>
+
+        <!-- 0–100 Hayır / Evet Strateji Skorlayıcı -->
+        <details class="bg-slate-950/70 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px]">
+          <summary class="cursor-pointer font-bold text-amber-300 select-none">0–100 Hayır / Evet Strateji Skorlayıcı (Maç İçi + Canlı)</summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="text-[10px] text-slate-400 leading-relaxed">Üstteki <strong>Hızlı Oran</strong> + <strong>Model</strong> sinyalleri (max 65p) ile aşağıdaki 5 taktik/canlı kriteri (max 35p) birleştirir.</div>
+            <div class="space-y-1.5 text-[10px]">
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                <span class="flex items-center gap-2 text-slate-200"><input type="checkbox" id="sc-t1" class="accent-amber-500" /> İlk gol yeme ≥ 35' &amp; 2.Y gol payı ≥ %58</span>
+                <span class="font-bold text-amber-300 shrink-0">+10</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                <span class="flex items-center gap-2 text-slate-200"><input type="checkbox" id="sc-t2" class="accent-amber-500" /> Düşük İY xG (0.40–0.60) / Yüksek 2.Y xG (1.20+)</span>
+                <span class="font-bold text-amber-300 shrink-0">+8</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                <span class="flex items-center gap-2 text-slate-200"><input type="checkbox" id="sc-t3" class="accent-amber-500" /> Oran hareketi: İY 1.5 Alt↓, MS KG sabit/↓</span>
+                <span class="font-bold text-amber-300 shrink-0">+7</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                <span class="flex items-center gap-2 text-slate-200"><input type="checkbox" id="sc-t4" class="accent-amber-500" /> Yedek kulübesi gücü / 65'+ savunma düşüşü</span>
+                <span class="font-bold text-amber-300 shrink-0">+5</span>
+              </label>
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                <span class="flex items-center gap-2 text-slate-200"><input type="checkbox" id="sc-t5" class="accent-amber-500" /> Motivasyon yüksek (skor kabullenmeme)</span>
+                <span class="font-bold text-amber-300 shrink-0">+5</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">2.5 Üst Oranı (ops.)</span>
+                <input id="sc-o25" type="number" step="0.01" placeholder="1.80" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">MS 1 Oranı (ops.)</span>
+                <input id="sc-ms1" type="number" step="0.01" placeholder="2.20" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-bold" />
+              </label>
+            </div>
+            <div id="sc-total-out" class="rounded-xl border border-slate-700 bg-slate-900 p-2.5 text-center space-y-0.5"></div>
+            <div class="text-[9px] text-emerald-300/90 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2.5 py-1.5">
+              <strong>Canlı Strateji İpucu:</strong> 80+ puanlı maç 25–30. dakikada <strong>0-0</strong> ve düşük şutlu gidiyorsa, devre arasında <strong>2.Y KG Var</strong> canlı bahsi ilk yarı sürprizini sıfırlar.
+            </div>
           </div>
         </details>
 
@@ -3346,6 +3466,7 @@
     }
 
     const iy15State = {
+      half: '1h', // '1h' | '2h'
       filter: 'all',
       sort: 'best_prob',
       league: 'all',
@@ -3353,23 +3474,149 @@
       minProb: 0
     };
 
-    function getMatchIy15Data(m) {
-      if (!m || !m.markets || !m.markets.iy_totals || !Array.isArray(m.markets.iy_totals.outcomes)) return null;
-      const outs = m.markets.iy_totals.outcomes;
+    const ouScorerState = {
+      pick: 'under', // 'under' | 'over'
+      checks: {}
+    };
+
+    const OU_TACTICAL_MAP = {
+      '1h_under': {
+        lbl: '1.Y 1.5 Alt (Gol Dakikası)',
+        tip: '<strong>Canlı İpucu:</strong> İlk 15 dk isabetli şut ≤ 1 ve tempo düşükse <strong>1.Y 1.5 Alt</strong> (veya 0.5 Alt) canlı çizgileri güçlü koruma verir.',
+        items: [
+          { id: 'c1', text: '0–15\' gol yeme/atma oranı ≤ %12', pts: 15 },
+          { id: 'c2', text: 'İki takımın ilk gol yeme ort. ≥ 35\'', pts: 10 },
+          { id: 'c3', text: 'İlk yarı gol payı ≤ %40 (kısır açılış)', pts: 10 },
+          { id: 'c4', text: '1.Y toplam xG beklentisi ≤ 0.90', pts: 10 },
+          { id: 'c5', text: 'Kontrollü oyun / derbi / beraberlik eğilimi', pts: 5 }
+        ]
+      },
+      '1h_over': {
+        lbl: '1.Y 1.5 Üst (Gol Dakikası)',
+        tip: '<strong>Canlı İpucu:</strong> 0–15\' arasında ≥ 2 tehlikeli atak veya erken gol gelirse maç açık geçer; <strong>1.Y 1.5 Üst</strong> momentumu artar.',
+        items: [
+          { id: 'c1', text: '0–15\' erken gol oranı ≥ %22', pts: 15 },
+          { id: 'c2', text: '16–30\' baskı ve gol payı yüksek', pts: 10 },
+          { id: 'c3', text: '31–45+\' devre sonu gol alışkanlığı yüksek', pts: 10 },
+          { id: 'c4', text: 'Toplam gollerin ≥ %48\'i ilk yarıda geliyor', pts: 10 },
+          { id: 'c5', text: 'İki takımın ilk gol yeme ort. ≤ 28\'', pts: 5 }
+        ]
+      },
+      '2h_under': {
+        lbl: '2.Y 1.5 Alt (Gol Dakikası)',
+        tip: '<strong>Canlı İpucu:</strong> İlk yarı yüksek tempolu geçip 60\' sonrası skor koruma blokları kurulursa canlı <strong>2.Y 1.5 Alt</strong> değerlenir.',
+        items: [
+          { id: 'c1', text: '2.Y gol payı ≤ %48 (düşük ikinci yarı temposu)', pts: 15 },
+          { id: 'c2', text: '60\'+ sonrası skor koruma / savunma kapanışı', pts: 10 },
+          { id: 'c3', text: '75–90+\' geç gol oranı düşük (≤ %14)', pts: 10 },
+          { id: 'c4', text: 'Dar rotasyon / yorgunluk / düşük yedek katkısı', pts: 10 },
+          { id: 'c5', text: '2.Y toplam xG beklentisi ≤ 0.95', pts: 5 }
+        ]
+      },
+      '2h_over': {
+        lbl: '2.Y 1.5 Üst (Gol Dakikası)',
+        tip: '<strong>Canlı İpucu:</strong> İlk yarı 0-0 veya 1-0 biterken 2.Y gol payı ≥ %58 olan maçlarda devre arası <strong>2.Y 1.5 Üst</strong> en temiz giriş noktasıdır.',
+        items: [
+          { id: 'c1', text: 'Toplam gollerin ≥ %58\'i 46–90+\' arasında', pts: 15 },
+          { id: 'c2', text: '61–75\' periyot gol payı yüksek (yedek etkisi)', pts: 10 },
+          { id: 'c3', text: '76–90+\' uzatma/yorgunluk golü yüksek', pts: 10 },
+          { id: 'c4', text: '2.Y toplam xG beklentisi ≥ 1.25', pts: 10 },
+          { id: 'c5', text: 'Skor kabullenmeyen takım / yüksek baskı', pts: 5 }
+        ]
+      }
+    };
+
+    function renderOuScorerChecks() {
+      const wrap = document.getElementById('ou-sc-checks');
+      const tipEl = document.getElementById('ou-sc-tip');
+      const sumEl = document.getElementById('ou-min-summary');
+      const oLbl = document.getElementById('ou-sc-odds-lbl');
+      const uBtn = document.getElementById('ou-sc-under');
+      const oBtn = document.getElementById('ou-sc-over');
+      if (!wrap) return;
+      const key = `${iy15State.half}_${ouScorerState.pick}`;
+      const cfg = OU_TACTICAL_MAP[key];
+      const hTxt = iy15State.half === '2h' ? '2.Y' : '1.Y';
+      if (sumEl) sumEl.textContent = `0–100 Gol Dakikası Strateji Skorlayıcı (${hTxt} 1.5 ${ouScorerState.pick === 'over' ? 'Üst' : 'Alt'})`;
+      if (oLbl) oLbl.textContent = `${hTxt} 1.5 ${ouScorerState.pick === 'over' ? 'Üst' : 'Alt'}`;
+      if (uBtn) uBtn.className = ouScorerState.pick === 'under' ? 'py-1 rounded text-[10px] font-bold bg-emerald-500 text-slate-950 transition' : 'py-1 rounded text-[10px] font-semibold text-slate-400 hover:text-white transition';
+      if (oBtn) oBtn.className = ouScorerState.pick === 'over' ? 'py-1 rounded text-[10px] font-bold bg-amber-500 text-slate-950 transition' : 'py-1 rounded text-[10px] font-semibold text-slate-400 hover:text-white transition';
+      wrap.innerHTML = cfg.items.map(it => {
+        const ck = !!(ouScorerState.checks[`${key}_${it.id}`]);
+        return `<label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer">
+          <span class="flex items-center gap-2 text-slate-200"><input type="checkbox" data-ou-ck="${key}_${it.id}" ${ck ? 'checked' : ''} class="ou-ck-inp accent-amber-500" /> ${it.text}</span>
+          <span class="font-bold text-amber-300 shrink-0">+${it.pts}</span>
+        </label>`;
+      }).join('');
+      if (tipEl) tipEl.innerHTML = cfg.tip;
+      updateOuScorer();
+    }
+
+    function updateOuScorer() {
+      const out = document.getElementById('ou-sc-out');
+      if (!out) return;
+      const key = `${iy15State.half}_${ouScorerState.pick}`;
+      const cfg = OU_TACTICAL_MAP[key];
+      const odds = Number(document.getElementById('ou-sc-odds')?.value || 0);
+      const ms25 = Number(document.getElementById('ou-sc-ms25')?.value || 0);
+      const prob = Number(document.getElementById('ou-sc-prob')?.value || 0);
+
+      let autoPts = 0;
+      if (key === '1h_under') {
+        if (odds >= 1.30 && odds <= 1.52) autoPts += 20; else if (odds >= 1.22 && odds <= 1.65) autoPts += 10;
+        if (ms25 > 0 && ms25 <= 1.95) autoPts += 15; else if (ms25 > 1.95 && ms25 <= 2.15) autoPts += 7;
+        if (prob >= 64) autoPts += 15; else if (prob >= 56) autoPts += 8;
+      } else if (key === '1h_over') {
+        if (odds >= 2.20 && odds <= 3.10) autoPts += 20; else if (odds >= 1.90 && odds <= 3.45) autoPts += 10;
+        if (ms25 > 0 && ms25 <= 1.75) autoPts += 15; else if (ms25 > 1.75 && ms25 <= 1.95) autoPts += 7;
+        if (prob >= 34) autoPts += 15; else if (prob >= 28) autoPts += 8;
+      } else if (key === '2h_under') {
+        if (odds >= 1.45 && odds <= 1.80) autoPts += 20; else if (odds >= 1.32 && odds <= 1.95) autoPts += 10;
+        if (ms25 > 0 && ms25 <= 1.85) autoPts += 15; else if (ms25 > 1.85 && ms25 <= 2.10) autoPts += 7;
+        if (prob >= 55) autoPts += 15; else if (prob >= 48) autoPts += 8;
+      } else {
+        if (odds >= 1.75 && odds <= 2.40) autoPts += 20; else if (odds >= 1.55 && odds <= 2.75) autoPts += 10;
+        if (ms25 > 0 && ms25 <= 1.85) autoPts += 15; else if (ms25 > 1.85 && ms25 <= 2.05) autoPts += 7;
+        if (prob >= 44) autoPts += 15; else if (prob >= 37) autoPts += 8;
+      }
+
+      let minPts = 0;
+      cfg.items.forEach(it => { if (ouScorerState.checks[`${key}_${it.id}`]) minPts += it.pts; });
+      const total = Math.min(100, autoPts + minPts);
+      const grade = total >= 80 ? 'A+ ALTIN ADAY' : (total >= 65 ? 'B İYİ ADAY' : (total >= 50 ? 'C SINIRDA' : 'PAS'));
+      const cls = total >= 80 ? 'text-emerald-300 border-emerald-500/45 bg-emerald-500/10' : (total >= 65 ? 'text-amber-300 border-amber-500/40 bg-amber-500/10' : (total >= 50 ? 'text-sky-300 border-sky-500/35 bg-sky-500/10' : 'text-rose-300 border-rose-500/30 bg-rose-500/10'));
+      out.className = `rounded-xl border p-2.5 text-center space-y-0.5 ${cls}`;
+      out.innerHTML = `<div class="text-lg font-black">${total} / 100 • ${grade}</div><div class="text-[10px] opacity-90">Oran/Model: ${autoPts}/50 • Gol Dakikası: ${minPts}/50</div>`;
+    }
+
+    function getMatchIy15Data(m, halfOverride) {
+      const half = halfOverride || iy15State.half || '1h';
+      const mktKey = half === '2h' ? 'sy_totals' : 'iy_totals';
+      if (!m || !m.markets || !m.markets[mktKey] || !Array.isArray(m.markets[mktKey].outcomes)) return null;
+      const outs = m.markets[mktKey].outcomes;
       const under = outs.find(o => String(o.name || '').includes('1.5 Alt')) || null;
       const over = outs.find(o => String(o.name || '').includes('1.5 Üst')) || null;
       if (!under && !over) return null;
       const best = (!under) ? over : (!over ? under : (under.trueProb >= over.trueProb ? under : over));
+      const underProb = under ? Number(under.trueProb || 0) : 0;
+      const overProb = over ? Number(over.trueProb || 0) : 0;
+      const bestType = (best && String(best.name || '').includes('Üst')) ? 'over' : 'under';
+      const bestOdds = best ? Number(best.bestOdds || 0) : 0;
+      const minLbl = half === '2h'
+        ? (bestType === 'over' ? 'Hedef: 46–90+\' ≥ %58' : 'Hedef: 75–90+\' ≤ %14')
+        : (bestType === 'over' ? 'Hedef: 0–15\' & 31–45+\'' : 'Hedef: İlk gol ≥ 35\'');
       return {
         match: m,
+        half,
         under,
         over,
         best,
-        bestType: (best && String(best.name || '').includes('Üst')) ? 'over' : 'under',
+        bestType,
         bestProb: best ? Number(best.trueProb || 0) : 0,
-        bestOdds: best ? Number(best.bestOdds || 0) : 0,
-        underProb: under ? Number(under.trueProb || 0) : 0,
-        overProb: over ? Number(over.trueProb || 0) : 0
+        bestOdds,
+        underProb,
+        overProb,
+        minLbl
       };
     }
 
@@ -3380,9 +3627,22 @@
       const kTotal = document.getElementById('iy15-kpi-total');
       const kUnder = document.getElementById('iy15-kpi-under');
       const kOver = document.getElementById('iy15-kpi-over');
+      const b1 = document.getElementById('btn-iy15-1h');
+      const b2 = document.getElementById('btn-iy15-2h');
+      const cU = document.getElementById('iy15-chip-under');
+      const cO = document.getElementById('iy15-chip-over');
       if (!listEl || !lgSel) return;
 
-      const allRows = (state.matches || []).map(getMatchIy15Data).filter(Boolean);
+      const is2h = iy15State.half === '2h';
+      const hLbl = is2h ? '2.Y' : '1.Y';
+      const activeBtn = 'py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition';
+      const idleBtn = 'py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+      if (b1) b1.className = !is2h ? activeBtn : idleBtn;
+      if (b2) b2.className = is2h ? activeBtn : idleBtn;
+      if (cU) cU.textContent = `${hLbl} 1.5 Alt`;
+      if (cO) cO.textContent = `${hLbl} 1.5 Üst`;
+
+      const allRows = (state.matches || []).map(m => getMatchIy15Data(m, iy15State.half)).filter(Boolean);
       if (kTotal) kTotal.textContent = String(allRows.length);
       const maxU = allRows.reduce((mx, r) => Math.max(mx, r.underProb), 0);
       const maxO = allRows.reduce((mx, r) => Math.max(mx, r.overProb), 0);
@@ -3448,11 +3708,11 @@
         const pillCls = isUnderBest
           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
           : 'bg-amber-500/15 text-amber-300 border-amber-500/35';
-        const pillTxt = isUnderBest ? '1.Y 1.5 Alt' : '1.Y 1.5 Üst';
+        const pillTxt = isUnderBest ? `${hLbl} 1.5 Alt` : `${hLbl} 1.5 Üst`;
 
         const isEstCard = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
         const srcBadge = isEstCard
-          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Tahmini</span>'
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25 text-[9px] font-bold">Lig Ort. (Oransız)</span>'
           : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[9px] font-bold">Gerçek Oran</span>';
         return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -3465,9 +3725,10 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
-              <div class="mt-1 flex items-center gap-1.5">
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${pillCls}">Öneri: ${pillTxt} (%${r.bestProb.toFixed(1)})</span>
                 ${r.bestOdds ? `<span class="text-[10px] text-slate-400">Oran: <strong class="text-slate-200">${r.bestOdds.toFixed(2)}</strong></span>` : ''}
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-[9px] text-amber-200">${r.minLbl}</span>
               </div>
             </div>
             <button type="button" data-iy15-open="${escapeHtml(m.id)}" class="iy15-open-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/35 text-amber-200 text-[10px] font-bold transition">Detay</button>
@@ -3475,7 +3736,7 @@
           <div class="grid grid-cols-2 gap-2 text-[10px]">
             <div class="bg-slate-950/90 border ${isUnderBest ? 'border-emerald-500/40' : 'border-slate-800/80'} rounded-xl p-2 space-y-1">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-emerald-300">1.Y 1.5 Alt</span>
+                <span class="font-bold text-emerald-300">${hLbl} 1.5 Alt</span>
                 <span class="text-slate-400">${r.under ? Number(r.under.bestOdds || 0).toFixed(2) : '-'}</span>
               </div>
               <div class="text-sm font-extrabold text-white">%${r.underProb.toFixed(1)}</div>
@@ -3485,7 +3746,7 @@
             </div>
             <div class="bg-slate-950/90 border ${!isUnderBest ? 'border-amber-500/40' : 'border-slate-800/80'} rounded-xl p-2 space-y-1">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-amber-300">1.Y 1.5 Üst</span>
+                <span class="font-bold text-amber-300">${hLbl} 1.5 Üst</span>
                 <span class="text-slate-400">${r.over ? Number(r.over.bestOdds || 0).toFixed(2) : '-'}</span>
               </div>
               <div class="text-sm font-extrabold text-white">%${r.overProb.toFixed(1)}</div>
@@ -3496,6 +3757,139 @@
           </div>
         </div>`;
       }).join('');
+    }
+
+    const qscState = {
+      combo: 'yv', // 'vv' | 'vy' | 'yv' | 'yy'
+      checks: {}
+    };
+
+    const QSC_CONFIG = {
+      vv: {
+        name: '1.Y Var / 2.Y Var',
+        activeCls: 'py-1 rounded text-[10px] font-bold bg-sky-500 text-slate-950 transition',
+        tip: '<strong>Canlı Strateji (Var/Var):</strong> İlk 15–20 dk yüksek şut/korner varsa ve erken gol gelirse maç açık geçer; 1.Y KG Var sonrası devre arası 2.Y KG Var güçlüdür.',
+        items: [
+          { id: 't1', text: 'İlk gol ort. ≤ 25\' &amp; erken baskı alışkanlığı', pts: 10 },
+          { id: 't2', text: 'Yüksek İY xG (0.90+) &amp; yüksek 2.Y xG (1.10+)', pts: 8 },
+          { id: 't3', text: 'Oran hareketi: İY 0.5 Üst / İY KG Var düşüşte', pts: 7 },
+          { id: 't4', text: 'Savunma zafiyeti / önde pres &amp; hızlı geçiş', pts: 5 },
+          { id: 't5', text: 'İki takım da mutlak galibiyet zorunda', pts: 5 }
+        ]
+      },
+      vy: {
+        name: '1.Y Var / 2.Y Yok',
+        activeCls: 'py-1 rounded text-[10px] font-bold bg-violet-500 text-slate-950 transition',
+        tip: '<strong>Canlı Strateji (Var/Yok):</strong> Devre arası 1-1 girilen ancak orta sahada soğuyan maçlarda 2.Y KG Yok canlı oranı riski dengeler.',
+        items: [
+          { id: 't1', text: 'İlk 30 dk gol alışkanlığı yüksek', pts: 10 },
+          { id: 't2', text: 'İY xG yüksek, 2.Y tempo/xG düşüş eğiliminde', pts: 8 },
+          { id: 't3', text: 'Oran hareketi: İY KG düşüşte, 2.Y 1.5 Alt↓', pts: 7 },
+          { id: 't4', text: 'Yorgun kadro / dar rotasyon / 60\'+ düşüşü', pts: 5 },
+          { id: 't5', text: 'İki takım da beraberliğe veya skoru korumaya razı', pts: 5 }
+        ]
+      },
+      yv: {
+        name: '1.Y Yok / 2.Y Var',
+        activeCls: 'py-1 rounded text-[10px] font-bold bg-amber-500 text-slate-950 transition',
+        tip: '<strong>Canlı Strateji (Yok/Var):</strong> 80+ puanlı maç 25–30. dk <strong>0-0</strong> ve düşük şutlu gidiyorsa devre arası canlı <strong>2.Y KG Var</strong> ilk yarı sürprizini sıfırlar.',
+        items: [
+          { id: 't1', text: 'İlk gol yeme ≥ 35\' &amp; 2.Y gol payı ≥ %58', pts: 10 },
+          { id: 't2', text: 'Düşük İY xG (0.40–0.60) / Yüksek 2.Y xG (1.20+)', pts: 8 },
+          { id: 't3', text: 'Oran hareketi: İY 1.5 Alt↓, MS KG sabit/↓', pts: 7 },
+          { id: 't4', text: 'Yedek kulübesi gücü / 65\'+ savunma düşüşü', pts: 5 },
+          { id: 't5', text: 'Motivasyon yüksek (skor kabullenmeme)', pts: 5 }
+        ]
+      },
+      yy: {
+        name: '1.Y Yok / 2.Y Yok',
+        activeCls: 'py-1 rounded text-[10px] font-bold bg-emerald-500 text-slate-950 transition',
+        tip: '<strong>Canlı Strateji (Yok/Yok):</strong> İlk 30 dk isabetli şut ≤ 2 ve orta saha kilitliyse canlı KG Yok / Alt çizgileri yüksek koruma sağlar.',
+        items: [
+          { id: 't1', text: 'İlk gol ort. ≥ 40\' veya kısır maç serisi', pts: 10 },
+          { id: 't2', text: 'Düşük İY xG (≤ 0.45) &amp; düşük 2.Y xG (≤ 0.70)', pts: 8 },
+          { id: 't3', text: 'Oran hareketi: 2.5 Alt &amp; MS KG Yok düşüşte', pts: 7 },
+          { id: 't4', text: 'İki ekipte de bitiricilik / forvet eksiği', pts: 5 },
+          { id: 't5', text: 'Puan tablosunda risk almak istemeyen takımlar', pts: 5 }
+        ]
+      }
+    };
+
+    function renderQscChecks() {
+      const wrap = document.getElementById('qsc-checks');
+      const tip = document.getElementById('qsc-tip');
+      if (!wrap) return;
+      const key = qscState.combo;
+      const cfg = QSC_CONFIG[key];
+      document.querySelectorAll('.qsc-btn').forEach(btn => {
+        const k = btn.getAttribute('data-qsc');
+        if (k === key) {
+          btn.className = `qsc-btn ${cfg.activeCls}`;
+        } else {
+          const tc = k === 'vv' ? 'text-sky-300' : (k === 'vy' ? 'text-violet-300' : (k === 'yv' ? 'text-amber-300' : 'text-emerald-300'));
+          btn.className = `qsc-btn py-1 rounded text-[10px] font-semibold ${tc} hover:bg-slate-800 transition`;
+        }
+      });
+      wrap.innerHTML = cfg.items.map(it => {
+        const ck = !!(qscState.checks[`${key}_${it.id}`]);
+        return `<label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 cursor-pointer">
+          <span class="flex items-center gap-2 text-slate-200"><input type="checkbox" data-qsc-ck="${key}_${it.id}" ${ck ? 'checked' : ''} class="qsc-ck-inp accent-sky-500" /> ${it.text}</span>
+          <span class="font-bold text-sky-300 shrink-0">+${it.pts}</span>
+        </label>`;
+      }).join('');
+      if (tip) tip.innerHTML = cfg.tip;
+      updateQscScore();
+    }
+
+    function updateQscScore() {
+      const out = document.getElementById('qsc-out');
+      if (!out) return;
+      const key = qscState.combo;
+      const cOdds = Number(document.getElementById('qsc-combo-odds')?.value || 0);
+      const kg = Number(document.getElementById('qsc-kg-odds')?.value || 0);
+      const iy = Number(document.getElementById('qsc-iy15-odds')?.value || 0);
+      const o25 = Number(document.getElementById('qsc-o25-odds')?.value || 0);
+      const ms1 = Number(document.getElementById('qsc-ms1-odds')?.value || 0);
+      const prob = Number(document.getElementById('qsc-prob')?.value || 0);
+
+      let autoPts = 0;
+      if (key === 'yv') {
+        if (cOdds >= 3.10 && cOdds <= 4.20) autoPts += 15; else if (cOdds >= 2.80 && cOdds <= 4.50) autoPts += 7;
+        if (kg >= 1.55 && kg <= 1.75) autoPts += 12; else if (kg >= 1.40 && kg <= 1.90) autoPts += 6;
+        if (iy >= 1.35 && iy <= 1.50) autoPts += 12; else if (iy >= 1.25 && iy <= 1.60) autoPts += 6;
+        if (o25 >= 1.65 && o25 <= 1.95) autoPts += 10; else if (o25 >= 1.55 && o25 <= 2.10) autoPts += 5;
+        if (ms1 >= 1.65 && ms1 <= 2.95) autoPts += 8;
+        if (prob >= 24) autoPts += 8; else if (prob >= 20) autoPts += 4;
+      } else if (key === 'vv') {
+        if (cOdds >= 4.00 && cOdds <= 9.50) autoPts += 15; else if (cOdds >= 3.20) autoPts += 7;
+        if (kg > 0 && kg <= 1.55) autoPts += 14; else if (kg > 1.55 && kg <= 1.70) autoPts += 7;
+        if (iy >= 1.55) autoPts += 12; else if (iy >= 1.42) autoPts += 6;
+        if (o25 > 0 && o25 <= 1.65) autoPts += 10; else if (o25 <= 1.85 && o25 > 0) autoPts += 5;
+        if (ms1 >= 1.50 && ms1 <= 3.10) autoPts += 6;
+        if (prob >= 16) autoPts += 8; else if (prob >= 12) autoPts += 4;
+      } else if (key === 'vy') {
+        if (cOdds >= 4.20 && cOdds <= 9.00) autoPts += 15; else if (cOdds >= 3.50) autoPts += 7;
+        if (kg >= 1.45 && kg <= 1.80) autoPts += 12; else if (kg >= 1.35 && kg <= 1.95) autoPts += 6;
+        if (iy >= 1.48) autoPts += 12; else if (iy >= 1.38) autoPts += 6;
+        if (o25 >= 1.75 && o25 <= 2.25) autoPts += 10; else if (o25 >= 1.60) autoPts += 5;
+        if (ms1 >= 1.60 && ms1 <= 3.00) autoPts += 8;
+        if (prob >= 14) autoPts += 8; else if (prob >= 11) autoPts += 4;
+      } else {
+        if (cOdds >= 1.40 && cOdds <= 2.20) autoPts += 15; else if (cOdds >= 1.25 && cOdds <= 2.50) autoPts += 7;
+        if (kg >= 1.85) autoPts += 14; else if (kg >= 1.68) autoPts += 7;
+        if (iy > 0 && iy <= 1.38) autoPts += 12; else if (iy <= 1.48 && iy > 0) autoPts += 6;
+        if (o25 >= 1.95) autoPts += 10; else if (o25 >= 1.75) autoPts += 5;
+        if (ms1 >= 1.70 && ms1 <= 3.10) autoPts += 6;
+        if (prob >= 55) autoPts += 8; else if (prob >= 45) autoPts += 4;
+      }
+
+      let tacPts = 0;
+      QSC_CONFIG[key].items.forEach(it => { if (qscState.checks[`${key}_${it.id}`]) tacPts += it.pts; });
+      const total = Math.min(100, autoPts + tacPts);
+      const grade = total >= 80 ? 'A+ ALTIN ADAY' : (total >= 65 ? 'B İYİ ADAY' : (total >= 50 ? 'C SINIRDA' : 'PAS'));
+      const cls = total >= 80 ? 'text-emerald-300 border-emerald-500/45 bg-emerald-500/10' : (total >= 65 ? 'text-amber-300 border-amber-500/40 bg-amber-500/10' : (total >= 50 ? 'text-sky-300 border-sky-500/35 bg-sky-500/10' : 'text-rose-300 border-rose-500/30 bg-rose-500/10'));
+      out.className = `rounded-xl border p-2.5 text-center space-y-0.5 ${cls}`;
+      out.innerHTML = `<div class="text-lg font-black">${total} / 100 • ${grade}</div><div class="text-[10px] opacity-90">${QSC_CONFIG[key].name} • Oran/Model: ${autoPts}/65 • Taktik: ${tacPts}/35</div>`;
     }
 
     const hkgState = {
@@ -3869,7 +4263,30 @@
       const okProb = yvProb >= bands.minYvProb;
       const score = (okHe ? 1 : 0) + (okKg ? 1 : 0) + (okIy ? 1 : 0) + (okProb ? 1 : 0);
       const isEst = String(m.sourceLabel || (m.bestPick && m.bestPick.bestBook) || '').includes('Fikstür Modeli') || String(m.id || '').startsWith('espn-fix-');
-      return { match: m, joint, yvObj, heOdds, yvProb, kgOdds, iyOdds, okHe, okKg, okIy, okProb, score, isEst };
+            const totOuts = m.markets.totals && Array.isArray(m.markets.totals.outcomes) ? m.markets.totals.outcomes : [];
+      const o25Obj = totOuts.find(o => String(o.name || '').includes('2.5 Üst'));
+      const o25Odds = o25Obj ? Number(o25Obj.bestOdds || 0) : 0;
+      const okO25 = o25Odds >= 1.65 && o25Odds <= 1.95;
+
+      const h2hOuts = m.markets.h2h && Array.isArray(m.markets.h2h.outcomes) ? m.markets.h2h.outcomes : [];
+      const ms1Obj = h2hOuts.find(o => String(o.name || '').startsWith('MS 1') || String(o.name || '').includes(m.homeTeam || '___'));
+      const ms1Odds = ms1Obj ? Number(ms1Obj.bestOdds || 0) : 0;
+      const okBal = ms1Odds >= 1.65 && ms1Odds <= 2.95;
+
+      const p1Yes = joint ? Number(joint.p1Yes || 0) : 0;
+      const okP1Low = p1Yes > 0 && p1Yes <= 26;
+
+      // Auto 0–65 score (matching the 0–100 Hayır/Evet rubric)
+      let autoPts = 0;
+      if (okHe) autoPts += 15; else if (heOdds >= bands.heMin - 0.3 && heOdds <= bands.heMax + 0.3) autoPts += 7;
+      if (okKg) autoPts += 12; else if (kgOdds >= bands.kgMin - 0.15 && kgOdds <= bands.kgMax + 0.15) autoPts += 6;
+      if (okIy) autoPts += 12; else if (iyOdds >= bands.iyMin - 0.1 && iyOdds <= bands.iyMax + 0.1) autoPts += 6;
+      if (okO25) autoPts += 10; else if (o25Odds >= 1.55 && o25Odds <= 2.10) autoPts += 5;
+      if (okBal) autoPts += 8;
+      if (okProb) autoPts += 4;
+      if (okP1Low) autoPts += 4;
+
+      return { match: m, joint, yvObj, heOdds, yvProb, kgOdds, iyOdds, o25Odds, ms1Odds, p1Yes, okHe, okKg, okIy, okProb, okO25, okBal, okP1Low, autoPts, score, isEst };
     }
 
     function updateRiskManual() {
@@ -3897,6 +4314,39 @@
           <span>MS KG Var: <strong>${kg ? (okKg ? '✓' : '✗') : '–'}</strong></span>
           <span>İY 1.5 Alt: <strong>${iy ? (okIy ? '✓' : '✗') : '–'}</strong></span>
         </div>`;
+    }
+
+    function updateHeScorer() {
+      const out = document.getElementById('sc-total-out');
+      if (!out) return;
+      const b = getRiskBands();
+      const he = Number(document.getElementById('risk-m-he')?.value || 0);
+      const kg = Number(document.getElementById('risk-m-kg')?.value || 0);
+      const iy = Number(document.getElementById('risk-m-iy15')?.value || 0);
+      const o25 = Number(document.getElementById('sc-o25')?.value || 0);
+      const ms1 = Number(document.getElementById('sc-ms1')?.value || 0);
+
+      let autoPts = 0;
+      if (he >= b.heMin && he <= b.heMax) autoPts += 15; else if (he >= b.heMin - 0.3 && he <= b.heMax + 0.3) autoPts += 7;
+      if (kg >= b.kgMin && kg <= b.kgMax) autoPts += 12; else if (kg >= b.kgMin - 0.15 && kg <= b.kgMax + 0.15) autoPts += 6;
+      if (iy >= b.iyMin && iy <= b.iyMax) autoPts += 12; else if (iy >= b.iyMin - 0.1 && iy <= b.iyMax + 0.1) autoPts += 6;
+      if (o25 >= 1.65 && o25 <= 1.95) autoPts += 10; else if (o25 >= 1.55 && o25 <= 2.10) autoPts += 5;
+      if (ms1 >= 1.65 && ms1 <= 2.95) autoPts += 8;
+      // If user ticks tactical boxes & enters valid odds, give baseline 8 model pts if ratio looks sane
+      if (he >= 3.0 && kg >= 1.45 && iy >= 1.30) autoPts += 8;
+
+      let tacPts = 0;
+      if (document.getElementById('sc-t1')?.checked) tacPts += 10;
+      if (document.getElementById('sc-t2')?.checked) tacPts += 8;
+      if (document.getElementById('sc-t3')?.checked) tacPts += 7;
+      if (document.getElementById('sc-t4')?.checked) tacPts += 5;
+      if (document.getElementById('sc-t5')?.checked) tacPts += 5;
+
+      const total = Math.min(100, autoPts + tacPts);
+      const grade = total >= 80 ? 'A+ ALTIN ADAY' : (total >= 65 ? 'B İYİ ADAY' : (total >= 50 ? 'C SINIRDA' : 'PAS'));
+      const cls = total >= 80 ? 'text-emerald-300 border-emerald-500/45 bg-emerald-500/10' : (total >= 65 ? 'text-amber-300 border-amber-500/40 bg-amber-500/10' : (total >= 50 ? 'text-sky-300 border-sky-500/35 bg-sky-500/10' : 'text-rose-300 border-rose-500/30 bg-rose-500/10'));
+      out.className = `rounded-xl border p-2.5 text-center space-y-0.5 ${cls}`;
+      out.innerHTML = `<div class="text-lg font-black">${total} / 100 • ${grade}</div><div class="text-[10px] opacity-90">Oran/Model: ${autoPts}/65 • Taktik/Canlı: ${tacPts}/35</div>`;
     }
 
     function renderRisk() {
@@ -3941,7 +4391,7 @@
       filtered.sort((a, b) => {
         if (riskState.sort === 'yv_prob') return b.yvProb - a.yvProb;
         if (riskState.sort === 'time') return new Date(a.match.commenceTime || 0) - new Date(b.match.commenceTime || 0);
-        return (b.score - a.score) || (b.yvProb - a.yvProb);
+        return (b.score - a.score) || (b.autoPts - a.autoPts) || (b.yvProb - a.yvProb);
       });
 
       if (badge) badge.textContent = `${filtered.length} Maç`;
@@ -3990,7 +4440,7 @@
               <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
               <div class="mt-1 flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${scPill}">${scTxt}</span>
-                <span class="text-[10px] text-slate-400">Hayır/Evet Model: <strong class="text-amber-300">%${r.yvProb.toFixed(1)}</strong></span>
+                <span class="text-[10px] text-slate-400">Model: <strong class="text-amber-300">%${r.yvProb.toFixed(1)}</strong> • Oto Puan: <strong class="${r.autoPts >= 50 ? 'text-emerald-300' : (r.autoPts >= 36 ? 'text-amber-300' : 'text-slate-300')}">${r.autoPts}/65</strong></span>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -4005,6 +4455,11 @@
             <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[10px] ${r.okProb ? 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10' : 'text-slate-400 border-slate-800 bg-slate-950/80'}">
               <span class="font-semibold">Model Hayır / Evet <span class="text-slate-500">(≥ %${bands.minYvProb.toFixed(0)})</span></span>
               <span class="font-extrabold ${r.okProb ? 'text-emerald-200' : 'text-slate-300'}">%${r.yvProb.toFixed(1)} ${r.okProb ? '✓' : '✗'}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 pt-0.5 text-[9px] text-center">
+              <div class="rounded-md border px-1 py-1 ${r.okO25 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-slate-800 bg-slate-950/70 text-slate-400'}">2.5Ü: <strong>${r.o25Odds ? r.o25Odds.toFixed(2) : '-'}</strong> ${r.okO25 ? '✓' : '✗'}</div>
+              <div class="rounded-md border px-1 py-1 ${r.okBal ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-slate-800 bg-slate-950/70 text-slate-400'}">Denge: <strong>${r.ms1Odds ? r.ms1Odds.toFixed(2) : '-'}</strong> ${r.okBal ? '✓' : '✗'}</div>
+              <div class="rounded-md border px-1 py-1 ${r.okP1Low ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-slate-800 bg-slate-950/70 text-slate-400'}">1Y KG: <strong>%${r.p1Yes ? r.p1Yes.toFixed(0) : '-'}</strong> ${r.okP1Low ? '✓' : '✗'}</div>
             </div>
           </div>
         </div>`;
@@ -6964,12 +7419,67 @@
 
     ['risk-m-he', 'risk-m-kg', 'risk-m-iy15'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('input', updateRiskManual);
+      if (el) el.addEventListener('input', () => { updateRiskManual(); updateHeScorer(); });
     });
     ['risk-b-he-min', 'risk-b-he-max', 'risk-b-kg-min', 'risk-b-kg-max', 'risk-b-iy-min', 'risk-b-iy-max', 'risk-b-prob-min'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', () => { updateRiskManual(); renderRisk(); });
     });
+
+    ['sc-t1','sc-t2','sc-t3','sc-t4','sc-t5','sc-o25','sc-ms1'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('change', updateHeScorer);
+        el.addEventListener('input', updateHeScorer);
+      }
+    });
+    updateHeScorer();
+
+    // 1.Y / 2.Y 1.5 Toggle & Goal-Minutes Scorer listeners
+    const btnIy151h = document.getElementById('btn-iy15-1h');
+    const btnIy152h = document.getElementById('btn-iy15-2h');
+    if (btnIy151h) btnIy151h.addEventListener('click', () => { iy15State.half = '1h'; renderIy15(); renderOuScorerChecks(); });
+    if (btnIy152h) btnIy152h.addEventListener('click', () => { iy15State.half = '2h'; renderIy15(); renderOuScorerChecks(); });
+    const ouScUnder = document.getElementById('ou-sc-under');
+    const ouScOver = document.getElementById('ou-sc-over');
+    if (ouScUnder) ouScUnder.addEventListener('click', () => { ouScorerState.pick = 'under'; renderOuScorerChecks(); });
+    if (ouScOver) ouScOver.addEventListener('click', () => { ouScorerState.pick = 'over'; renderOuScorerChecks(); });
+    ['ou-sc-odds', 'ou-sc-ms25', 'ou-sc-prob'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updateOuScorer);
+    });
+    const ouScChecksEl = document.getElementById('ou-sc-checks');
+    if (ouScChecksEl) {
+      ouScChecksEl.addEventListener('change', e => {
+        const inp = e.target.closest('.ou-ck-inp');
+        if (!inp) return;
+        ouScorerState.checks[inp.getAttribute('data-ou-ck')] = inp.checked;
+        updateOuScorer();
+      });
+    }
+    renderOuScorerChecks();
+
+    // 4-Way KG Strategy Scorer listeners
+    document.querySelectorAll('.qsc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        qscState.combo = btn.getAttribute('data-qsc') || 'yv';
+        renderQscChecks();
+      });
+    });
+    ['qsc-combo-odds', 'qsc-kg-odds', 'qsc-iy15-odds', 'qsc-o25-odds', 'qsc-ms1-odds', 'qsc-prob'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updateQscScore);
+    });
+    const qscChecksEl = document.getElementById('qsc-checks');
+    if (qscChecksEl) {
+      qscChecksEl.addEventListener('change', e => {
+        const inp = e.target.closest('.qsc-ck-inp');
+        if (!inp) return;
+        qscState.checks[inp.getAttribute('data-qsc-ck')] = inp.checked;
+        updateQscScore();
+      });
+    }
+    renderQscChecks();
 
     const riskListEl = document.getElementById('risk-list');
     if (riskListEl) {
