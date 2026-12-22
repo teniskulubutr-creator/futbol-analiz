@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T18:33:58.504289+00:00",
+  "updated_at": "2026-12-22T00:37:54.035964+00:00",
   "teams": {
     "Galatasaray": {
       "name": "Galatasaray",
@@ -22,11 +22,11 @@
     "Trabzonspor": {
       "name": "Trabzonspor",
       "league": "Süper Lig",
-      "gp": 15.0,
-      "home_gf": 2.389,
-      "home_ga": 0.66,
-      "away_gf": 1.877,
-      "away_ga": 0.807
+      "gp": 16.0,
+      "home_gf": 2.24,
+      "home_ga": 0.675,
+      "away_gf": 1.76,
+      "away_ga": 0.825
     },
     "Amed SFK": {
       "name": "Amed SFK",
@@ -36,6 +36,15 @@
       "home_ga": 1.069,
       "away_gf": 2.09,
       "away_ga": 1.306
+    },
+    "Kocaelispor": {
+      "name": "Kocaelispor",
+      "league": "Süper Lig",
+      "gp": 16.0,
+      "home_gf": 1.47,
+      "home_ga": 0.787,
+      "away_gf": 1.155,
+      "away_ga": 0.963
     },
     "Fenerbahce": {
       "name": "Fenerbahce",
@@ -54,15 +63,6 @@
       "home_ga": 0.9,
       "away_gf": 1.265,
       "away_ga": 1.1
-    },
-    "Kocaelispor": {
-      "name": "Kocaelispor",
-      "league": "Süper Lig",
-      "gp": 15.0,
-      "home_gf": 1.493,
-      "home_ga": 0.84,
-      "away_gf": 1.173,
-      "away_ga": 1.027
     },
     "Istanbul Basaksehir": {
       "name": "Istanbul Basaksehir",
@@ -217,6 +217,15 @@
       "away_gf": 1.595,
       "away_ga": 1.169
     },
+    "Aston Villa": {
+      "name": "Aston Villa",
+      "league": "Şampiyonlar Ligi",
+      "gp": 6.0,
+      "home_gf": 2.427,
+      "home_ga": 1.2,
+      "away_gf": 1.907,
+      "away_ga": 1.467
+    },
     "Newcastle United": {
       "name": "Newcastle United",
       "league": "Premier League",
@@ -238,11 +247,11 @@
     "Chelsea": {
       "name": "Chelsea",
       "league": "Premier League",
-      "gp": 15.0,
-      "home_gf": 2.24,
-      "home_ga": 1.62,
-      "away_gf": 1.76,
-      "away_ga": 1.98
+      "gp": 16.0,
+      "home_gf": 2.1,
+      "home_ga": 1.631,
+      "away_gf": 1.65,
+      "away_ga": 1.994
     },
     "AFC Bournemouth": {
       "name": "AFC Bournemouth",
@@ -252,15 +261,6 @@
       "home_ga": 0.9,
       "away_gf": 2.2,
       "away_ga": 1.1
-    },
-    "Aston Villa": {
-      "name": "Aston Villa",
-      "league": "Şampiyonlar Ligi",
-      "gp": 6.0,
-      "home_gf": 2.427,
-      "home_ga": 1.2,
-      "away_gf": 1.907,
-      "away_ga": 1.467
     },
     "Tottenham Hotspur": {
       "name": "Tottenham Hotspur",
@@ -388,6 +388,15 @@
       "away_gf": 1.656,
       "away_ga": 1.488
     },
+    "Athletic Club": {
+      "name": "Athletic Club",
+      "league": "La Liga",
+      "gp": 17.0,
+      "home_gf": 1.845,
+      "home_ga": 0.953,
+      "away_gf": 1.449,
+      "away_ga": 1.165
+    },
     "Villarreal": {
       "name": "Villarreal",
       "league": "Şampiyonlar Ligi",
@@ -405,15 +414,6 @@
       "home_ga": 1.2,
       "away_gf": 1.907,
       "away_ga": 1.467
-    },
-    "Athletic Club": {
-      "name": "Athletic Club",
-      "league": "La Liga",
-      "gp": 16.0,
-      "home_gf": 1.82,
-      "home_ga": 0.956,
-      "away_gf": 1.43,
-      "away_ga": 1.169
     },
     "Alavés": {
       "name": "Alavés",
@@ -1273,11 +1273,11 @@
     "FC Famalicao": {
       "name": "FC Famalicao",
       "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.6,
-      "home_ga": 1.35,
-      "away_gf": 1.257,
-      "away_ga": 1.65
+      "gp": 15.0,
+      "home_gf": 1.717,
+      "home_ga": 1.5,
+      "away_gf": 1.349,
+      "away_ga": 1.833
     },
     "C.D. Nacional": {
       "name": "C.D. Nacional",
@@ -1318,11 +1318,11 @@
     "Rio Ave": {
       "name": "Rio Ave",
       "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.04,
-      "home_ga": 1.736,
-      "away_gf": 0.817,
-      "away_ga": 2.121
+      "gp": 15.0,
+      "home_gf": 1.12,
+      "home_ga": 1.92,
+      "away_gf": 0.88,
+      "away_ga": 2.347
     },
     "Casa Pia": {
       "name": "Casa Pia",
