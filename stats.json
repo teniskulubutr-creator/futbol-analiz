@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T18:35:58.988080+00:00",
+  "updated_at": "2026-12-23T00:37:15.412946+00:00",
   "teams": {
     "Galatasaray": {
       "name": "Galatasaray",
@@ -1234,6 +1234,15 @@
       "away_gf": 0.88,
       "away_ga": 1.027
     },
+    "Braga": {
+      "name": "Braga",
+      "league": "Primeira Liga",
+      "gp": 15.0,
+      "home_gf": 1.643,
+      "home_ga": 1.14,
+      "away_gf": 1.291,
+      "away_ga": 1.393
+    },
     "Arouca": {
       "name": "Arouca",
       "league": "Primeira Liga",
@@ -1243,23 +1252,14 @@
       "away_gf": 0.997,
       "away_ga": 0.953
     },
-    "Braga": {
-      "name": "Braga",
-      "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.52,
-      "home_ga": 1.093,
-      "away_gf": 1.194,
-      "away_ga": 1.336
-    },
     "Académico de Viseu": {
       "name": "Académico de Viseu",
       "league": "Primeira Liga",
-      "gp": 14.0,
-      "home_gf": 1.44,
-      "home_ga": 1.221,
-      "away_gf": 1.131,
-      "away_ga": 1.493
+      "gp": 15.0,
+      "home_gf": 1.493,
+      "home_ga": 1.32,
+      "away_gf": 1.173,
+      "away_ga": 1.613
     },
     "Alverca": {
       "name": "Alverca",
@@ -1345,11 +1345,11 @@
     "Estoril": {
       "name": "Estoril",
       "league": "Primeira Liga",
-      "gp": 13.0,
-      "home_gf": 0.689,
-      "home_ga": 1.592,
-      "away_gf": 0.542,
-      "away_ga": 1.946
+      "gp": 14.0,
+      "home_gf": 0.72,
+      "home_ga": 1.671,
+      "away_gf": 0.566,
+      "away_ga": 2.043
     },
     "Union St.-Gilloise": {
       "name": "Union St.-Gilloise",
