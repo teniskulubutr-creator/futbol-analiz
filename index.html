@@ -1092,6 +1092,26 @@
           </div>
         </details>
 
+        <!-- PRO PANEL: İY / 2Y KG & 1.5 Alt-Üst Analizi (Gerçek Ev/Dep Verisi) -->
+        <div id="halfMarketsPanel" class="rounded-xl border border-blue-500/35 bg-slate-950/90 p-3 space-y-2.5 text-slate-200">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold text-white">İY / 2Y KG &amp; 1.5 Alt-Üst Analizi (Gerçek Ev/Dep Verisi)</h3>
+            <label class="cursor-pointer shrink-0 px-2 py-1 rounded-md bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-200 text-[10px] font-bold transition">
+              stats.json Yükle
+              <input id="hmFileInp" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5 text-[11px]">
+            <select id="hmLeague" class="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-semibold focus:outline-none focus:border-blue-500"></select>
+            <select id="hmHome" class="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-semibold focus:outline-none focus:border-blue-500"></select>
+            <select id="hmAway" class="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-semibold focus:outline-none focus:border-blue-500"></select>
+            <button type="button" id="hmCalcBtn" class="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold transition">Hesapla</button>
+          </div>
+          <div id="hmOutput" class="text-[11px] leading-relaxed">
+            <span class="text-slate-400">Veriler yükleniyor...</span>
+          </div>
+        </div>
+
         <!-- stats.json Yarı Modeli (calculateHalfMarkets) -->
         <details class="bg-slate-950/80 border border-violet-500/35 rounded-xl px-3 py-2 text-[11px]">
           <summary class="cursor-pointer font-bold text-violet-300 select-none">stats.json Yarı Modeli (4'lü KG + 4'lü 1.5 Alt/Üst)</summary>
@@ -8773,6 +8793,216 @@
     }
 
     if (window.lucide) lucide.createIcons();
+  </script>
+  <script>
+  (function () {
+    const UEFA_SET = new Set(['Şampiyonlar Ligi', 'Avrupa Ligi', 'Konferans Ligi']);
+    let statsData = null;
+
+    function formatProb(p) {
+      return {
+        pct: (p * 100).toFixed(2) + '%',
+        odd: p > 0 ? (1 / p).toFixed(2) : '-'
+      };
+    }
+
+    function calculateHalfMarketsPro(data, homeName, awayName, leagueName, fhShare = 0.43, shrinkK = 4) {
+      if (!data || !data.teams) return null;
+      const isEuro = UEFA_SET.has(leagueName);
+      const homeTeam = data.teams[homeName];
+      const awayTeam = data.teams[awayName];
+      if (!homeTeam || !awayTeam) return null;
+
+      const hStats = (isEuro && homeTeam.europe && homeTeam.europe[leagueName]) ? homeTeam.europe[leagueName] : homeTeam;
+      const aStats = (isEuro && awayTeam.europe && awayTeam.europe[leagueName]) ? awayTeam.europe[leagueName] : awayTeam;
+
+      const lgAvg = (data.league_averages && data.league_averages[leagueName]) || {
+        home_gf: 1.60, home_ga: 1.35, away_gf: 1.35, away_ga: 1.60
+      };
+
+      const hGP = hStats.home_gp || (hStats.gp ? hStats.gp / 2 : 8);
+      const aGP = aStats.away_gp || (aStats.gp ? aStats.gp / 2 : 8);
+
+      const shrink = (val, gp, avg) => (Number(val || 0) * gp + avg * shrinkK) / (gp + shrinkK);
+
+      const hGF = shrink(hStats.home_gf, hGP, lgAvg.home_gf);
+      const hGA = shrink(hStats.home_ga, hGP, lgAvg.home_ga);
+      const aGF = shrink(aStats.away_gf, aGP, lgAvg.away_gf);
+      const aGA = shrink(aStats.away_ga, aGP, lgAvg.away_ga);
+
+      const lambdaHome = (hGF / lgAvg.home_gf) * (aGA / lgAvg.away_ga) * lgAvg.home_gf;
+      const lambdaAway = (aGF / lgAvg.away_gf) * (hGA / lgAvg.home_ga) * lgAvg.away_gf;
+
+      const shShare = 1 - fhShare;
+      const lHF = lambdaHome * fhShare, lAF = lambdaAway * fhShare, lTF = lHF + lAF;
+      const lHS = lambdaHome * shShare, lAS = lambdaAway * shShare, lTS = lHS + lAS;
+
+      const pBttsFH_Y = (1 - Math.exp(-lHF)) * (1 - Math.exp(-lAF));
+      const pBttsFH_N = 1 - pBttsFH_Y;
+      const pBttsSH_Y = (1 - Math.exp(-lHS)) * (1 - Math.exp(-lAS));
+      const pBttsSH_N = 1 - pBttsSH_Y;
+
+      const pU15_FH = Math.exp(-lTF) * (1 + lTF), pO15_FH = 1 - pU15_FH;
+      const pU15_SH = Math.exp(-lTS) * (1 + lTS), pO15_SH = 1 - pU15_SH;
+
+      return {
+        expected: {
+          home: lambdaHome.toFixed(2),
+          away: lambdaAway.toFixed(2),
+          total: (lambdaHome + lambdaAway).toFixed(2),
+          fh: lTF.toFixed(2),
+          sh: lTS.toFixed(2)
+        },
+        btts4: [
+          ['İY KG Var / 2Y KG Var', formatProb(pBttsFH_Y * pBttsSH_Y)],
+          ['İY KG Var / 2Y KG Yok', formatProb(pBttsFH_Y * pBttsSH_N)],
+          ['İY KG Yok / 2Y KG Var', formatProb(pBttsFH_N * pBttsSH_Y)],
+          ['İY KG Yok / 2Y KG Yok', formatProb(pBttsFH_N * pBttsSH_N)]
+        ],
+        ouSingle: [
+          ['İY 1.5 Alt', formatProb(pU15_FH)],
+          ['İY 1.5 Üst', formatProb(pO15_FH)],
+          ['2Y 1.5 Alt', formatProb(pU15_SH)],
+          ['2Y 1.5 Üst', formatProb(pO15_SH)]
+        ],
+        ou4: [
+          ['İY 1.5 Üst / 2Y 1.5 Üst', formatProb(pO15_FH * pO15_SH)],
+          ['İY 1.5 Üst / 2Y 1.5 Alt', formatProb(pO15_FH * pU15_SH)],
+          ['İY 1.5 Alt / 2Y 1.5 Üst', formatProb(pU15_FH * pO15_SH)],
+          ['İY 1.5 Alt / 2Y 1.5 Alt', formatProb(pU15_FH * pU15_SH)]
+        ]
+      };
+    }
+    window.calculateHalfMarketsPro = calculateHalfMarketsPro;
+
+    function renderTable(title, rows) {
+      return `
+        <div class="mt-2.5">
+          <div class="font-semibold mb-1 text-blue-300 text-[10px]">${title}</div>
+          <table class="w-full border-collapse bg-slate-900 rounded-lg overflow-hidden text-[10px]">
+            <thead>
+              <tr class="bg-slate-800 text-slate-300 text-left">
+                <th class="px-2.5 py-1.5">Pazar / Kombinasyon</th>
+                <th class="px-2.5 py-1.5 text-right">Olasılık</th>
+                <th class="px-2.5 py-1.5 text-right">Adil Oran</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(([label, val]) => `
+                <tr class="border-t border-slate-800">
+                  <td class="px-2.5 py-1.5 text-slate-200">${label}</td>
+                  <td class="px-2.5 py-1.5 text-right font-bold text-white">${val.pct}</td>
+                  <td class="px-2.5 py-1.5 text-right font-bold text-amber-300">${val.odd}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function populateTeams(leagueName) {
+      if (!statsData || !statsData.teams) return;
+      const isEuro = UEFA_SET.has(leagueName);
+      const list = Object.values(statsData.teams)
+        .filter(t => isEuro ? (t.league === leagueName || (t.europe && t.europe[leagueName])) : (!leagueName || t.league === leagueName))
+        .map(t => t.name)
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, 'tr'));
+      const finalList = list.length ? list : Object.keys(statsData.teams).sort((a, b) => a.localeCompare(b, 'tr'));
+
+      const homeSel = document.getElementById('hmHome');
+      const awaySel = document.getElementById('hmAway');
+      if (!homeSel || !awaySel) return;
+      const opts = finalList.map(n => `<option value="${String(n).replace(/"/g, '&quot;')}">${n}</option>`).join('');
+      homeSel.innerHTML = opts;
+      awaySel.innerHTML = opts;
+      if (finalList.length > 1) awaySel.selectedIndex = 1;
+    }
+
+    function runCalc() {
+      const out = document.getElementById('hmOutput');
+      if (!out || !statsData) return;
+      const lg = document.getElementById('hmLeague')?.value || '';
+      const h = document.getElementById('hmHome')?.value || '';
+      const a = document.getElementById('hmAway')?.value || '';
+      const res = calculateHalfMarketsPro(statsData, h, a, lg);
+      if (!res) {
+        out.innerHTML = '<span class="text-rose-300">Seçili takımlardan biri stats.json içinde bulunamadı.</span>';
+        return;
+      }
+
+      out.innerHTML = `
+        <div class="p-2 bg-slate-900 border border-slate-800 rounded-lg text-[10px]">
+          <strong class="text-white">${h} vs ${a}</strong> (${lg || 'Genel'}) &nbsp;|&nbsp;
+          Beklenen Gol: <strong class="text-emerald-300">${res.expected.home} - ${res.expected.away}</strong>
+          (Toplam: <strong>${res.expected.total}</strong> | İY: <strong>${res.expected.fh}</strong>, 2Y: <strong>${res.expected.sh}</strong>)
+        </div>
+        ${renderTable("4'lü İY / 2Y KG Kombinasyonları", res.btts4)}
+        ${renderTable("Tekil Yarı 1.5 Alt / Üst", res.ouSingle)}
+        ${renderTable("4'lü İY / 2Y 1.5 Alt-Üst Kombinasyonları", res.ou4)}
+      `;
+    }
+
+    function initWithData(data) {
+      statsData = data;
+      window._uploadedStatsJson = data;
+      const lgSel = document.getElementById('hmLeague');
+      if (!lgSel) return;
+      const lgSet = new Set(Object.keys(data.league_averages || {}));
+      if (lgSet.size === 0 && data.teams) {
+        Object.values(data.teams).forEach(t => { if (t && t.league) lgSet.add(t.league); });
+      }
+      const leagues = Array.from(lgSet);
+      lgSel.innerHTML = leagues.length
+        ? leagues.map(l => `<option value="${l}">${l}</option>`).join('')
+        : '<option value="Genel">Genel</option>';
+      populateTeams(leagues[0] || '');
+      runCalc();
+    }
+
+    const lgSel = document.getElementById('hmLeague');
+    const calcBtn = document.getElementById('hmCalcBtn');
+    const hSel = document.getElementById('hmHome');
+    const aSel = document.getElementById('hmAway');
+    const fInp = document.getElementById('hmFileInp');
+    if (lgSel) lgSel.addEventListener('change', e => { populateTeams(e.target.value); runCalc(); });
+    if (calcBtn) calcBtn.addEventListener('click', runCalc);
+    if (hSel) hSel.addEventListener('change', runCalc);
+    if (aSel) aSel.addEventListener('change', runCalc);
+    if (fInp) {
+      fInp.addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const j = JSON.parse(String(r.result || '{}'));
+            if (!j.teams) throw new Error('teams objesi yok');
+            initWithData(j);
+          } catch (err) {
+            const out = document.getElementById('hmOutput');
+            if (out) out.innerHTML = '<span class="text-rose-300">Geçersiz stats.json dosyası.</span>';
+          }
+        };
+        r.readAsText(f);
+      });
+    }
+
+    fetch('stats.json?v=' + Date.now())
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(data => initWithData(data))
+      .catch(() => {
+        const out = document.getElementById('hmOutput');
+        if (window._uploadedStatsJson && window._uploadedStatsJson.teams) {
+          initWithData(window._uploadedStatsJson);
+        } else if (typeof state !== 'undefined' && state.teamStats && Object.keys(state.teamStats).length > 0) {
+          const teamsObj = {};
+          Object.entries(state.teamStats).forEach(([k, v]) => { teamsObj[v.name || k] = { ...v, name: v.name || k, league: v.league || 'Genel' }; });
+          initWithData({ teams: teamsObj, league_averages: {} });
+        } else if (out) {
+          out.innerHTML = '<span class="text-amber-300">stats.json henüz bulunamadı — sağ üstteki <strong>stats.json Yükle</strong> butonuyla seçebilir veya GitHub Pages ile aynı klasöre koyabilirsin.</span>';
+        }
+      });
+  })();
   </script>
 </body>
 </html>
