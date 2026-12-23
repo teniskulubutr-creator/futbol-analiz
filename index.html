@@ -787,10 +787,11 @@
           <span id="iy15-count-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">0 Maç</span>
         </div>
 
-        <!-- Half Toggle: 1. Yarı 1.5 | 2. Yarı 1.5 -->
-        <div class="grid grid-cols-2 gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
+        <!-- Half Toggle: 1. Yarı 1.5 | 2. Yarı 1.5 | 4'lü Kombin -->
+        <div class="grid grid-cols-3 gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1">
           <button type="button" id="btn-iy15-1h" class="py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition">1. Yarı 1.5</button>
           <button type="button" id="btn-iy15-2h" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">2. Yarı 1.5</button>
+          <button type="button" id="btn-iy15-combo" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">4'lü Kombin</button>
         </div>
 
         <!-- Summary KPI Strip -->
@@ -1088,6 +1089,42 @@
             <div id="qsc-checks" class="space-y-1.5 text-[10px]"></div>
             <div id="qsc-out" class="rounded-xl border border-slate-700 bg-slate-900 p-2.5 text-center space-y-0.5"></div>
             <div id="qsc-tip" class="text-[9px] text-emerald-300/90 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2.5 py-1.5"></div>
+          </div>
+        </details>
+
+        <!-- stats.json Yarı Modeli (calculateHalfMarkets) -->
+        <details class="bg-slate-950/80 border border-violet-500/35 rounded-xl px-3 py-2 text-[11px]">
+          <summary class="cursor-pointer font-bold text-violet-300 select-none">stats.json Yarı Modeli (4'lü KG + 4'lü 1.5 Alt/Üst)</summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 font-bold transition">
+                stats.json Yükle
+                <input id="sj-file-inp" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button type="button" id="sj-fetch-btn" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/35 text-sky-200 font-bold transition">stats.json Çek</button>
+              <span id="sj-status" class="text-[10px] text-slate-400">Veri: Mevcut Takım Listesi</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">Ev Sahibi</span>
+                <select id="sj-home" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-semibold"></select>
+              </label>
+              <label class="block space-y-0.5">
+                <span class="text-slate-400">Deplasman</span>
+                <select id="sj-away" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white font-semibold"></select>
+              </label>
+            </div>
+            <div class="flex items-center gap-2 text-[10px]">
+              <label class="flex items-center gap-1.5 text-slate-200 cursor-pointer shrink-0">
+                <input type="checkbox" id="sj-is-eu" class="accent-violet-500" /> Avrupa Maçı
+              </label>
+              <select id="sj-eu-comp" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-semibold disabled:opacity-50" disabled>
+                <option value="Şampiyonlar Ligi">Şampiyonlar Ligi</option>
+                <option value="Avrupa Ligi">Avrupa Ligi</option>
+              </select>
+              <button type="button" id="sj-calc-btn" class="px-3 py-1 rounded-lg bg-violet-500 hover:bg-violet-400 text-slate-950 font-extrabold transition shrink-0">Hesapla</button>
+            </div>
+            <div id="sj-result" class="space-y-2 text-[10px]"></div>
           </div>
         </details>
       </div>
@@ -3690,6 +3727,228 @@
         <div class="text-[10px]">Adil Oran: <strong>${res.fairU15.toFixed(2)}</strong> • ${evTxt}</div>`;
     }
 
+    // ---------- STATS.JSON YARI MODELİ (calculateHalfMarkets) ----------
+    window._uploadedStatsJson = window._uploadedStatsJson || null;
+
+    /**
+     * stats.json verilerini kullanarak 4'lü İY/2Y KG kombinasyonlarını,
+     * İY 1.5 Alt/Üst ve 2Y 1.5 Alt/Üst olasılıklarını ve 4'lü Alt/Üst kombinasyonlarını hesaplar.
+     */
+    function calculateHalfMarkets(statsData, homeName, awayName, isEurope = false, europeComp = null) {
+      if (!statsData || !statsData.teams) {
+        return { error: "stats.json verisi henüz yüklenmedi." };
+      }
+      const findKey = (target) => {
+        if (!target) return null;
+        if (statsData.teams[target]) return target;
+        const nt = normTeamKey(target);
+        const keys = Object.keys(statsData.teams);
+        for (const k of keys) {
+          const nk = normTeamKey(k);
+          if (nk === nt) return k;
+        }
+        for (const k of keys) {
+          const nk = normTeamKey(k);
+          if (nk.length >= 4 && nt.length >= 4 && (nk.includes(nt) || nt.includes(nk))) return k;
+        }
+        return null;
+      };
+
+      const hKey = findKey(homeName);
+      const aKey = findKey(awayName);
+      const homeTeam = hKey ? statsData.teams[hKey] : null;
+      const awayTeam = aKey ? statsData.teams[aKey] : null;
+
+      if (!homeTeam || !awayTeam) {
+        return { error: "Takımlardan biri veya ikisi stats.json içinde bulunamadı." };
+      }
+
+      // Avrupa maçı ise ilgili Avrupa istatistiğini, yoksa lig istatistiğini al
+      const hStats = (isEurope && europeComp && homeTeam.europe && homeTeam.europe[europeComp])
+        ? homeTeam.europe[europeComp] : homeTeam;
+      const aStats = (isEurope && europeComp && awayTeam.europe && awayTeam.europe[europeComp])
+        ? awayTeam.europe[europeComp] : awayTeam;
+
+      // 1. Maç başı beklenen goller (Lambda)
+      const lambdaHome = (Number(hStats.home_gf || 0) + Number(aStats.away_ga || 0)) / 2;
+      const lambdaAway = (Number(aStats.away_gf || 0) + Number(hStats.home_ga || 0)) / 2;
+
+      // 2. Yarı bazlı gol dağılım ağırlıkları (%43 İlk Yarı, %57 İkinci Yarı)
+      const FH_SHARE = 0.43;
+      const SH_SHARE = 0.57;
+
+      const lHomeFH = lambdaHome * FH_SHARE;
+      const lAwayFH = lambdaAway * FH_SHARE;
+      const lTotalFH = lHomeFH + lAwayFH;
+
+      const lHomeSH = lambdaHome * SH_SHARE;
+      const lAwaySH = lambdaAway * SH_SHARE;
+      const lTotalSH = lHomeSH + lAwaySH;
+
+      const formatProb = (p) => ({
+        probability: (p * 100).toFixed(2) + "%",
+        rawProb: p,
+        fairOdd: p > 0 ? (1 / p).toFixed(2) : "-"
+      });
+
+      // 3. Yarı Bazlı KG Var/Yok Olasılıkları: P(Gol >= 1) = 1 - e^(-lambda)
+      const pBttsFH_Yes = (1 - Math.exp(-lHomeFH)) * (1 - Math.exp(-lAwayFH));
+      const pBttsFH_No = 1 - pBttsFH_Yes;
+
+      const pBttsSH_Yes = (1 - Math.exp(-lHomeSH)) * (1 - Math.exp(-lAwaySH));
+      const pBttsSH_No = 1 - pBttsSH_Yes;
+
+      // 4. Yarı Bazlı 1.5 Alt / Üst Olasılıkları: P(<=1) = e^(-L) * (1 + L)
+      const pUnder15_FH = Math.exp(-lTotalFH) * (1 + lTotalFH);
+      const pOver15_FH = 1 - pUnder15_FH;
+
+      const pUnder15_SH = Math.exp(-lTotalSH) * (1 + lTotalSH);
+      const pOver15_SH = 1 - pUnder15_SH;
+
+      return {
+        match: `${hKey} vs ${aKey}`,
+        expectedGoals: {
+          home: lambdaHome.toFixed(2),
+          away: lambdaAway.toFixed(2),
+          total: (lambdaHome + lambdaAway).toFixed(2),
+          firstHalfTotal: lTotalFH.toFixed(2),
+          secondHalfTotal: lTotalSH.toFixed(2)
+        },
+        bttsCombinations: {
+          "İY KG Var / 2Y KG Var": formatProb(pBttsFH_Yes * pBttsSH_Yes),
+          "İY KG Var / 2Y KG Yok": formatProb(pBttsFH_Yes * pBttsSH_No),
+          "İY KG Yok / 2Y KG Var": formatProb(pBttsFH_No * pBttsSH_Yes),
+          "İY KG Yok / 2Y KG Yok": formatProb(pBttsFH_No * pBttsSH_No)
+        },
+        overUnder15: {
+          firstHalf: {
+            "İY 1.5 Alt": formatProb(pUnder15_FH),
+            "İY 1.5 Üst": formatProb(pOver15_FH)
+          },
+          secondHalf: {
+            "2Y 1.5 Alt": formatProb(pUnder15_SH),
+            "2Y 1.5 Üst": formatProb(pOver15_SH)
+          }
+        },
+        overUnder15Combinations: {
+          "İY 1.5 Üst / 2Y 1.5 Üst": formatProb(pOver15_FH * pOver15_SH),
+          "İY 1.5 Üst / 2Y 1.5 Alt": formatProb(pOver15_FH * pUnder15_SH),
+          "İY 1.5 Alt / 2Y 1.5 Üst": formatProb(pUnder15_FH * pOver15_SH),
+          "İY 1.5 Alt / 2Y 1.5 Alt": formatProb(pUnder15_FH * pUnder15_SH)
+        }
+      };
+    }
+
+    function getActiveStatsJson() {
+      if (window._uploadedStatsJson && window._uploadedStatsJson.teams && Object.keys(window._uploadedStatsJson.teams).length > 0) {
+        return { data: window._uploadedStatsJson, source: 'stats.json' };
+      }
+      if (state.teamStats && Object.keys(state.teamStats).length > 0) {
+        return { data: { teams: state.teamStats }, source: 'Takım İstatistik' };
+      }
+      return { data: { teams: {} }, source: 'Yok' };
+    }
+
+    function populateStatsJsonSelects() {
+      const hSel = document.getElementById('sj-home');
+      const aSel = document.getElementById('sj-away');
+      const stEl = document.getElementById('sj-status');
+      if (!hSel || !aSel) return;
+      const { data, source } = getActiveStatsJson();
+      const names = Object.keys(data.teams || {}).sort((a, b) => a.localeCompare(b, 'tr'));
+      if (stEl) stEl.textContent = names.length ? `Veri: ${source} (${names.length} takım)` : 'Veri yok — stats.json yükle';
+      const prevH = hSel.value;
+      const prevA = aSel.value;
+      const opts = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      hSel.innerHTML = opts || '<option value="">Takım yok</option>';
+      aSel.innerHTML = opts || '<option value="">Takım yok</option>';
+      if (prevH && names.includes(prevH)) hSel.value = prevH;
+      if (prevA && names.includes(prevA)) aSel.value = prevA;
+      else if (names.length > 1) aSel.selectedIndex = 1;
+    }
+
+    function renderStatsJsonCalc() {
+      const out = document.getElementById('sj-result');
+      const hName = document.getElementById('sj-home')?.value || '';
+      const aName = document.getElementById('sj-away')?.value || '';
+      const isEu = !!document.getElementById('sj-is-eu')?.checked;
+      const euComp = document.getElementById('sj-eu-comp')?.value || null;
+      if (!out) return;
+      const { data, source } = getActiveStatsJson();
+      const res = calculateHalfMarkets(data, hName, aName, isEu, isEu ? euComp : null);
+      if (res.error) {
+        out.innerHTML = `<div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-2 text-rose-200 text-center">${escapeHtml(res.error)}</div>`;
+        return;
+      }
+      const gridRows = (obj, colCls) => Object.entries(obj).map(([k, v]) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5 flex items-center justify-between gap-1">
+          <span class="text-slate-300 truncate">${k}</span>
+          <span class="shrink-0 font-extrabold ${colCls}">${v.probability} <span class="text-slate-400 font-semibold">(${v.fairOdd})</span></span>
+        </div>`).join('');
+      out.innerHTML = `
+        <div class="rounded-lg border border-violet-500/30 bg-violet-500/10 p-2 text-center space-y-0.5">
+          <div class="font-extrabold text-white">${escapeHtml(res.match)} <span class="text-[9px] text-violet-300 font-semibold">[${source}${isEu ? ' · ' + euComp : ''}]</span></div>
+          <div class="text-[10px] text-violet-200">Ev λ: <strong>${res.expectedGoals.home}</strong> • Dep λ: <strong>${res.expectedGoals.away}</strong> • Toplam: <strong>${res.expectedGoals.total}</strong> • İY: <strong>${res.expectedGoals.firstHalfTotal}</strong> • 2Y: <strong>${res.expectedGoals.secondHalfTotal}</strong></div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-[9px] font-bold text-sky-300 uppercase tracking-wide">4'lü İY / 2Y KG Kombinasyonları (Olasılık • Adil Oran)</div>
+          <div class="grid grid-cols-1 gap-1">${gridRows(res.bttsCombinations, 'text-sky-300')}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-1">
+          <div class="space-y-1">
+            <div class="text-[9px] font-bold text-amber-300 uppercase">İY 1.5 Alt / Üst</div>
+            ${gridRows(res.overUnder15.firstHalf, 'text-amber-300')}
+          </div>
+          <div class="space-y-1">
+            <div class="text-[9px] font-bold text-emerald-300 uppercase">2Y 1.5 Alt / Üst</div>
+            ${gridRows(res.overUnder15.secondHalf, 'text-emerald-300')}
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-[9px] font-bold text-violet-300 uppercase tracking-wide">4'lü İY 1.5 / 2Y 1.5 Alt-Üst Kombinasyonları</div>
+          <div class="grid grid-cols-1 gap-1">${gridRows(res.overUnder15Combinations, 'text-violet-200')}</div>
+        </div>`;
+    }
+
+    function getMatchHalfCombo15Data(m) {
+      if (!m || !m.markets) return null;
+      const { data, source } = getActiveStatsJson();
+      const lg = String(m.league || '').toLowerCase();
+      const isEu = lg.includes('champions') || lg.includes('şampiyonlar') || lg.includes('europa') || lg.includes('avrupa ligi');
+      const euComp = lg.includes('champions') || lg.includes('şampiyonlar') ? 'Şampiyonlar Ligi' : (isEu ? 'Avrupa Ligi' : null);
+      const calc = calculateHalfMarkets(data, m.homeTeam, m.awayTeam, isEu, euComp);
+      if (calc && !calc.error) {
+        const oc = calc.overUnder15Combinations;
+        const combos = [
+          { key: 'oo', label: 'İY 1.5 Üst / 2Y 1.5 Üst', prob: oc['İY 1.5 Üst / 2Y 1.5 Üst'].rawProb * 100, odds: Number(oc['İY 1.5 Üst / 2Y 1.5 Üst'].fairOdd), color: 'amber' },
+          { key: 'ou', label: 'İY 1.5 Üst / 2Y 1.5 Alt', prob: oc['İY 1.5 Üst / 2Y 1.5 Alt'].rawProb * 100, odds: Number(oc['İY 1.5 Üst / 2Y 1.5 Alt'].fairOdd), color: 'violet' },
+          { key: 'uo', label: 'İY 1.5 Alt / 2Y 1.5 Üst', prob: oc['İY 1.5 Alt / 2Y 1.5 Üst'].rawProb * 100, odds: Number(oc['İY 1.5 Alt / 2Y 1.5 Üst'].fairOdd), color: 'sky' },
+          { key: 'uu', label: 'İY 1.5 Alt / 2Y 1.5 Alt', prob: oc['İY 1.5 Alt / 2Y 1.5 Alt'].rawProb * 100, odds: Number(oc['İY 1.5 Alt / 2Y 1.5 Alt'].fairOdd), color: 'emerald' }
+        ];
+        const best = combos.slice().sort((a, b) => b.prob - a.prob)[0];
+        return { match: m, combos, best, bestProb: best.prob, bestOdds: best.odds, fromStats: true, srcTag: source, xgTot: calc.expectedGoals.total };
+      }
+      // Fallback: derive from match's iy_totals & sy_totals
+      const iyOuts = m.markets.iy_totals && Array.isArray(m.markets.iy_totals.outcomes) ? m.markets.iy_totals.outcomes : [];
+      const syOuts = m.markets.sy_totals && Array.isArray(m.markets.sy_totals.outcomes) ? m.markets.sy_totals.outcomes : [];
+      const iu = iyOuts.find(o => String(o.name || '').includes('1.5 Alt'));
+      const su = syOuts.find(o => String(o.name || '').includes('1.5 Alt'));
+      if (!iu || !su) return null;
+      const pU1 = Math.max(0.02, Math.min(0.98, Number(iu.trueProb || 66) / 100));
+      const pO1 = 1 - pU1;
+      const pU2 = Math.max(0.02, Math.min(0.98, Number(su.trueProb || 56) / 100));
+      const pO2 = 1 - pU2;
+      const fair = (p) => p > 0.01 ? Number((1 / p).toFixed(2)) : 99;
+      const combos = [
+        { key: 'oo', label: 'İY 1.5 Üst / 2Y 1.5 Üst', prob: pO1 * pO2 * 100, odds: fair(pO1 * pO2), color: 'amber' },
+        { key: 'ou', label: 'İY 1.5 Üst / 2Y 1.5 Alt', prob: pO1 * pU2 * 100, odds: fair(pO1 * pU2), color: 'violet' },
+        { key: 'uo', label: 'İY 1.5 Alt / 2Y 1.5 Üst', prob: pU1 * pO2 * 100, odds: fair(pU1 * pO2), color: 'sky' },
+        { key: 'uu', label: 'İY 1.5 Alt / 2Y 1.5 Alt', prob: pU1 * pU2 * 100, odds: fair(pU1 * pU2), color: 'emerald' }
+      ];
+      const best = combos.slice().sort((a, b) => b.prob - a.prob)[0];
+      return { match: m, combos, best, bestProb: best.prob, bestOdds: best.odds, fromStats: false, srcTag: 'Model' };
+    }
+
     function getMatchIy15Data(m, halfOverride) {
       const half = halfOverride || iy15State.half || '1h';
       const mktKey = half === '2h' ? 'sy_totals' : 'iy_totals';
@@ -3747,18 +4006,85 @@
       const kOver = document.getElementById('iy15-kpi-over');
       const b1 = document.getElementById('btn-iy15-1h');
       const b2 = document.getElementById('btn-iy15-2h');
+      const bC = document.getElementById('btn-iy15-combo');
       const cU = document.getElementById('iy15-chip-under');
       const cO = document.getElementById('iy15-chip-over');
       if (!listEl || !lgSel) return;
 
+      const isCombo = iy15State.half === 'combo';
       const is2h = iy15State.half === '2h';
       const hLbl = is2h ? '2.Y' : '1.Y';
       const activeBtn = 'py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition';
       const idleBtn = 'py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
-      if (b1) b1.className = !is2h ? activeBtn : idleBtn;
+      if (b1) b1.className = iy15State.half === '1h' ? activeBtn : idleBtn;
       if (b2) b2.className = is2h ? activeBtn : idleBtn;
-      if (cU) cU.textContent = `${hLbl} 1.5 Alt`;
-      if (cO) cO.textContent = `${hLbl} 1.5 Üst`;
+      if (bC) bC.className = isCombo ? activeBtn : idleBtn;
+      if (cU) cU.textContent = isCombo ? 'Alt / Alt' : `${hLbl} 1.5 Alt`;
+      if (cO) cO.textContent = isCombo ? 'Alt / Üst' : `${hLbl} 1.5 Üst`;
+
+      if (isCombo) {
+        const rows = (state.matches || []).map(getMatchHalfCombo15Data).filter(Boolean);
+        if (kTotal) kTotal.textContent = String(rows.length);
+        const mxUU = rows.reduce((mx, r) => Math.max(mx, r.combos[3].prob), 0);
+        const mxUO = rows.reduce((mx, r) => Math.max(mx, r.combos[2].prob), 0);
+        if (kUnder) kUnder.textContent = mxUU > 0 ? `%${mxUU.toFixed(1)}` : '--';
+        if (kOver) kOver.textContent = mxUO > 0 ? `%${mxUO.toFixed(1)}` : '--';
+        const qC = (iy15State.search || '').trim().toLowerCase();
+        const fltC = rows.filter(r => {
+          const m = r.match;
+          if (iy15State.filter === 'under' && r.best.key !== 'uu') return false;
+          if (iy15State.filter === 'over' && r.best.key !== 'uo') return false;
+          if (iy15State.filter === 'live' && !m.isLive) return false;
+          if (iy15State.filter === 'upcoming' && m.isLive) return false;
+          if (iy15State.league !== 'all' && (m.league || 'Diğer') !== iy15State.league) return false;
+          if (iy15State.minProb > 0 && r.bestProb < iy15State.minProb) return false;
+          if (qC && !`${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase().includes(qC)) return false;
+          return true;
+        });
+        fltC.sort((a, b) => iy15State.sort === 'time' ? (new Date(a.match.commenceTime || 0) - new Date(b.match.commenceTime || 0)) : (b.bestProb - a.bestProb));
+        if (badge) badge.textContent = `${fltC.length} Maç`;
+        const cMap = {
+          amber: { b: 'border-amber-500/40', t: 'text-amber-300', bar: 'bg-amber-400' },
+          violet: { b: 'border-violet-500/40', t: 'text-violet-300', bar: 'bg-violet-400' },
+          sky: { b: 'border-sky-500/40', t: 'text-sky-300', bar: 'bg-sky-400' },
+          emerald: { b: 'border-emerald-500/40', t: 'text-emerald-300', bar: 'bg-emerald-400' }
+        };
+        listEl.innerHTML = fltC.length === 0
+          ? `<div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Bu filtrede 4'lü 1.5 Alt/Üst kombinasyonu bulunamadı.</div>`
+          : fltC.map(r => {
+              const m = r.match;
+              const sTag = r.fromStats
+                ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/35 text-[9px] font-bold text-violet-300">${r.srcTag} (%43/%57)</span>`
+                : `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[9px] font-semibold text-slate-300">Model</span>`;
+              const cells = r.combos.map(c => {
+                const cm = cMap[c.color];
+                const isTop = c.key === r.best.key;
+                return `<div class="bg-slate-950/90 border ${isTop ? cm.b : 'border-slate-800/80'} rounded-xl p-2 space-y-1">
+                  <div class="flex items-center justify-between gap-1 text-[9px]">
+                    <span class="font-bold ${cm.t} truncate">${c.label}</span>
+                    <span class="text-slate-400 shrink-0">${c.odds.toFixed(2)}</span>
+                  </div>
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-sm font-extrabold text-white">%${c.prob.toFixed(1)}</span>
+                    ${isTop ? `<span class="text-[8px] font-bold ${cm.t}">EN OLASI</span>` : ''}
+                  </div>
+                  <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${cm.bar}" style="width:${Math.min(100, c.prob).toFixed(1)}%"></div></div>
+                </div>`;
+              }).join('');
+              return `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0"><span class="text-[10px] font-semibold text-slate-400 truncate">${escapeHtml(m.league)}</span>${sTag}</div>
+                  <span class="text-[10px] text-slate-400">${m.commenceTime ? new Date(m.commenceTime).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(m.homeTeam)} - ${escapeHtml(m.awayTeam)}</div>
+                  <button type="button" data-iy15-open="${escapeHtml(m.id)}" class="iy15-open-btn shrink-0 px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[10px] font-bold">Detay</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">${cells}</div>
+              </div>`;
+            }).join('');
+        return;
+      }
 
       const allRows = (state.matches || []).map(m => getMatchIy15Data(m, iy15State.half)).filter(Boolean);
       if (kTotal) kTotal.textContent = String(allRows.length);
@@ -4284,6 +4610,16 @@
               </div>
             </div>
             <div class="grid grid-cols-2 gap-1.5">${cells}</div>
+            ${(() => {
+              const { data } = getActiveStatsJson();
+              const sc = data && data.teams && Object.keys(data.teams).length ? calculateHalfMarkets(data, m.homeTeam, m.awayTeam, false, null) : null;
+              if (!sc || sc.error) return '';
+              const bc = sc.bttsCombinations;
+              return `<div class="px-2 py-1 rounded-md border border-violet-500/30 bg-violet-500/10 text-[9px] text-violet-200 flex flex-wrap items-center justify-between gap-1">
+                <span class="font-bold">stats.json (%43/%57):</span>
+                <span>V/V <strong>${bc['İY KG Var / 2Y KG Var'].probability}</strong> · Y/V <strong>${bc['İY KG Yok / 2Y KG Var'].probability}</strong> · Y/Y <strong>${bc['İY KG Yok / 2Y KG Yok'].probability}</strong></span>
+              </div>`;
+            })()}
             ${(() => { const lm = getLineMoveInfo(m); return lm && lm.badgeHtml ? lm.badgeHtml : ''; })()}
           </div>`;
         }
@@ -7673,6 +8009,65 @@
     const btnIy152h = document.getElementById('btn-iy15-2h');
     if (btnIy151h) btnIy151h.addEventListener('click', () => { iy15State.half = '1h'; renderIy15(); renderOuScorerChecks(); });
     if (btnIy152h) btnIy152h.addEventListener('click', () => { iy15State.half = '2h'; renderIy15(); renderOuScorerChecks(); });
+    const btnIy15Combo = document.getElementById('btn-iy15-combo');
+    if (btnIy15Combo) btnIy15Combo.addEventListener('click', () => { iy15State.half = 'combo'; renderIy15(); });
+
+    // stats.json Yarı Modeli panel listeners
+    const sjFile = document.getElementById('sj-file-inp');
+    const sjFetch = document.getElementById('sj-fetch-btn');
+    const sjIsEu = document.getElementById('sj-is-eu');
+    const sjEuComp = document.getElementById('sj-eu-comp');
+    const sjCalcBtn = document.getElementById('sj-calc-btn');
+    if (sjIsEu && sjEuComp) {
+      sjIsEu.addEventListener('change', () => { sjEuComp.disabled = !sjIsEu.checked; renderStatsJsonCalc(); });
+    }
+    if (sjCalcBtn) sjCalcBtn.addEventListener('click', renderStatsJsonCalc);
+    ['sj-home', 'sj-away', 'sj-eu-comp'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', renderStatsJsonCalc);
+    });
+    if (sjFile) {
+      sjFile.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const j = JSON.parse(String(r.result || '{}'));
+            if (!j.teams) throw new Error('teams objesi yok');
+            window._uploadedStatsJson = j;
+            populateStatsJsonSelects();
+            renderStatsJsonCalc();
+            if (typeof renderIy15 === 'function') renderIy15();
+            if (typeof renderHkg === 'function') renderHkg();
+          } catch (err) {
+            const st = document.getElementById('sj-status');
+            if (st) st.textContent = 'Geçersiz JSON: ' + err.message;
+          }
+        };
+        r.readAsText(f);
+      });
+    }
+    if (sjFetch) {
+      sjFetch.addEventListener('click', async () => {
+        const st = document.getElementById('sj-status');
+        try {
+          if (st) st.textContent = 'stats.json çekiliyor...';
+          const res = await fetch('stats.json?t=' + Date.now());
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const j = await res.json();
+          if (!j.teams) throw new Error('teams alanı bulunamadı');
+          window._uploadedStatsJson = j;
+          populateStatsJsonSelects();
+          renderStatsJsonCalc();
+          if (typeof renderIy15 === 'function') renderIy15();
+          if (typeof renderHkg === 'function') renderHkg();
+        } catch (err) {
+          if (st) st.textContent = 'stats.json bulunamadı (dosya yükleyebilirsin)';
+        }
+      });
+    }
+    populateStatsJsonSelects();
     const ouScUnder = document.getElementById('ou-sc-under');
     const ouScOver = document.getElementById('ou-sc-over');
     if (ouScUnder) ouScUnder.addEventListener('click', () => { ouScorerState.pick = 'under'; renderOuScorerChecks(); });
