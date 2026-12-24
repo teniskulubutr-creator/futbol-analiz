@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T18:37:44.859862+00:00",
+  "updated_at": "2026-12-24T00:38:28.056844+00:00",
   "league_averages": {
     "Süper Lig": {
       "home_gf": 1.627,
@@ -68,10 +68,10 @@
       "away_ga": 1.843
     },
     "Yunanistan Süper Lig": {
-      "home_gf": 1.718,
-      "home_ga": 1.059,
-      "away_gf": 1.084,
-      "away_ga": 1.691
+      "home_gf": 1.704,
+      "home_ga": 1.063,
+      "away_gf": 1.083,
+      "away_ga": 1.693
     },
     "Superliga": {
       "home_gf": 1.629,
@@ -3012,11 +3012,11 @@
     "Olympiacos": {
       "name": "Olympiacos",
       "league": "Yunanistan Süper Lig",
-      "gp": 14.0,
-      "home_gp": 7,
+      "gp": 15.0,
+      "home_gp": 8,
       "away_gp": 7,
-      "home_gf": 2.571,
-      "home_ga": 0.571,
+      "home_gf": 2.375,
+      "home_ga": 0.625,
       "away_gf": 1.714,
       "away_ga": 0.571,
       "home_away_source": "real",
@@ -3036,13 +3036,13 @@
     "AEK Athens": {
       "name": "AEK Athens",
       "league": "Yunanistan Süper Lig",
-      "gp": 14.0,
+      "gp": 15.0,
       "home_gp": 7,
-      "away_gp": 7,
+      "away_gp": 8,
       "home_gf": 3.714,
       "home_ga": 0.429,
-      "away_gf": 1.143,
-      "away_ga": 0.714,
+      "away_gf": 1.125,
+      "away_ga": 0.75,
       "home_away_source": "real",
       "europe": {
         "Şampiyonlar Ligi": {
