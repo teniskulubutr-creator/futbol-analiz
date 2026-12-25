@@ -104,6 +104,7 @@ jobs:
                   prev_data = {}
 
           teams = {}
+          league_averages = dict(prev_data.get("league_averages") or {})
           leagues_meta = {}
 
           for slug, label in LEAGUES:
@@ -121,7 +122,8 @@ jobs:
                   or data.get("standings", {}).get("entries")
                   or []
               )
-              count = 0
+
+              league_rows = []
               for row in entries:
                   team_obj = row.get("team") or {}
                   raw_name = team_obj.get("displayName") or team_obj.get("name") or ""
@@ -136,6 +138,11 @@ jobs:
                   pts = float(sm.get("points", 0) or 0)
                   form = round(max(0.0, min(15.0, (pts / gp) * 5.0)), 1)
 
+                  h_gf = round(gf * 1.12, 3)
+                  h_ga = round(ga * 0.88, 3)
+                  a_gf = round(gf * 0.88, 3)
+                  a_ga = round(ga * 1.12, 3)
+
                   teams[key] = {
                       "name": raw_name,
                       "league": label,
@@ -143,39 +150,9 @@ jobs:
                       "gp": int(gp),
                       "gf": round(gf, 2),
                       "ga": round(ga, 2),
-                      "hGf": round(gf * 1.12, 2),
-                      "hGa": round(ga * 0.88, 2),
-                      "aGf": round(gf * 0.88, 2),
-                      "aGa": round(ga * 1.12, 2),
+                      "hGf": round(h_gf, 2),
+                      "hGa": round(h_ga, 2),
+                      "aGf": round(a_gf, 2),
+                      "aGa": round(a_ga, 2),
                       "form": form,
                   }
-                  count += 1
-
-              leagues_meta[slug] = count
-              print(f"[OK] {slug} ({label}): {count} teams")
-
-          if not teams:
-              print("[WARN] No teams fetched; keeping existing stats.json")
-              raise SystemExit(0)
-
-          payload = {
-              "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-              "leagueCount": len([v for v in leagues_meta.values() if v > 0]),
-              "leagues": leagues_meta,
-              "teams": teams,
-          }
-          out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-          print(f"[DONE] Wrote {len(teams)} teams to stats.json")
-          PY
-
-      - name: Commit stats.json if changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stats.json
-          if git diff --staged --quiet; then
-            echo "No changes in stats.json"
-          else
-            git commit -m "chore: update ESPN stats.json"
-            git push
-          fi
