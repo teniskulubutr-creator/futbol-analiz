@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Pro Oran + İstatistik Analiz v18.4</title>
+<title>Pro Oran + İstatistik Analiz v18.5</title>
 <style>
 :root{--bg:#090d16;--c:#111827;--c2:#182235;--b:#243047;--t:#f3f4f6;--m:#9ca3af;--g:#10b981;--a:#f59e0b;--r:#ef4444;--p:#8b5cf6;--sky:#38bdf8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -51,7 +51,7 @@ select{background:var(--c)}
 </head>
 <body>
 <div class="hd">
-  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik v18.4</h1><p class="sub" id="dr">16 Lig • İY/2Y 1.5 Gol • Poisson + Piyasa</p></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + İstatistik v18.5</h1><p class="sub" id="dr">15 Lig • İY/2Y 1.5 Gol • Eşleşme Teşhisi</p></div></div>
   <div class="bdg" id="st">HAZIR</div>
 </div>
 <div class="act">
@@ -84,7 +84,7 @@ select{background:var(--c)}
   <div id="rSummary" style="margin-top:6px;font-size:12px;color:var(--m)">Henüz işaretlenmiş maç yok.</div>
 </div>
 <div class="pnl">
-  <div class="ph"><span id="pt">0 / 16 Lig</span><div style="display:flex;align-items:center;gap:6px"><span id="pp">%0</span><button class="bw" onclick="clr()">🔄 Yenile</button></div></div>
+  <div class="ph"><span id="pt">0 / 15 Lig</span><div style="display:flex;align-items:center;gap:6px"><span id="pp">%0</span><button class="bw" onclick="clr()">🔄 Yenile</button></div></div>
   <div class="bar"><div class="fill" id="pf"></div></div>
   <div class="fl" style="margin:0;cursor:pointer" onclick="dg.style.display=dg.style.display=='grid'?'none':'grid'"><span>📡 API Tarama & Kota Raporu (Dokun)</span><span id="ci">▼</span></div>
   <div class="dg" id="dg"></div>
@@ -107,7 +107,7 @@ select{background:var(--c)}
   <button class="tab" onclick="sc('shx',this)">⏱️ 2Y X</button>
 </div>
 <div class="fl">
-  <span id="ar">16 Lig • v18.4 • İY/2Y 1.5 Gol</span>
+  <span id="ar">15 Lig • v18.5 • İY/2Y 1.5 Gol</span>
   <div style="display:flex;gap:5px;align-items:center">
     <select id="kgyMode" onchange="rnd()" style="display:none">
       <option value="balanced">Dengeli (%48+ / %48+)</option>
@@ -126,7 +126,7 @@ select{background:var(--c)}
       <option value="kg">KG Var %</option>
       <option value="o25">2.5 Üst %</option>
     </select>
-    <select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler (16)</option></select>
+    <select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler (15)</option></select>
   </div>
 </div>
 <div id="ml"><div class="emp">Canlı oranları çekmek için <strong>Oran Çek</strong>, Actions'tan üretilen istatistikleri yüklemek için <strong>İst. JSON</strong> butonuna basın.</div></div>
@@ -146,7 +146,6 @@ const L=[
 ["soccer_france_ligue_one","Ligue 1","🇫🇷",50,55,42,false,0.98],
 ["soccer_france_ligue_two","Ligue 2","🇫🇷",44,46,48,false,0.90],
 ["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",57,65,36,false,1.10],
-["soccer_netherlands_eerste_divisie","Eerste Divisie","🇳🇱",55,62,37,false,1.08],
 ["soccer_belgium_first_div","Pro League","🇧🇪",54,60,39,false,1.04],
 ["soccer_switzerland_superleague","İsviçre SL","🇨🇭",55,61,37,false,1.05]
 ];
@@ -166,7 +165,7 @@ const TEAM_ALIAS={
   "trabzonspor":"trabzonspor","basaksehir":"istanbulbasaksehir","goztepe":"goztepe"
 };
 let M=[],CAT="all",ACTIVE_STAT_MATCH_ID=null,JSON_TEAMS={};
-const CP="odds_cache_v18_4_",SK="stats_v18_4_",RK="odds_results_v1_";
+const CP="odds_cache_v18_5_",SK="stats_v18_5_",RK="odds_results_v1_";
 L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
 function lockSum100(a,b,c){
@@ -199,11 +198,16 @@ function normTeam(s){
 }
 function findTeamStat(name){
   const k=normTeam(name);if(!k)return null;
-  const keys=Object.keys(JSON_TEAMS);
-  const exact=keys.find(t=>normTeam(t)===k);
-  if(exact)return JSON_TEAMS[exact];
-  const near=keys.filter(t=>{const n=normTeam(t);return Math.min(n.length,k.length)>=5&&(n.includes(k)||k.includes(n))});
-  return near.length===1?JSON_TEAMS[near[0]]:null;
+  const entries=Object.entries(JSON_TEAMS);
+  for(const[key,val]of entries){
+    const nk=normTeam(key),nn=normTeam(val?.name||val?.team||"");
+    if(nk===k||(nn&&nn===k))return val;
+  }
+  const near=entries.filter(([key,val])=>{
+    const nk=normTeam(key),nn=normTeam(val?.name||val?.team||"");
+    return[nk,nn].some(t=>t&&Math.min(t.length,k.length)>=5&&(t.includes(k)||k.includes(t)));
+  });
+  return near.length?near[0][1]:null;
 }
 function getStatsStore(){try{return JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){return{}}}
 function saveStatsEntry(id,entry){let s=getStatsStore();s[id]=entry;localStorage.setItem(SK,JSON.stringify(s));}
@@ -355,7 +359,13 @@ async function loadLocalStatsJson(showFeedback=false){
     const matched=M.filter(m=>Boolean(m.stPred)).length;
     if(showFeedback){
       espnLog.style.display="block";
-      espnLog.innerHTML=`<span class="ok">✓ stats.json yüklendi</span> (${Object.keys(JSON_TEAMS).length} takım • ${matched}/${M.length} maç eşleşti • ${json.updatedAt||""})`;
+      let diag="";
+      if(matched===0&&M.length){
+        const sampleJson=Object.keys(JSON_TEAMS).slice(0,5).join(", ");
+        const sampleM=M.slice(0,3).map(m=>`${m.hn}→${normTeam(m.hn)}`).join(" | ");
+        diag=`<div class="wn" style="margin-top:4px">Eşleşme 0: JSON=[${sampleJson}] • Maç=[${sampleM}]</div>`;
+      }
+      espnLog.innerHTML=`<span class="ok">✓ stats.json yüklendi</span> (${Object.keys(JSON_TEAMS).length} takım • ${matched}/${M.length} maç eşleşti • ${json.updatedAt||""})${diag}`;
     }
   }catch(_){
     if(showFeedback){espnLog.style.display="block";espnLog.innerHTML=`<span class="wn">stats.json okunamadı; ➕ İst. Gir ile maç bazlı girebilirsin.</span>`;}
@@ -389,7 +399,8 @@ async function run(force){
     try{
       let res=await fetch(`https://api.the-odds-api.com/v4/sports/${l[0]}/odds/?apiKey=${API_KEY}&regions=eu&markets=h2h,totals&oddsFormat=decimal`);
       if(res.headers.get("x-requests-remaining"))rem=res.headers.get("x-requests-remaining");
-      if(!res.ok){box.innerHTML=`<b>${l[2]} ${l[1]}</b><div class="er">× HTTP ${res.status}</div>`;}
+      if(res.status===404){box.innerHTML=`<b>${l[2]} ${l[1]}</b><div class="wn">Pasif (404)</div>`;}
+      else if(!res.ok){box.innerHTML=`<b>${l[2]} ${l[1]}</b><div class="er">× HTTP ${res.status}</div>`;}
       else{
         let arr=await res.json(),cnt=0;
         arr.forEach(ev=>{
@@ -467,7 +478,7 @@ function rnd(){
 function cp(){
   let f=flt();if(!f.length)return alert("Maç yok.");
   let lines=f.map(m=>`• [${m.tm}] ${m.hn} - ${m.an} | ${m.stPred?'λ '+m.stPred.lamH+'-'+m.stPred.lamA:'Oran'} | İY1.5:%${m.iyo15} | 2Y1.5:%${m.shO15} | İY/2Y:${m.iyms} (%${m.iymsPct}) | ${m.stake}`);
-  navigator.clipboard.writeText(`⚡ PRO ANALİZ v18.4 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
+  navigator.clipboard.writeText(`⚡ PRO ANALİZ v18.5 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
 }
 window.addEventListener("DOMContentLoaded",async()=>{renderSummary();await run(false);await loadLocalStatsJson(false);});
 </script>
