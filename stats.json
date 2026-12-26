@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T16:49:56.391281+00:00",
+  "updated_at": "2026-12-26T18:28:48.627254+00:00",
   "league_averages": {
     "Süper Lig": {
       "home_gf": 1.627,
@@ -448,13 +448,13 @@
           "home_away_source": "real"
         }
       },
-      "pos": 2,
+      "pos": 3,
       "form": 9.7
     },
     "Brighton & Hove Albion": {
       "name": "Brighton & Hove Albion",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 8,
       "away_gp": 8,
       "home_gf": 2.625,
@@ -462,8 +462,8 @@
       "away_gf": 1.375,
       "away_ga": 1.0,
       "home_away_source": "real",
-      "pos": 3,
-      "form": 9.4
+      "pos": 2,
+      "form": 9.7
     },
     "Liverpool": {
       "name": "Liverpool",
@@ -508,7 +508,7 @@
     "Brentford": {
       "name": "Brentford",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 9,
       "away_gp": 7,
       "home_gf": 1.889,
@@ -517,7 +517,7 @@
       "away_ga": 1.143,
       "home_away_source": "real",
       "pos": 7,
-      "form": 7.8
+      "form": 7.6
     },
     "Aston Villa": {
       "name": "Aston Villa",
@@ -590,7 +590,7 @@
     "AFC Bournemouth": {
       "name": "AFC Bournemouth",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 9,
       "away_gp": 7,
       "home_gf": 1.111,
@@ -610,13 +610,13 @@
           "home_away_source": "real"
         }
       },
-      "pos": 11,
-      "form": 7.2
+      "pos": 12,
+      "form": 6.8
     },
     "Tottenham Hotspur": {
       "name": "Tottenham Hotspur",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 8,
       "away_gp": 8,
       "home_gf": 1.375,
@@ -624,8 +624,8 @@
       "away_gf": 0.75,
       "away_ga": 1.125,
       "home_away_source": "real",
-      "pos": 12,
-      "form": 6.2
+      "pos": 11,
+      "form": 6.8
     },
     "Nottingham Forest": {
       "name": "Nottingham Forest",
@@ -644,7 +644,7 @@
     "Everton": {
       "name": "Everton",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 7,
       "away_gp": 9,
       "home_gf": 1.571,
@@ -653,7 +653,7 @@
       "away_ga": 1.667,
       "home_away_source": "real",
       "pos": 14,
-      "form": 5.6
+      "form": 5.3
     },
     "Coventry City": {
       "name": "Coventry City",
@@ -666,13 +666,13 @@
       "away_gf": 0.625,
       "away_ga": 2.125,
       "home_away_source": "real",
-      "pos": 15,
+      "pos": 16,
       "form": 5.0
     },
     "Sunderland": {
       "name": "Sunderland",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 8,
       "away_gp": 8,
       "home_gf": 0.75,
@@ -692,13 +692,13 @@
           "home_away_source": "real"
         }
       },
-      "pos": 16,
-      "form": 4.4
+      "pos": 15,
+      "form": 5.0
     },
     "Fulham": {
       "name": "Fulham",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 7,
       "away_gp": 9,
       "home_gf": 1.143,
@@ -707,7 +707,7 @@
       "away_ga": 1.222,
       "home_away_source": "real",
       "pos": 17,
-      "form": 4.1
+      "form": 3.8
     },
     "Crystal Palace": {
       "name": "Crystal Palace",
@@ -732,13 +732,13 @@
           "home_away_source": "real"
         }
       },
-      "pos": 18,
+      "pos": 19,
       "form": 3.8
     },
     "Ipswich Town": {
       "name": "Ipswich Town",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 7,
       "away_gp": 9,
       "home_gf": 1.143,
@@ -746,7 +746,7 @@
       "away_gf": 1.111,
       "away_ga": 2.556,
       "home_away_source": "real",
-      "pos": 19,
+      "pos": 18,
       "form": 3.8
     },
     "Manchester United": {
@@ -2850,7 +2850,7 @@
       "away_gf": 0.714,
       "away_ga": 2.571,
       "home_away_source": "real",
-      "pos": 9,
+      "pos": 10,
       "form": 6.0
     },
     "Lommel SK": {
@@ -2864,7 +2864,7 @@
       "away_gf": 1.429,
       "away_ga": 1.714,
       "home_away_source": "real",
-      "pos": 10,
+      "pos": 11,
       "form": 6.0
     },
     "KVC Westerlo": {
@@ -2878,7 +2878,7 @@
       "away_gf": 1.429,
       "away_ga": 2.0,
       "home_away_source": "real",
-      "pos": 11,
+      "pos": 12,
       "form": 5.7
     },
     "Sint-Truidense": {
@@ -2892,7 +2892,7 @@
       "away_gf": 2.286,
       "away_ga": 2.429,
       "home_away_source": "real",
-      "pos": 12,
+      "pos": 13,
       "form": 5.7
     },
     "Oud-Heverlee Leuven": {
@@ -2906,7 +2906,7 @@
       "away_gf": 0.75,
       "away_ga": 1.375,
       "home_away_source": "real",
-      "pos": 13,
+      "pos": 14,
       "form": 5.3
     },
     "Antwerp": {
@@ -2920,13 +2920,13 @@
       "away_gf": 1.429,
       "away_ga": 2.143,
       "home_away_source": "real",
-      "pos": 14,
+      "pos": 15,
       "form": 5.3
     },
     "Cercle Brugge KSV": {
       "name": "Cercle Brugge KSV",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 8,
       "away_gp": 7,
       "home_gf": 1.625,
@@ -2934,8 +2934,8 @@
       "away_gf": 1.143,
       "away_ga": 2.143,
       "home_away_source": "real",
-      "pos": 15,
-      "form": 5.3
+      "pos": 9,
+      "form": 5.9
     },
     "KV Mechelen": {
       "name": "KV Mechelen",
@@ -2968,7 +2968,7 @@
     "KV Kortrijk": {
       "name": "KV Kortrijk",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 7,
       "away_gp": 8,
       "home_gf": 0.571,
@@ -2977,7 +2977,7 @@
       "away_ga": 2.375,
       "home_away_source": "real",
       "pos": 18,
-      "form": 2.0
+      "form": 1.9
     },
     "Rangers": {
       "name": "Rangers",
@@ -3909,118 +3909,118 @@
       "name": "Wolverhampton Wanderers",
       "league": "Championship",
       "pos": 2,
-      "gp": 22,
-      "gf": 1.73,
-      "ga": 1.09,
-      "home_gf": 1.935,
-      "home_ga": 0.96,
-      "away_gf": 1.52,
-      "away_ga": 1.222,
+      "gp": 23,
+      "gf": 1.74,
+      "ga": 1.13,
+      "home_gf": 1.948,
+      "home_ga": 0.995,
+      "away_gf": 1.53,
+      "away_ga": 1.266,
       "home_away_source": "estimated",
-      "form": 9.5
+      "form": 9.3
     },
     "West Bromwich Albion": {
       "name": "West Bromwich Albion",
       "league": "Championship",
       "pos": 3,
-      "gp": 22,
-      "gf": 1.55,
-      "ga": 0.91,
-      "home_gf": 1.731,
-      "home_ga": 0.8,
-      "away_gf": 1.36,
-      "away_ga": 1.018,
+      "gp": 23,
+      "gf": 1.48,
+      "ga": 0.87,
+      "home_gf": 1.656,
+      "home_ga": 0.765,
+      "away_gf": 1.301,
+      "away_ga": 0.974,
       "home_away_source": "estimated",
-      "form": 9.5
+      "form": 9.3
     },
     "Stoke City": {
       "name": "Stoke City",
       "league": "Championship",
       "pos": 4,
-      "gp": 22,
-      "gf": 1.45,
-      "ga": 1.14,
-      "home_gf": 1.629,
-      "home_ga": 1.0,
-      "away_gf": 1.28,
-      "away_ga": 1.273,
+      "gp": 23,
+      "gf": 1.43,
+      "ga": 1.17,
+      "home_gf": 1.607,
+      "home_ga": 1.033,
+      "away_gf": 1.263,
+      "away_ga": 1.315,
       "home_away_source": "estimated",
-      "form": 9.5
+      "form": 9.1
     },
     "Birmingham City": {
       "name": "Birmingham City",
       "league": "Championship",
       "pos": 5,
-      "gp": 22,
-      "gf": 1.68,
-      "ga": 1.18,
-      "home_gf": 1.884,
-      "home_ga": 1.04,
-      "away_gf": 1.48,
-      "away_ga": 1.324,
+      "gp": 23,
+      "gf": 1.7,
+      "ga": 1.13,
+      "home_gf": 1.899,
+      "home_ga": 0.995,
+      "away_gf": 1.492,
+      "away_ga": 1.266,
       "home_away_source": "estimated",
-      "form": 8.2
+      "form": 8.5
     },
     "Southampton": {
       "name": "Southampton",
       "league": "Championship",
-      "pos": 6,
-      "gp": 22,
-      "gf": 1.82,
-      "ga": 1.23,
-      "home_gf": 2.036,
-      "home_ga": 1.08,
-      "away_gf": 1.6,
-      "away_ga": 1.375,
+      "pos": 8,
+      "gp": 23,
+      "gf": 1.78,
+      "ga": 1.26,
+      "home_gf": 1.997,
+      "home_ga": 1.11,
+      "away_gf": 1.569,
+      "away_ga": 1.412,
       "home_away_source": "estimated",
-      "form": 8.0
+      "form": 7.6
     },
     "Swansea City": {
       "name": "Swansea City",
       "league": "Championship",
-      "pos": 8,
-      "gp": 22,
-      "gf": 1.59,
-      "ga": 1.27,
-      "home_gf": 1.782,
-      "home_ga": 1.12,
-      "away_gf": 1.4,
-      "away_ga": 1.425,
+      "pos": 6,
+      "gp": 23,
+      "gf": 1.61,
+      "ga": 1.3,
+      "home_gf": 1.802,
+      "home_ga": 1.148,
+      "away_gf": 1.416,
+      "away_ga": 1.461,
       "home_away_source": "estimated",
-      "form": 8.0
+      "form": 7.8
     },
     "West Ham United": {
       "name": "West Ham United",
       "league": "Championship",
-      "pos": 9,
-      "gp": 22,
-      "gf": 2.0,
-      "ga": 1.27,
-      "home_gf": 2.24,
-      "home_ga": 1.12,
-      "away_gf": 1.76,
-      "away_ga": 1.425,
+      "pos": 7,
+      "gp": 23,
+      "gf": 1.96,
+      "ga": 1.26,
+      "home_gf": 2.191,
+      "home_ga": 1.11,
+      "away_gf": 1.722,
+      "away_ga": 1.412,
       "home_away_source": "estimated",
-      "form": 7.7
+      "form": 7.6
     },
     "Norwich City": {
       "name": "Norwich City",
       "league": "Championship",
       "pos": 11,
-      "gp": 22,
-      "gf": 2.0,
-      "ga": 1.5,
-      "home_gf": 2.24,
-      "home_ga": 1.32,
-      "away_gf": 1.76,
-      "away_ga": 1.68,
+      "gp": 23,
+      "gf": 1.96,
+      "ga": 1.48,
+      "home_gf": 2.191,
+      "home_ga": 1.301,
+      "away_gf": 1.722,
+      "away_ga": 1.656,
       "home_away_source": "estimated",
-      "form": 7.3
+      "form": 7.2
     },
     "Sheffield United": {
       "name": "Sheffield United",
       "league": "Championship",
-      "pos": 7,
+      "pos": 9,
       "gp": 23,
       "gf": 1.48,
       "ga": 1.13,
@@ -4035,34 +4035,34 @@
       "name": "Queens Park Rangers",
       "league": "Championship",
       "pos": 12,
-      "gp": 22,
-      "gf": 1.41,
-      "ga": 1.18,
-      "home_gf": 1.578,
-      "home_ga": 1.04,
-      "away_gf": 1.24,
-      "away_ga": 1.324,
+      "gp": 23,
+      "gf": 1.39,
+      "ga": 1.17,
+      "home_gf": 1.558,
+      "home_ga": 1.033,
+      "away_gf": 1.224,
+      "away_ga": 1.315,
       "home_away_source": "estimated",
-      "form": 7.3
+      "form": 7.2
     },
     "Wrexham": {
       "name": "Wrexham",
       "league": "Championship",
-      "pos": 13,
-      "gp": 22,
-      "gf": 1.18,
+      "pos": 10,
+      "gp": 23,
+      "gf": 1.22,
       "ga": 1.09,
-      "home_gf": 1.324,
-      "home_ga": 0.96,
-      "away_gf": 1.04,
-      "away_ga": 1.222,
+      "home_gf": 1.363,
+      "home_ga": 0.957,
+      "away_gf": 1.071,
+      "away_ga": 1.217,
       "home_away_source": "estimated",
-      "form": 7.3
+      "form": 7.6
     },
     "Bolton Wanderers": {
       "name": "Bolton Wanderers",
       "league": "Championship",
-      "pos": 10,
+      "pos": 13,
       "gp": 23,
       "gf": 1.57,
       "ga": 1.78,
@@ -4077,83 +4077,83 @@
       "name": "Portsmouth",
       "league": "Championship",
       "pos": 14,
-      "gp": 22,
-      "gf": 1.05,
-      "ga": 1.09,
-      "home_gf": 1.171,
-      "home_ga": 0.96,
-      "away_gf": 0.92,
-      "away_ga": 1.222,
+      "gp": 23,
+      "gf": 1.17,
+      "ga": 1.22,
+      "home_gf": 1.315,
+      "home_ga": 1.071,
+      "away_gf": 1.033,
+      "away_ga": 1.363,
       "home_away_source": "estimated",
-      "form": 6.6
+      "form": 6.5
     },
     "Blackburn Rovers": {
       "name": "Blackburn Rovers",
       "league": "Championship",
       "pos": 15,
-      "gp": 22,
-      "gf": 1.41,
-      "ga": 1.55,
-      "home_gf": 1.578,
-      "home_ga": 1.36,
-      "away_gf": 1.24,
-      "away_ga": 1.731,
+      "gp": 23,
+      "gf": 1.35,
+      "ga": 1.57,
+      "home_gf": 1.51,
+      "home_ga": 1.377,
+      "away_gf": 1.186,
+      "away_ga": 1.753,
       "home_away_source": "estimated",
-      "form": 6.6
+      "form": 6.3
     },
     "Cardiff City": {
       "name": "Cardiff City",
       "league": "Championship",
       "pos": 16,
-      "gp": 22,
-      "gf": 1.82,
-      "ga": 1.86,
-      "home_gf": 2.036,
-      "home_ga": 1.64,
-      "away_gf": 1.6,
-      "away_ga": 2.087,
+      "gp": 23,
+      "gf": 1.74,
+      "ga": 1.83,
+      "home_gf": 1.948,
+      "home_ga": 1.607,
+      "away_gf": 1.53,
+      "away_ga": 2.045,
       "home_away_source": "estimated",
-      "form": 6.4
+      "form": 6.1
     },
     "Charlton Athletic": {
       "name": "Charlton Athletic",
       "league": "Championship",
       "pos": 17,
-      "gp": 22,
-      "gf": 1.0,
-      "ga": 1.41,
-      "home_gf": 1.12,
-      "home_ga": 1.24,
-      "away_gf": 0.88,
-      "away_ga": 1.578,
+      "gp": 23,
+      "gf": 1.04,
+      "ga": 1.39,
+      "home_gf": 1.169,
+      "home_ga": 1.224,
+      "away_gf": 0.918,
+      "away_ga": 1.558,
       "home_away_source": "estimated",
-      "form": 5.7
+      "form": 6.1
     },
     "Millwall": {
       "name": "Millwall",
       "league": "Championship",
       "pos": 18,
-      "gp": 22,
-      "gf": 1.36,
-      "ga": 1.64,
-      "home_gf": 1.527,
-      "home_ga": 1.44,
-      "away_gf": 1.2,
-      "away_ga": 1.833,
+      "gp": 23,
+      "gf": 1.35,
+      "ga": 1.57,
+      "home_gf": 1.51,
+      "home_ga": 1.377,
+      "away_gf": 1.186,
+      "away_ga": 1.753,
       "home_away_source": "estimated",
-      "form": 5.5
+      "form": 5.9
     },
     "Lincoln City": {
       "name": "Lincoln City",
       "league": "Championship",
       "pos": 19,
-      "gp": 22,
-      "gf": 1.0,
-      "ga": 1.68,
-      "home_gf": 1.12,
-      "home_ga": 1.48,
-      "away_gf": 0.88,
-      "away_ga": 1.884,
+      "gp": 23,
+      "gf": 0.96,
+      "ga": 1.61,
+      "home_gf": 1.071,
+      "home_ga": 1.416,
+      "away_gf": 0.842,
+      "away_ga": 1.802,
       "home_away_source": "estimated",
       "form": 4.8
     },
@@ -4161,27 +4161,27 @@
       "name": "Watford",
       "league": "Championship",
       "pos": 20,
-      "gp": 22,
-      "gf": 1.0,
-      "ga": 1.73,
-      "home_gf": 1.12,
-      "home_ga": 1.52,
-      "away_gf": 0.88,
-      "away_ga": 1.935,
+      "gp": 23,
+      "gf": 1.13,
+      "ga": 1.83,
+      "home_gf": 1.266,
+      "home_ga": 1.607,
+      "away_gf": 0.995,
+      "away_ga": 2.045,
       "home_away_source": "estimated",
-      "form": 4.5
+      "form": 4.6
     },
     "Derby County": {
       "name": "Derby County",
       "league": "Championship",
       "pos": 21,
-      "gp": 22,
+      "gp": 23,
       "gf": 0.91,
-      "ga": 1.68,
-      "home_gf": 1.018,
-      "home_ga": 1.48,
-      "away_gf": 0.8,
-      "away_ga": 1.884,
+      "ga": 1.65,
+      "home_gf": 1.023,
+      "home_ga": 1.454,
+      "away_gf": 0.803,
+      "away_ga": 1.85,
       "home_away_source": "estimated",
       "form": 4.3
     },
@@ -4189,13 +4189,13 @@
       "name": "Bristol City",
       "league": "Championship",
       "pos": 22,
-      "gp": 22,
+      "gp": 23,
       "gf": 0.91,
-      "ga": 1.86,
-      "home_gf": 1.018,
-      "home_ga": 1.64,
-      "away_gf": 0.8,
-      "away_ga": 2.087,
+      "ga": 1.83,
+      "home_gf": 1.023,
+      "home_ga": 1.607,
+      "away_gf": 0.803,
+      "away_ga": 2.045,
       "home_away_source": "estimated",
       "form": 4.3
     },
@@ -4217,15 +4217,15 @@
       "name": "Preston North End",
       "league": "Championship",
       "pos": 24,
-      "gp": 22,
+      "gp": 23,
       "gf": 1.0,
-      "ga": 1.73,
+      "ga": 1.7,
       "home_gf": 1.12,
-      "home_ga": 1.52,
+      "home_ga": 1.492,
       "away_gf": 0.88,
-      "away_ga": 1.935,
+      "away_ga": 1.899,
       "home_away_source": "estimated",
-      "form": 3.4
+      "form": 3.5
     },
     "Hertha Berlin": {
       "name": "Hertha Berlin",
