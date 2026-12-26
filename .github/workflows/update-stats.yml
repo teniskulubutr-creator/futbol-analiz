@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch ESPN standings, goal timings and build stats.json
+      - name: Fetch ESPN standings, half BTTS/OU and goal timings
         run: |
           python - <<'PY'
           import json
@@ -108,6 +108,17 @@ jobs:
           def empty_timings():
               return {"0-15": 0, "16-30": 0, "31-45": 0, "46-60": 0, "61-75": 0, "76-90+": 0}
 
+          def empty_half_stats():
+              return {
+                  "matches": 0,
+                  "1h_gf": 0, "1h_ga": 0,
+                  "2h_gf": 0, "2h_ga": 0,
+                  "1h_btts": 0, "2h_btts": 0,
+                  "1h_btts_no_2h_btts_yes": 0,
+                  "1h_o15": 0, "1h_o25": 0,
+                  "2h_o15": 0, "2h_o25": 0,
+              }
+
           out_path = Path("stats.json")
           prev_data = {}
           if out_path.exists():
@@ -118,8 +129,6 @@ jobs:
 
           teams = dict(prev_data.get("teams") or {})
           league_averages = dict(prev_data.get("league_averages") or {})
-
-          # Mevcut takım anahtarlarını normalize edilmiş isimle eşleştir
           key_index = {norm_team(k): k for k in teams.keys()}
 
           # 1) Standings güncellemesi
@@ -160,7 +169,6 @@ jobs:
 
                   existing_key = key_index.get(nkey)
                   if existing_key and teams[existing_key].get("home_away_source") == "real":
-                      # Gerçek iç/dış saha verisini koru, sadece temel alanları güncelle
                       t = teams[existing_key]
                       t["pos"] = pos
                       t["gp"] = int(gp)
@@ -193,9 +201,9 @@ jobs:
                       "away_ga": round(avg_ga * 1.12, 3),
                   }
 
-          # 2) Son 14 günün tamamlanmış maçlarından Gol Zamanları ve İY/2Y dağılımı
+          # 2) Son 60 günün tamamlanmış maçlarından Gol Zamanları, İY/2Y KG ve İY/2Y 1.5 - 2.5 Üst
           end_dt = datetime.now(timezone.utc)
-          start_dt = end_dt - timedelta(days=14)
+          start_dt = end_dt - timedelta(days=60)
           date_range = f"{start_dt.strftime('%Y%m%d')}-{end_dt.strftime('%Y%m%d')}"
 
           timings_gf = {}
@@ -229,13 +237,14 @@ jobs:
                   for nk in (h_name, a_name):
                       timings_gf.setdefault(nk, empty_timings())
                       timings_ga.setdefault(nk, empty_timings())
-                      ht_stats.setdefault(nk, {"1h_gf": 0, "1h_ga": 0, "2h_gf": 0, "2h_ga": 0, "matches": 0})
-                      ht_stats[nk]["matches"] += 1
+                      ht_stats.setdefault(nk, empty_half_stats())
 
                   try:
                       sum_url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={ev_id}"
                       summary = fetch_json(sum_url)
-                      details = (summary.get("keyEvents") or [])
+                      details = summary.get("keyEvents") or []
+
+                      h_1h = a_1h = h_2h = a_2h = 0
                       for ke in details:
                           if not ke.get("scoringPlay"):
                               continue
@@ -245,17 +254,41 @@ jobs:
                           if team_id == h_id:
                               timings_gf[h_name][b] += 1
                               timings_ga[a_name][b] += 1
-                              ht_stats[h_name]["1h_gf" if is_1h else "2h_gf"] += 1
-                              ht_stats[a_name]["1h_ga" if is_1h else "2h_ga"] += 1
+                              if is_1h: h_1h += 1
+                              else: h_2h += 1
                           elif team_id == a_id:
                               timings_gf[a_name][b] += 1
                               timings_ga[h_name][b] += 1
-                              ht_stats[a_name]["1h_gf" if is_1h else "2h_gf"] += 1
-                              ht_stats[h_name]["1h_ga" if is_1h else "2h_ga"] += 1
+                              if is_1h: a_1h += 1
+                              else: a_2h += 1
+
+                      tot_1h = h_1h + a_1h
+                      tot_2h = h_2h + a_2h
+                      btts_1h = (h_1h > 0 and a_1h > 0)
+                      btts_2h = (h_2h > 0 and a_2h > 0)
+                      special_combo = (not btts_1h and btts_2h)
+
+                      for nk, gf1, ga1, gf2, ga2 in (
+                          (h_name, h_1h, a_1h, h_2h, a_2h),
+                          (a_name, a_1h, h_1h, a_2h, h_2h),
+                      ):
+                          hs = ht_stats[nk]
+                          hs["matches"] += 1
+                          hs["1h_gf"] += gf1
+                          hs["1h_ga"] += ga1
+                          hs["2h_gf"] += gf2
+                          hs["2h_ga"] += ga2
+                          if btts_1h: hs["1h_btts"] += 1
+                          if btts_2h: hs["2h_btts"] += 1
+                          if special_combo: hs["1h_btts_no_2h_btts_yes"] += 1
+                          if tot_1h >= 2: hs["1h_o15"] += 1
+                          if tot_1h >= 3: hs["1h_o25"] += 1
+                          if tot_2h >= 2: hs["2h_o15"] += 1
+                          if tot_2h >= 3: hs["2h_o25"] += 1
                   except Exception:
                       continue
 
-          # Takımlara gol zamanlarını ve İY/2Y özetini ekle
+          # Takımlara gol zamanlarını ve İY/2Y KG + 1.5/2.5 özetini ekle
           for nkey, tkey in key_index.items():
               if nkey in timings_gf:
                   teams[tkey]["goal_timings_gf"] = timings_gf[nkey]
@@ -278,5 +311,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add stats.json
-          git diff --staged --quiet || git commit -m "chore: update stats.json with goal timings"
+          git diff --staged --quiet || git commit -m "chore: update stats.json with half BTTS and 1.5/2.5 OU"
           git push
