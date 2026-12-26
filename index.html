@@ -37,6 +37,11 @@ select{background:var(--c)}
 .tm{font-size:14px;font-weight:800;margin:5px 0 4px;color:#fff}
 .od{font-size:10px;color:var(--a);margin-bottom:6px;font-weight:700;line-height:1.4}
 .st-box{font-size:10.5px;color:#bae6fd;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.22);border-radius:8px;padding:5px 8px;margin-bottom:6px;line-height:1.4}
+.hs-box{margin-top:6px;padding:7px 8px;border-radius:8px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.22);font-size:10.5px;line-height:1.5;color:#e5e7eb}
+.hs-title{font-weight:700;color:var(--sky);margin-bottom:4px;font-size:10px}
+.hs-grid{display:flex;flex-wrap:wrap;gap:6px}
+.hs-pill{background:rgba(255,255,255,.05);border:1px solid var(--b);border-radius:6px;padding:2px 6px;font-size:10px}
+.hs-pill.hi{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.5);color:var(--g);font-weight:700}
 .pct-strip{background:#0b1120;border:1px solid var(--b);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:11px;line-height:1.45;color:#e5e7eb}
 .pct-strip b{color:var(--g)}
 .mx{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
@@ -290,6 +295,22 @@ function buildEntryFromTeams(hn,an,leagueName="",isCup=false){
     injH:1,injA:1,refTempo:1
   };
 }
+function renderHalfStatsBadge(hn,an){
+  const h=findTeamStat(hn)?.half_stats;
+  const a=findTeamStat(an)?.half_stats;
+  if(!h&&!a)return "";
+  const totMatches=(h?.matches||0)+(a?.matches||0);
+  if(!totMatches)return "";
+  const p=(v)=>Math.round((v/totMatches)*100);
+  const btts1h=p((h?.["1h_btts"]||0)+(a?.["1h_btts"]||0));
+  const btts2h=p((h?.["2h_btts"]||0)+(a?.["2h_btts"]||0));
+  const combo=p((h?.["1h_btts_no_2h_btts_yes"]||0)+(a?.["1h_btts_no_2h_btts_yes"]||0));
+  const o15_1h=p((h?.["1h_o15"]||0)+(a?.["1h_o15"]||0));
+  const o25_1h=p((h?.["1h_o25"]||0)+(a?.["1h_o25"]||0));
+  const o15_2h=p((h?.["2h_o15"]||0)+(a?.["2h_o15"]||0));
+  const o25_2h=p((h?.["2h_o25"]||0)+(a?.["2h_o25"]||0));
+  return `<div class="hs-box"><div class="hs-title">⏱️ Gerçek İY / 2Y Geçmişi (Son 60 Gün • ${totMatches} maç)</div><div class="hs-grid"><span class="hs-pill ${btts1h>=28?'hi':''}">İY KG: %${btts1h}</span><span class="hs-pill ${btts2h>=35?'hi':''}">2Y KG: %${btts2h}</span><span class="hs-pill ${combo>=28?'hi':''}">İY Yok/2Y Var: %${combo}</span><span class="hs-pill ${o15_1h>=45?'hi':''}">İY 1.5Ü: %${o15_1h}</span><span class="hs-pill ${o25_1h>=20?'hi':''}">İY 2.5Ü: %${o25_1h}</span><span class="hs-pill ${o15_2h>=50?'hi':''}">2Y 1.5Ü: %${o15_2h}</span><span class="hs-pill ${o25_2h>=25?'hi':''}">2Y 2.5Ü: %${o25_2h}</span></div></div>`;
+}
 function parseCtxFromText(txt,hRank,aRank){
   let hMatch=txt.match(/\bH:(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/i);
   let aMatch=txt.match(/\bA:(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/i);
@@ -539,9 +560,10 @@ function rnd(){
     let stBadge=m.stPred?`<span class="tag-st">📐 İST. MODEL</span>`:`<span class="tag-nost">İst. Yok (Sadece Oran)</span>`;
     let valBadge=(m.stPred&&m.evPct>=3)?`<span class="tag-val">💎 +${m.evPct}% EV</span>`:"";
     let stBox=m.stPred?`<div class="st-box">Bağımsız λ: <b>${m.stPred.lamH} – ${m.stPred.lamA}</b>${m.mktCmp?` • Piyasa Farkı (1): <b>${m.mktCmp.diffH>0?'+':''}${m.mktCmp.diffH}%</b>`:""}</div>`:"";
+    let hsBox=renderHalfStatsBadge(m.hn,m.an);
     let os=m.od?`<div class="od">MS: ${m.od.h||'-'}/${m.od.d||'-'}/${m.od.a||'-'} • 2.5 Ü/A: ${m.od.o25||'-'}/${m.od.u25||'-'} • ${m.conf} (${m.stake})</div>`:`<div class="od">${m.conf} • ${m.stake}</div>`;
     let strip=CAT==="iy_2y_res"?`<div class="pct-strip">1. Yarı: <b>1 %${m.iy1P}</b> • <b>X %${m.iyXP}</b> • <b>2 %${m.iy2P}</b> &nbsp;|&nbsp; 2. Yarı: <b>1 %${m.sh1P}</b> • <b>X %${m.shXP}</b> • <b>2 %${m.sh2P}</b></div>`:(CAT==="iy_15_oa"||CAT==="sh_o15")?`<div class="pct-strip">İY 1.5: <b>Üst %${m.iyo15}</b> / <b>Alt %${m.iyu15}</b> &nbsp;|&nbsp; 2Y 1.5: <b>Üst %${m.shO15}</b> / <b>Alt %${m.shU15}</b> &nbsp;|&nbsp; MS 2.5: <b>Üst %${m.o25}</b></div>`:`<div class="pct-strip">MS: <b>1 %${m.hP}</b> • <b>X %${m.dP}</b> • <b>2 %${m.aP}</b> &nbsp;|&nbsp; KG: <b>Var %${m.kg}</b> / <b>Yok %${kgy}</b> &nbsp;|&nbsp; 2.5: <b>Üst %${m.o25}</b> / <b>Alt %${u25}</b></div>`;
-    return `<div class="mc"><div class="mt"><span class="lt">${m.fl} ${m.lg}</span><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${modeBadge}${stBadge}${valBadge}${clvTag}<span>${m.ds} • <b>${m.tm}</b></span></div></div><div class="tm">${m.hn} – ${m.an}</div>${os}${stBox}${strip}<div class="mx"><div class="m ${m.iyo15>=45?'hi':m.iyu15>=62?'md':''}"><span>İY 1.5 Ü/A</span><strong>%${m.iyo15}/%${m.iyu15}</strong></div><div class="m ${m.shO15>=48?'hi':m.shU15>=62?'md':''}"><span>2Y 1.5 Ü/A</span><strong>%${m.shO15}/%${m.shU15}</strong></div><div class="m ${m.iy2ykg>=25?'hi':''}"><span>İY/2Y KG</span><strong>%${m.iy2ykg}</strong><small>1Y %${m.iykg} / 2Y %${m.shkg}</small></div><div class="m ${Math.max(m.iy1P,m.iy2P)>=42?'hi':''}"><span>İY 1/X/2</span><strong>%${m.iy1P}/%${m.iyXP}/%${m.iy2P}</strong></div><div class="m ${Math.max(m.sh1P,m.sh2P)>=48?'hi':''}"><span>2Y 1/X/2</span><strong>%${m.sh1P}/%${m.shXP}/%${m.sh2P}</strong></div><div class="m ${m.iymsPct>=26?'hi':''}"><span>Olası İY/2Y</span><strong>${m.iyms}</strong><small>%${m.iymsPct}</small></div></div><div class="res-bar"><span>Sonuç Kaydı:</span><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="rb" onclick="openClvModal('${m.id}')">🔒 Kapanış</button><button class="rb" onclick="openStatsModal('${m.id}')">➕ İst. Gir</button><button class="rb ${stVal==='hit'?'hit':''}" onclick="setRes('${m.id}','hit')">✓ Tuttu</button><button class="rb ${stVal==='miss'?'miss':''}" onclick="setRes('${m.id}','miss')">✕ Yattı</button></div></div></div>`;
+    return `<div class="mc"><div class="mt"><span class="lt">${m.fl} ${m.lg}</span><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${modeBadge}${stBadge}${valBadge}${clvTag}<span>${m.ds} • <b>${m.tm}</b></span></div></div><div class="tm">${m.hn} – ${m.an}</div>${os}${stBox}${strip}<div class="mx"><div class="m ${m.iyo15>=45?'hi':m.iyu15>=62?'md':''}"><span>İY 1.5 Ü/A</span><strong>%${m.iyo15}/%${m.iyu15}</strong></div><div class="m ${m.shO15>=48?'hi':m.shU15>=62?'md':''}"><span>2Y 1.5 Ü/A</span><strong>%${m.shO15}/%${m.shU15}</strong></div><div class="m ${m.iy2ykg>=25?'hi':''}"><span>İY/2Y KG</span><strong>%${m.iy2ykg}</strong><small>1Y %${m.iykg} / 2Y %${m.shkg}</small></div><div class="m ${Math.max(m.iy1P,m.iy2P)>=42?'hi':''}"><span>İY 1/X/2</span><strong>%${m.iy1P}/%${m.iyXP}/%${m.iy2P}</strong></div><div class="m ${Math.max(m.sh1P,m.sh2P)>=48?'hi':''}"><span>2Y 1/X/2</span><strong>%${m.sh1P}/%${m.shXP}/%${m.sh2P}</strong></div><div class="m ${m.iymsPct>=26?'hi':''}"><span>Olası İY/2Y</span><strong>${m.iyms}</strong><small>%${m.iymsPct}</small></div></div>${hsBox}<div class="res-bar"><span>Sonuç Kaydı:</span><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="rb" onclick="openClvModal('${m.id}')">🔒 Kapanış</button><button class="rb" onclick="openStatsModal('${m.id}')">➕ İst. Gir</button><button class="rb ${stVal==='hit'?'hit':''}" onclick="setRes('${m.id}','hit')">✓ Tuttu</button><button class="rb ${stVal==='miss'?'miss':''}" onclick="setRes('${m.id}','miss')">✕ Yattı</button></div></div></div>`;
   }).join(""):`<div class="emp">Eşleşen maç bulunamadı.</div>`;
 }
 function cp(){
