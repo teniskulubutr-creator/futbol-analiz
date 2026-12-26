@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch ESPN standings and build stats.json
+      - name: Fetch ESPN standings, goal timings and build stats.json
         run: |
           python - <<'PY'
           import json
@@ -28,7 +28,7 @@ jobs:
           import unicodedata
           import urllib.error
           import urllib.request
-          from datetime import datetime, timezone
+          from datetime import datetime, timedelta, timezone
           from pathlib import Path
 
           LEAGUES = [
@@ -95,6 +95,19 @@ jobs:
               with urllib.request.urlopen(req, timeout=20) as resp:
                   return json.loads(resp.read().decode("utf-8"))
 
+          def bucket_minute(clock_str: str) -> str:
+              m = re.match(r"(\d+)", str(clock_str or ""))
+              minute = int(m.group(1)) if m else 45
+              if minute <= 15: return "0-15"
+              if minute <= 30: return "16-30"
+              if minute <= 45: return "31-45"
+              if minute <= 60: return "46-60"
+              if minute <= 75: return "61-75"
+              return "76-90+"
+
+          def empty_timings():
+              return {"0-15": 0, "16-30": 0, "31-45": 0, "46-60": 0, "61-75": 0, "76-90+": 0}
+
           out_path = Path("stats.json")
           prev_data = {}
           if out_path.exists():
@@ -103,16 +116,19 @@ jobs:
               except Exception:
                   prev_data = {}
 
-          teams = {}
+          teams = dict(prev_data.get("teams") or {})
           league_averages = dict(prev_data.get("league_averages") or {})
-          leagues_meta = {}
 
+          # Mevcut takım anahtarlarını normalize edilmiş isimle eşleştir
+          key_index = {norm_team(k): k for k in teams.keys()}
+
+          # 1) Standings güncellemesi
           for slug, label in LEAGUES:
-              url = f"https://site.api.espn.com/apis/v2/standings/{slug}"
+              url = f"https://site.api.espn.com/apis/v2/sports/soccer/{slug}/standings"
               try:
                   data = fetch_json(url)
               except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as exc:
-                  print(f"[WARN] {slug} ({label}) skipped: {exc}")
+                  print(f"[WARN] {slug} ({label}) standings skipped: {exc}")
                   continue
 
               entries = (
@@ -123,12 +139,12 @@ jobs:
                   or []
               )
 
-              league_rows = []
+              league_gf, league_ga, count = 0.0, 0.0, 0
               for row in entries:
                   team_obj = row.get("team") or {}
                   raw_name = team_obj.get("displayName") or team_obj.get("name") or ""
-                  key = norm_team(raw_name)
-                  if not key:
+                  nkey = norm_team(raw_name)
+                  if not nkey:
                       continue
                   sm = stat_map(row)
                   gp = max(1.0, float(sm.get("gamesPlayed", 1) or 1))
@@ -138,21 +154,129 @@ jobs:
                   pts = float(sm.get("points", 0) or 0)
                   form = round(max(0.0, min(15.0, (pts / gp) * 5.0)), 1)
 
-                  h_gf = round(gf * 1.12, 3)
-                  h_ga = round(ga * 0.88, 3)
-                  a_gf = round(gf * 0.88, 3)
-                  a_ga = round(ga * 1.12, 3)
+                  league_gf += gf
+                  league_ga += ga
+                  count += 1
 
-                  teams[key] = {
-                      "name": raw_name,
-                      "league": label,
-                      "pos": pos,
-                      "gp": int(gp),
-                      "gf": round(gf, 2),
-                      "ga": round(ga, 2),
-                      "hGf": round(h_gf, 2),
-                      "hGa": round(h_ga, 2),
-                      "aGf": round(a_gf, 2),
-                      "aGa": round(a_ga, 2),
-                      "form": form,
+                  existing_key = key_index.get(nkey)
+                  if existing_key and teams[existing_key].get("home_away_source") == "real":
+                      # Gerçek iç/dış saha verisini koru, sadece temel alanları güncelle
+                      t = teams[existing_key]
+                      t["pos"] = pos
+                      t["gp"] = int(gp)
+                      t["form"] = form
+                  else:
+                      target_key = existing_key or raw_name
+                      key_index[nkey] = target_key
+                      teams[target_key] = {
+                          "name": raw_name,
+                          "league": label,
+                          "pos": pos,
+                          "gp": int(gp),
+                          "gf": round(gf, 2),
+                          "ga": round(ga, 2),
+                          "home_gf": round(gf * 1.12, 3),
+                          "home_ga": round(ga * 0.88, 3),
+                          "away_gf": round(gf * 0.88, 3),
+                          "away_ga": round(ga * 1.12, 3),
+                          "home_away_source": "estimated",
+                          "form": form,
+                      }
+
+              if count > 0 and label not in league_averages:
+                  avg_gf = league_gf / count
+                  avg_ga = league_ga / count
+                  league_averages[label] = {
+                      "home_gf": round(avg_gf * 1.12, 3),
+                      "home_ga": round(avg_ga * 0.88, 3),
+                      "away_gf": round(avg_gf * 0.88, 3),
+                      "away_ga": round(avg_ga * 1.12, 3),
                   }
+
+          # 2) Son 14 günün tamamlanmış maçlarından Gol Zamanları ve İY/2Y dağılımı
+          end_dt = datetime.now(timezone.utc)
+          start_dt = end_dt - timedelta(days=14)
+          date_range = f"{start_dt.strftime('%Y%m%d')}-{end_dt.strftime('%Y%m%d')}"
+
+          timings_gf = {}
+          timings_ga = {}
+          ht_stats = {}
+
+          for slug, label in LEAGUES:
+              sb_url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={date_range}"
+              try:
+                  sb = fetch_json(sb_url)
+              except Exception:
+                  continue
+
+              for ev in (sb.get("events") or []):
+                  st_type = (ev.get("status") or {}).get("type") or {}
+                  if not st_type.get("completed"):
+                      continue
+                  ev_id = ev.get("id")
+                  comps = (ev.get("competitions") or [{}])[0].get("competitors") or []
+                  if len(comps) < 2:
+                      continue
+                  home_c = next((c for c in comps if c.get("homeAway") == "home"), comps[0])
+                  away_c = next((c for c in comps if c.get("homeAway") == "away"), comps[1])
+                  h_id = str((home_c.get("team") or {}).get("id") or "")
+                  a_id = str((away_c.get("team") or {}).get("id") or "")
+                  h_name = norm_team((home_c.get("team") or {}).get("displayName") or "")
+                  a_name = norm_team((away_c.get("team") or {}).get("displayName") or "")
+                  if not h_name or not a_name:
+                      continue
+
+                  for nk in (h_name, a_name):
+                      timings_gf.setdefault(nk, empty_timings())
+                      timings_ga.setdefault(nk, empty_timings())
+                      ht_stats.setdefault(nk, {"1h_gf": 0, "1h_ga": 0, "2h_gf": 0, "2h_ga": 0, "matches": 0})
+                      ht_stats[nk]["matches"] += 1
+
+                  try:
+                      sum_url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={ev_id}"
+                      summary = fetch_json(sum_url)
+                      details = (summary.get("keyEvents") or [])
+                      for ke in details:
+                          if not ke.get("scoringPlay"):
+                              continue
+                          team_id = str((ke.get("team") or {}).get("id") or "")
+                          b = bucket_minute((ke.get("clock") or {}).get("displayValue"))
+                          is_1h = b in ("0-15", "16-30", "31-45")
+                          if team_id == h_id:
+                              timings_gf[h_name][b] += 1
+                              timings_ga[a_name][b] += 1
+                              ht_stats[h_name]["1h_gf" if is_1h else "2h_gf"] += 1
+                              ht_stats[a_name]["1h_ga" if is_1h else "2h_ga"] += 1
+                          elif team_id == a_id:
+                              timings_gf[a_name][b] += 1
+                              timings_ga[h_name][b] += 1
+                              ht_stats[a_name]["1h_gf" if is_1h else "2h_gf"] += 1
+                              ht_stats[h_name]["1h_ga" if is_1h else "2h_ga"] += 1
+                  except Exception:
+                      continue
+
+          # Takımlara gol zamanlarını ve İY/2Y özetini ekle
+          for nkey, tkey in key_index.items():
+              if nkey in timings_gf:
+                  teams[tkey]["goal_timings_gf"] = timings_gf[nkey]
+                  teams[tkey]["goal_timings_ga"] = timings_ga[nkey]
+              if nkey in ht_stats:
+                  teams[tkey]["half_stats"] = ht_stats[nkey]
+
+          payload = {
+              "updated_at": datetime.now(timezone.utc).isoformat(),
+              "league_averages": league_averages,
+              "teams": teams,
+              "injuries": prev_data.get("injuries") or {},
+          }
+          out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(f"[DONE] {len(teams)} takım stats.json dosyasına yazıldı.")
+          PY
+
+      - name: Commit and push stats.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          git diff --staged --quiet || git commit -m "chore: update stats.json with goal timings"
+          git push
