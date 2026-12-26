@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Pro Oran + CLV v18.9</title>
+<title>Pro Oran + CLV v19.0</title>
 <style>
 :root{--bg:#090d16;--c:#111827;--c2:#182235;--b:#243047;--t:#f3f4f6;--m:#9ca3af;--g:#10b981;--a:#f59e0b;--r:#ef4444;--p:#8b5cf6;--sky:#38bdf8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -28,10 +28,12 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
 .fl{margin-bottom:8px;font-size:11px;color:var(--m)}select,input{background:#0b1120;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:5px 7px;font-size:12px}
 select{background:var(--c)}
 .mc{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:8px}
+.mc.sharp{border-color:rgba(139,92,246,.75);box-shadow:0 0 0 1px rgba(139,92,246,.25) inset}
 .lt{background:var(--c2);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700;color:#d1d5db}
 .tag-cup{background:rgba(245,158,11,.15);color:var(--a);border:1px solid rgba(245,158,11,.35);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700}
 .tag-lg{background:rgba(16,185,129,.12);color:var(--g);border:1px solid rgba(16,185,129,.3);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700}
 .tag-val{background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.45);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800}
+.tag-sharp{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.55);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800}
 .tag-st{background:rgba(56,189,248,.16);color:var(--sky);border:1px solid rgba(56,189,248,.4);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:800}
 .tag-nost{background:rgba(156,163,175,.14);color:#d1d5db;border:1px solid rgba(156,163,175,.3);padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700}
 .tm{font-size:14px;font-weight:800;margin:5px 0 4px;color:#fff}
@@ -56,7 +58,7 @@ select{background:var(--c)}
 </head>
 <body>
 <div class="hd">
-  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + CLV v18.9</h1><p class="sub" id="dr">15 Lig • Gerçek Ev/Dep İstatistik • CLV</p></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + CLV v19.0</h1><p class="sub" id="dr">15 Lig • Dixon-Coles • Keskin Sinyal • CLV</p></div></div>
   <div class="bdg" id="st">HAZIR</div>
 </div>
 <div class="act">
@@ -106,6 +108,7 @@ select{background:var(--c)}
 </div>
 <div class="tabs" id="tb">
   <button class="tab active" onclick="sc('all',this)">🔥 Tümü</button>
+  <button class="tab" onclick="sc('sharp',this)">🚨 Keskin Sinyal</button>
   <button class="tab" onclick="sc('st_only',this)">📐 İst. Eşleşen</button>
   <button class="tab" onclick="sc('iy_2y_res',this)">🌓 İY / 2Y Sonuç</button>
   <button class="tab" onclick="sc('iy2ykg',this)">💥 İY & 2Y KG</button>
@@ -123,13 +126,14 @@ select{background:var(--c)}
   <button class="tab" onclick="sc('shx',this)">⏱️ 2Y X</button>
 </div>
 <div class="fl">
-  <span id="ar">15 Lig • v18.9 • Gerçek Ev/Dep</span>
+  <span id="ar">15 Lig • v19.0 • Bugün & Yarın</span>
   <div style="display:flex;gap:5px;align-items:center">
     <select id="kgyMode" onchange="rnd()" style="display:none">
       <option value="balanced">Dengeli (%48+ / %48+)</option>
       <option value="strict">Sıkı (%52+ / %52+)</option>
     </select>
     <select id="sf" onchange="rnd()" style="display:none">
+      <option value="ev">En Yüksek +EV</option>
       <option value="combo">En Yüksek Kombine Skor</option>
       <option value="iy12">İY 1/2 Favorisi</option>
       <option value="sh12">2Y 1/2 Favorisi</option>
@@ -183,13 +187,16 @@ const TEAM_ALIAS={
   "trabzonspor":"trabzonspor","basaksehir":"istanbulbasaksehir","goztepe":"goztepe"
 };
 let M=[],CAT="all",ACTIVE_STAT_MATCH_ID=null,ACTIVE_CLV_MATCH_ID=null,JSON_TEAMS={},JSON_LEAGUES={};
-const CP="odds_cache_v18_9_",SK="stats_v18_9_",RK="odds_results_v2_",CK_CLV="clv_v18_9_";
+const CP="odds_cache_v19_0_",SK="stats_v19_0_",RK="odds_results_v2_",CK_CLV="clv_v19_0_";
 L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
 function lockSum100(a,b,c){
   let s=a+b+c;if(s===100)return[a,b,c];
   let diff=100-s,arr=[a,b,c],idx=arr.indexOf(Math.max(...arr));
   arr[idx]=Math.max(0,arr[idx]+diff);return arr;
+}
+function isUpcoming(ts){
+  return !ts || ts >= (Date.now() - 2 * 3600 * 1000);
 }
 function getRes(){try{return JSON.parse(localStorage.getItem(RK)||"{}")}catch(e){return{}}}
 function getClvStore(){try{return JSON.parse(localStorage.getItem(CK_CLV)||"{}")}catch(e){return{}}}
@@ -221,7 +228,7 @@ function setRes(id,val){
 function clearRes(){localStorage.removeItem(RK);localStorage.removeItem(CK_CLV);renderSummary();rnd()}
 function exportBacktest(){
   const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),records:getRes(),clv:getClvStore()},null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backtest_clv_v18_9.json";a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backtest_clv_v19_0.json";a.click();
 }
 function importBacktest(ev){
   const f=ev.target.files?.[0];if(!f)return;
@@ -333,9 +340,18 @@ function poissonPmf(k,lam){
   for(let i=1;i<=k;i++)p*=lam/i;
   return p*e;
 }
-function grid(lh,la){
+// Dixon-Coles düşük skor düzeltmeli Poisson matrisi
+function grid(lh,la,rho=-0.06){
   const g=[];let t=0;
-  for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){const p=poissonPmf(i,lh)*poissonPmf(j,la);g.push([i,j,p]);t+=p}
+  for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){
+    let tau=1;
+    if(i===0&&j===0)tau=1-lh*la*rho;
+    else if(i===0&&j===1)tau=1+lh*rho;
+    else if(i===1&&j===0)tau=1+la*rho;
+    else if(i===1&&j===1)tau=1-rho;
+    const p=Math.max(0,poissonPmf(i,lh)*poissonPmf(j,la)*tau);
+    g.push([i,j,p]);t+=p;
+  }
   g.forEach(x=>x[2]/=t);return g;
 }
 const sum=(g,f)=>g.reduce((s,[i,j,p])=>s+(f(i,j)?p:0),0);
@@ -351,7 +367,7 @@ function marketLam(od){
     while(moved){moved=false;
       for(const[x,y]of[[d,0],[-d,0],[0,d],[0,-d]]){
         const nh=h+x,na=a+y;if(nh<.15||na<.15||nh>4.5||na>4.5)continue;
-        const e=err(nh,na);if(e<best){best=e;h=nh;a=na;moved=true}
+        const e=err(nh,na);if(e<best){best=e;h=nh,a=na;moved=true}
       }
     }
   }
@@ -404,8 +420,9 @@ function blend(hRaw,aRaw,l,od,extraText="",customStats=null){
       .filter(x=>x[2]).map(([n,p,q])=>[n,pct(p*q-1)]).sort((a,b)=>b[1]-a[1])[0];
     if(c){bestPick=c[0];evPct=c[1];if(evPct>=8)stake="%3 Kasa";else if(evPct>=3)stake="%2 Kasa";}
   }
+  const isSharp=Boolean(stPred&&mktCmp&&Math.abs(mktCmp.diffH)>=5&&evPct>=4);
   const conf=(S&&K?"İst.+Piyasa":S?"Sadece İst.":K?"Sadece Piyasa":"Lig Ortalaması")+(evPct>=3?" • Değer: "+bestPick:"");
-  return{id,hn,an,isCup,stPred,mktCmp,evPct,bestPick,conf,stake,
+  return{id,hn,an,isCup,stPred,mktCmp,isSharp,evPct,bestPick,conf,stake,
     kgyU25Score:Math.round((200-kg-o25)/2),kg,o25,iyo15,iyu15:100-iyo15,
     shO15,shU15:100-shO15,iykg:pct(k1),shkg:pct(k2),iy2ykg:pct(k1*k2),iyx:iyXP,shx:shXP,
     iy1P,iyXP,iy2P,sh1P,shXP,sh2P,iyms:top[0],iymsPct:pct(top[1]),hP,dP,aP};
@@ -478,7 +495,7 @@ async function run(force){
   let td=new Date().toISOString().slice(0,10),ck=CP+td;
   if(!force){
     let c=localStorage.getItem(ck);
-    if(c){try{let p=JSON.parse(c);M=p.m||[];if(M.length){applyStoredStatsToMatches();st.textContent=M.length+" MAÇ";pt.textContent=L.length+" / "+L.length+" Lig (Önbellek)";pp.textContent="%100";pf.style.width="100%";ci.textContent="Hafıza: "+p.t+" ▼";rnd();return}}catch(e){}}
+    if(c){try{let p=JSON.parse(c);M=(p.m||[]).filter(m=>isUpcoming(m.ts));if(M.length){applyStoredStatsToMatches();st.textContent=M.length+" MAÇ";pt.textContent=L.length+" / "+L.length+" Lig (Önbellek)";pp.textContent="%100";pf.style.width="100%";ci.textContent="Hafıza: "+p.t+" ▼";rnd();return}}catch(e){}}
   }
   fb.disabled=1;fb.textContent="⏳ Çekiliyor...";st.textContent="TARANIYOR";dg.innerHTML="";M=[];
   let done=0,rem="-";
@@ -492,7 +509,9 @@ async function run(force){
       else{
         let arr=await res.json(),cnt=0;
         arr.forEach(ev=>{
-          let dt=new Date(ev.commence_time),od=getOdds(ev),b=blend(ev.home_team,ev.away_team,l,od,ev.sport_title||"");
+          let dt=new Date(ev.commence_time);
+          if(!isUpcoming(+dt))return; // Bitmiş maçları gizle
+          let od=getOdds(ev),b=blend(ev.home_team,ev.away_team,l,od,ev.sport_title||"");
           M.push({lg:l[1],fl:l[2],ts:+dt,ds:dt.toLocaleDateString("tr-TR",{day:"2-digit",month:"short"}),tm:dt.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),od,...b});
           cnt++;
         });
@@ -532,24 +551,24 @@ function prs(){
   if(out.length){M=out;st.textContent=M.length+" MAÇ";pb.style.display="none";rnd();}else alert("Maç bulunamadı.");
 }
 function sc(c,el){
-  CAT=c;sf.style.display=(c==="ms_kg_o25"||c==="kgy_u25"||c==="iy_2y_res"||c==="iy2ykg"||c==="iy_15_oa"||c==="sh_o15")?"inline-block":"none";
+  CAT=c;sf.style.display=(c==="sharp"||c==="val"||c==="ms_kg_o25"||c==="kgy_u25"||c==="iy_2y_res"||c==="iy2ykg"||c==="iy_15_oa"||c==="sh_o15")?"inline-block":"none";
   kgyMode.style.display=c==="kgy_u25"?"inline-block":"none";
-  if(c==="kgy_u25")sf.value="combo";else if(c==="iy_2y_res")sf.value="iy12";else if(c==="iy2ykg")sf.value="kg";else if(c==="iy_15_oa")sf.value="iyo15";else if(c==="sh_o15")sf.value="sh15";
+  if(c==="sharp"||c==="val")sf.value="ev";else if(c==="kgy_u25")sf.value="combo";else if(c==="iy_2y_res")sf.value="iy12";else if(c==="iy2ykg")sf.value="kg";else if(c==="iy_15_oa")sf.value="iyo15";else if(c==="sh_o15")sf.value="sh15";
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));el.classList.add("active");rnd();
 }
 function flt(){
   const min=kgyMode.value==="strict"?52:48;
-  const ok={st_only:m=>Boolean(m.stPred),val:m=>Boolean(m.stPred)&&m.evPct>=3,kg_o25:m=>m.kg>=55&&m.o25>=55,kgy_u25:m=>100-m.kg>=min&&100-m.o25>=min,
+  const ok={sharp:m=>Boolean(m.isSharp),st_only:m=>Boolean(m.stPred),val:m=>Boolean(m.stPred)&&m.evPct>=3,kg_o25:m=>m.kg>=55&&m.o25>=55,kgy_u25:m=>100-m.kg>=min&&100-m.o25>=min,
     iy_u15_u25_cup:m=>m.iyu15>=60&&m.o25<=55&&m.isCup,o25:m=>m.o25>=60,iyo15:m=>m.iyo15>=38,sh_o15:m=>m.shO15>=42,
     iy_u15:m=>m.iyu15>=65,iyx:m=>m.iyx>=40,shx:m=>m.shx>=34,iy2ykg:m=>m.iy2ykg>=3}[CAT];
-  const by={combo:m=>m.kgyU25Score,iy12:m=>Math.max(m.iy1P,m.iy2P),sh12:m=>Math.max(m.sh1P,m.sh2P),
+  const by={ev:m=>m.evPct,combo:m=>m.kgyU25Score,iy12:m=>Math.max(m.iy1P,m.iy2P),sh12:m=>Math.max(m.sh1P,m.sh2P),
     iyo15:m=>m.iyo15,sh15:m=>m.shO15,iyu15:m=>m.iyu15,iyms:m=>m.iymsPct,fav:m=>Math.max(m.hP,m.aP),kg:m=>m.kg,o25:m=>m.o25,time:m=>-m.ts}[sf.value];
-  const list=M.filter(m=>(lf.value==="ALL"||m.lg===lf.value)&&(!ok||ok(m)));
+  const list=M.filter(m=>isUpcoming(m.ts)&&(lf.value==="ALL"||m.lg===lf.value)&&(!ok||ok(m)));
   if(sf.style.display!=="none"&&by)list.sort((a,b)=>by(b)-by(a));
   return list;
 }
 function rnd(){
-  sf.style.display=(CAT==="ms_kg_o25"||CAT==="kgy_u25"||CAT==="iy_2y_res"||CAT==="iy2ykg"||CAT==="iy_15_oa"||CAT==="sh_o15")?"inline-block":"none";
+  sf.style.display=(CAT==="sharp"||CAT==="val"||CAT==="ms_kg_o25"||CAT==="kgy_u25"||CAT==="iy_2y_res"||CAT==="iy2ykg"||CAT==="iy_15_oa"||CAT==="sh_o15")?"inline-block":"none";
   kgyMode.style.display=CAT==="kgy_u25"?"inline-block":"none";
   let f=flt(),res=getRes(),clvs=getClvStore();mc.textContent=f.length+" maç";
   ml.innerHTML=f.length?f.map(m=>{
@@ -558,18 +577,19 @@ function rnd(){
     let clvTag=cObj?`<span class="tag-st">CLV ${cObj.clvPct>0?'+':''}${cObj.clvPct}%</span>`:"";
     let modeBadge=m.isCup?`<span class="tag-cup">🏆 KUPA/ELEME</span>`:`<span class="tag-lg">📊 PUAN/LİG</span>`;
     let stBadge=m.stPred?`<span class="tag-st">📐 İST. MODEL</span>`:`<span class="tag-nost">İst. Yok (Sadece Oran)</span>`;
+    let sharpBadge=m.isSharp?`<span class="tag-sharp">🚨 KESKİN</span>`:"";
     let valBadge=(m.stPred&&m.evPct>=3)?`<span class="tag-val">💎 +${m.evPct}% EV</span>`:"";
     let stBox=m.stPred?`<div class="st-box">Bağımsız λ: <b>${m.stPred.lamH} – ${m.stPred.lamA}</b>${m.mktCmp?` • Piyasa Farkı (1): <b>${m.mktCmp.diffH>0?'+':''}${m.mktCmp.diffH}%</b>`:""}</div>`:"";
     let hsBox=renderHalfStatsBadge(m.hn,m.an);
     let os=m.od?`<div class="od">MS: ${m.od.h||'-'}/${m.od.d||'-'}/${m.od.a||'-'} • 2.5 Ü/A: ${m.od.o25||'-'}/${m.od.u25||'-'} • ${m.conf} (${m.stake})</div>`:`<div class="od">${m.conf} • ${m.stake}</div>`;
     let strip=CAT==="iy_2y_res"?`<div class="pct-strip">1. Yarı: <b>1 %${m.iy1P}</b> • <b>X %${m.iyXP}</b> • <b>2 %${m.iy2P}</b> &nbsp;|&nbsp; 2. Yarı: <b>1 %${m.sh1P}</b> • <b>X %${m.shXP}</b> • <b>2 %${m.sh2P}</b></div>`:(CAT==="iy_15_oa"||CAT==="sh_o15")?`<div class="pct-strip">İY 1.5: <b>Üst %${m.iyo15}</b> / <b>Alt %${m.iyu15}</b> &nbsp;|&nbsp; 2Y 1.5: <b>Üst %${m.shO15}</b> / <b>Alt %${m.shU15}</b> &nbsp;|&nbsp; MS 2.5: <b>Üst %${m.o25}</b></div>`:`<div class="pct-strip">MS: <b>1 %${m.hP}</b> • <b>X %${m.dP}</b> • <b>2 %${m.aP}</b> &nbsp;|&nbsp; KG: <b>Var %${m.kg}</b> / <b>Yok %${kgy}</b> &nbsp;|&nbsp; 2.5: <b>Üst %${m.o25}</b> / <b>Alt %${u25}</b></div>`;
-    return `<div class="mc"><div class="mt"><span class="lt">${m.fl} ${m.lg}</span><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${modeBadge}${stBadge}${valBadge}${clvTag}<span>${m.ds} • <b>${m.tm}</b></span></div></div><div class="tm">${m.hn} – ${m.an}</div>${os}${stBox}${strip}<div class="mx"><div class="m ${m.iyo15>=45?'hi':m.iyu15>=62?'md':''}"><span>İY 1.5 Ü/A</span><strong>%${m.iyo15}/%${m.iyu15}</strong></div><div class="m ${m.shO15>=48?'hi':m.shU15>=62?'md':''}"><span>2Y 1.5 Ü/A</span><strong>%${m.shO15}/%${m.shU15}</strong></div><div class="m ${m.iy2ykg>=25?'hi':''}"><span>İY/2Y KG</span><strong>%${m.iy2ykg}</strong><small>1Y %${m.iykg} / 2Y %${m.shkg}</small></div><div class="m ${Math.max(m.iy1P,m.iy2P)>=42?'hi':''}"><span>İY 1/X/2</span><strong>%${m.iy1P}/%${m.iyXP}/%${m.iy2P}</strong></div><div class="m ${Math.max(m.sh1P,m.sh2P)>=48?'hi':''}"><span>2Y 1/X/2</span><strong>%${m.sh1P}/%${m.shXP}/%${m.sh2P}</strong></div><div class="m ${m.iymsPct>=26?'hi':''}"><span>Olası İY/2Y</span><strong>${m.iyms}</strong><small>%${m.iymsPct}</small></div></div>${hsBox}<div class="res-bar"><span>Sonuç Kaydı:</span><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="rb" onclick="openClvModal('${m.id}')">🔒 Kapanış</button><button class="rb" onclick="openStatsModal('${m.id}')">➕ İst. Gir</button><button class="rb ${stVal==='hit'?'hit':''}" onclick="setRes('${m.id}','hit')">✓ Tuttu</button><button class="rb ${stVal==='miss'?'miss':''}" onclick="setRes('${m.id}','miss')">✕ Yattı</button></div></div></div>`;
+    return `<div class="mc ${m.isSharp?'sharp':''}"><div class="mt"><span class="lt">${m.fl} ${m.lg}</span><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${sharpBadge}${modeBadge}${stBadge}${valBadge}${clvTag}<span>${m.ds} • <b>${m.tm}</b></span></div></div><div class="tm">${m.hn} – ${m.an}</div>${os}${stBox}${strip}<div class="mx"><div class="m ${m.iyo15>=45?'hi':m.iyu15>=62?'md':''}"><span>İY 1.5 Ü/A</span><strong>%${m.iyo15}/%${m.iyu15}</strong></div><div class="m ${m.shO15>=48?'hi':m.shU15>=62?'md':''}"><span>2Y 1.5 Ü/A</span><strong>%${m.shO15}/%${m.shU15}</strong></div><div class="m ${m.iy2ykg>=25?'hi':''}"><span>İY/2Y KG</span><strong>%${m.iy2ykg}</strong><small>1Y %${m.iykg} / 2Y %${m.shkg}</small></div><div class="m ${Math.max(m.iy1P,m.iy2P)>=42?'hi':''}"><span>İY 1/X/2</span><strong>%${m.iy1P}/%${m.iyXP}/%${m.iy2P}</strong></div><div class="m ${Math.max(m.sh1P,m.sh2P)>=48?'hi':''}"><span>2Y 1/X/2</span><strong>%${m.sh1P}/%${m.shXP}/%${m.sh2P}</strong></div><div class="m ${m.iymsPct>=26?'hi':''}"><span>Olası İY/MS</span><strong>${m.iyms}</strong><small>%${m.iymsPct}</small></div></div>${hsBox}<div class="res-bar"><span>Sonuç Kaydı:</span><div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="rb" onclick="openClvModal('${m.id}')">🔒 Kapanış</button><button class="rb" onclick="openStatsModal('${m.id}')">➕ İst. Gir</button><button class="rb ${stVal==='hit'?'hit':''}" onclick="setRes('${m.id}','hit')">✓ Tuttu</button><button class="rb ${stVal==='miss'?'miss':''}" onclick="setRes('${m.id}','miss')">✕ Yattı</button></div></div></div>`;
   }).join(""):`<div class="emp">Eşleşen maç bulunamadı.</div>`;
 }
 function cp(){
   let f=flt();if(!f.length)return alert("Maç yok.");
-  let lines=f.map(m=>`• [${m.tm}] ${m.hn} - ${m.an} | ${m.stPred?'λ '+m.stPred.lamH+'-'+m.stPred.lamA:'Oran'} | İY1.5:%${m.iyo15} | 2Y1.5:%${m.shO15} | İY/2Y:${m.iyms} (%${m.iymsPct}) | ${m.stake}`);
-  navigator.clipboard.writeText(`⚡ PRO ANALİZ v18.9 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
+  let lines=f.map(m=>`• [${m.tm}] ${m.hn} - ${m.an} | ${m.stPred?'λ '+m.stPred.lamH+'-'+m.stPred.lamA:'Oran'} | ${m.isSharp?'🚨 ':''}İY1.5:%${m.iyo15} | 2Y1.5:%${m.shO15} | İY/MS:${m.iyms} (%${m.iymsPct}) | ${m.stake}`);
+  navigator.clipboard.writeText(`⚡ PRO ANALİZ v19.0 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
 }
 window.addEventListener("DOMContentLoaded",async()=>{renderSummary();await run(false);await loadLocalStatsJson(false);});
 </script>
