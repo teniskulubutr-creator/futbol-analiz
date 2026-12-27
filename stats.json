@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T06:39:08.164277+00:00",
+  "updated_at": "2026-12-27T18:29:52.740972+00:00",
   "league_averages": {
     "Süper Lig": {
       "home_gf": 1.627,
@@ -556,7 +556,7 @@
       "away_gf": 1.875,
       "away_ga": 1.25,
       "home_away_source": "real",
-      "pos": 9,
+      "pos": 10,
       "form": 7.4
     },
     "Hull City": {
@@ -570,13 +570,13 @@
       "away_gf": 1.25,
       "away_ga": 1.25,
       "home_away_source": "real",
-      "pos": 8,
+      "pos": 9,
       "form": 7.4
     },
     "Chelsea": {
       "name": "Chelsea",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 9,
       "away_gp": 7,
       "home_gf": 2.111,
@@ -584,8 +584,8 @@
       "away_gf": 1.571,
       "away_ga": 2.0,
       "home_away_source": "real",
-      "pos": 10,
-      "form": 7.2
+      "pos": 8,
+      "form": 7.6
     },
     "AFC Bournemouth": {
       "name": "AFC Bournemouth",
@@ -630,7 +630,7 @@
     "Nottingham Forest": {
       "name": "Nottingham Forest",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 8,
       "away_gp": 8,
       "home_gf": 1.0,
@@ -639,7 +639,7 @@
       "away_ga": 1.75,
       "home_away_source": "real",
       "pos": 13,
-      "form": 5.6
+      "form": 5.3
     },
     "Everton": {
       "name": "Everton",
@@ -658,7 +658,7 @@
     "Coventry City": {
       "name": "Coventry City",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 8,
       "away_gp": 8,
       "home_gf": 1.5,
@@ -667,7 +667,7 @@
       "away_ga": 2.125,
       "home_away_source": "real",
       "pos": 16,
-      "form": 5.0
+      "form": 4.7
     },
     "Sunderland": {
       "name": "Sunderland",
@@ -706,7 +706,7 @@
       "away_gf": 0.778,
       "away_ga": 1.222,
       "home_away_source": "real",
-      "pos": 17,
+      "pos": 18,
       "form": 3.8
     },
     "Crystal Palace": {
@@ -732,7 +732,7 @@
           "home_away_source": "real"
         }
       },
-      "pos": 19,
+      "pos": 20,
       "form": 3.8
     },
     "Ipswich Town": {
@@ -746,13 +746,13 @@
       "away_gf": 1.111,
       "away_ga": 2.556,
       "home_away_source": "real",
-      "pos": 18,
+      "pos": 19,
       "form": 3.8
     },
     "Manchester United": {
       "name": "Manchester United",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 7,
       "away_gp": 9,
       "home_gf": 1.857,
@@ -772,8 +772,8 @@
           "home_away_source": "real"
         }
       },
-      "pos": 20,
-      "form": 3.4
+      "pos": 17,
+      "form": 4.1
     },
     "Barcelona": {
       "name": "Barcelona",
@@ -2746,7 +2746,7 @@
     "Anderlecht": {
       "name": "Anderlecht",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 7,
       "away_gp": 8,
       "home_gf": 2.0,
@@ -2767,7 +2767,7 @@
         }
       },
       "pos": 3,
-      "form": 10.3
+      "form": 10.0
     },
     "KAA Gent": {
       "name": "KAA Gent",
@@ -2800,7 +2800,7 @@
     "Racing Genk": {
       "name": "Racing Genk",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 7,
       "away_gp": 8,
       "home_gf": 2.286,
@@ -2809,7 +2809,7 @@
       "away_ga": 2.0,
       "home_away_source": "real",
       "pos": 6,
-      "form": 7.3
+      "form": 6.9
     },
     "Standard Liege": {
       "name": "Standard Liege",
@@ -2836,7 +2836,7 @@
       "away_gf": 1.125,
       "away_ga": 1.875,
       "home_away_source": "real",
-      "pos": 9,
+      "pos": 10,
       "form": 6.3
     },
     "Waasland-Beveren": {
@@ -2856,7 +2856,7 @@
     "Lommel SK": {
       "name": "Lommel SK",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 8,
       "away_gp": 7,
       "home_gf": 1.25,
@@ -2864,8 +2864,8 @@
       "away_gf": 1.429,
       "away_ga": 1.714,
       "home_away_source": "real",
-      "pos": 12,
-      "form": 6.0
+      "pos": 9,
+      "form": 6.6
     },
     "KVC Westerlo": {
       "name": "KVC Westerlo",
@@ -2878,13 +2878,13 @@
       "away_gf": 1.429,
       "away_ga": 2.0,
       "home_away_source": "real",
-      "pos": 11,
+      "pos": 12,
       "form": 5.6
     },
     "Sint-Truidense": {
       "name": "Sint-Truidense",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 8,
       "away_gp": 7,
       "home_gf": 2.25,
@@ -2893,7 +2893,7 @@
       "away_ga": 2.429,
       "home_away_source": "real",
       "pos": 13,
-      "form": 5.7
+      "form": 5.6
     },
     "Oud-Heverlee Leuven": {
       "name": "Oud-Heverlee Leuven",
@@ -2934,7 +2934,7 @@
       "away_gf": 1.143,
       "away_ga": 2.143,
       "home_away_source": "real",
-      "pos": 10,
+      "pos": 11,
       "form": 5.9
     },
     "KV Mechelen": {
