@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T21:46:00.632518+00:00",
+  "updated_at": "2026-12-27T06:39:08.164277+00:00",
   "league_averages": {
     "Süper Lig": {
       "home_gf": 1.627,
@@ -428,7 +428,7 @@
     "Manchester City": {
       "name": "Manchester City",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 9,
       "away_gp": 7,
       "home_gf": 2.111,
@@ -448,8 +448,8 @@
           "home_away_source": "real"
         }
       },
-      "pos": 3,
-      "form": 9.7
+      "pos": 2,
+      "form": 10.0
     },
     "Brighton & Hove Albion": {
       "name": "Brighton & Hove Albion",
@@ -462,7 +462,7 @@
       "away_gf": 1.375,
       "away_ga": 1.0,
       "home_away_source": "real",
-      "pos": 2,
+      "pos": 3,
       "form": 9.7
     },
     "Liverpool": {
@@ -548,7 +548,7 @@
     "Newcastle United": {
       "name": "Newcastle United",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 8,
       "away_gp": 8,
       "home_gf": 1.25,
@@ -557,7 +557,7 @@
       "away_ga": 1.25,
       "home_away_source": "real",
       "pos": 9,
-      "form": 7.8
+      "form": 7.4
     },
     "Hull City": {
       "name": "Hull City",
