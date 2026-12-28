@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T19:22:31.670466+00:00",
+  "updated_at": "2026-12-28T05:24:19.741152+00:00",
   "league_averages": {
     "Süper Lig": {
       "home_gf": 1.627,
@@ -402,7 +402,7 @@
     "Arsenal": {
       "name": "Arsenal",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 8,
       "away_gp": 8,
       "home_gf": 2.375,
@@ -423,7 +423,7 @@
         }
       },
       "pos": 1,
-      "form": 11.6
+      "form": 11.2
     },
     "Manchester City": {
       "name": "Manchester City",
@@ -712,7 +712,7 @@
     "Crystal Palace": {
       "name": "Crystal Palace",
       "league": "Premier League",
-      "gp": 16,
+      "gp": 17,
       "home_gp": 7,
       "away_gp": 9,
       "home_gf": 1.571,
@@ -732,7 +732,7 @@
           "home_away_source": "real"
         }
       },
-      "pos": 20,
+      "pos": 19,
       "form": 3.8
     },
     "Ipswich Town": {
@@ -746,7 +746,7 @@
       "away_gf": 1.111,
       "away_ga": 2.556,
       "home_away_source": "real",
-      "pos": 19,
+      "pos": 20,
       "form": 3.8
     },
     "Manchester United": {
@@ -2766,13 +2766,13 @@
           "home_away_source": "real"
         }
       },
-      "pos": 3,
+      "pos": 4,
       "form": 10.0
     },
     "KAA Gent": {
       "name": "KAA Gent",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 7,
       "away_gp": 8,
       "home_gf": 2.0,
@@ -2780,8 +2780,8 @@
       "away_gf": 1.375,
       "away_ga": 1.375,
       "home_away_source": "real",
-      "pos": 5,
-      "form": 9.7
+      "pos": 3,
+      "form": 10.0
     },
     "Royal Charleroi SC": {
       "name": "Royal Charleroi SC",
@@ -2794,7 +2794,7 @@
       "away_gf": 1.571,
       "away_ga": 1.143,
       "home_away_source": "real",
-      "pos": 4,
+      "pos": 5,
       "form": 9.4
     },
     "Racing Genk": {
@@ -2828,7 +2828,7 @@
     "Zulte-Waregem": {
       "name": "Zulte-Waregem",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 7,
       "away_gp": 8,
       "home_gf": 2.0,
@@ -2837,7 +2837,7 @@
       "away_ga": 1.875,
       "home_away_source": "real",
       "pos": 10,
-      "form": 6.3
+      "form": 5.9
     },
     "Waasland-Beveren": {
       "name": "Waasland-Beveren",
@@ -2912,7 +2912,7 @@
     "Antwerp": {
       "name": "Antwerp",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 8,
       "away_gp": 7,
       "home_gf": 1.625,
@@ -2921,7 +2921,7 @@
       "away_ga": 2.143,
       "home_away_source": "real",
       "pos": 15,
-      "form": 5.3
+      "form": 5.0
     },
     "Cercle Brugge KSV": {
       "name": "Cercle Brugge KSV",
@@ -2940,7 +2940,7 @@
     "KV Mechelen": {
       "name": "KV Mechelen",
       "league": "Pro League",
-      "gp": 15,
+      "gp": 16,
       "home_gp": 7,
       "away_gp": 8,
       "home_gf": 1.286,
@@ -2949,7 +2949,7 @@
       "away_ga": 1.625,
       "home_away_source": "real",
       "pos": 16,
-      "form": 4.3
+      "form": 5.0
     },
     "RAAL La Louvière": {
       "name": "RAAL La Louvière",
