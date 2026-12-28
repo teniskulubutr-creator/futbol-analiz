@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Pro Oran + CLV v19.2</title>
+<title>Pro Oran + CLV v19.3</title>
 <style>
 :root{--bg:#090d16;--c:#111827;--c2:#182235;--b:#243047;--t:#f3f4f6;--m:#9ca3af;--g:#10b981;--a:#f59e0b;--r:#ef4444;--p:#8b5cf6;--sky:#38bdf8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -25,7 +25,7 @@ textarea{width:100%;min-height:90px;background:#0b1120;color:var(--t);border:1px
 .tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:5px;margin-bottom:8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tab{background:var(--c);color:var(--m);border:1px solid var(--b);padding:7px 10px;border-radius:9px;font-size:11px;white-space:nowrap;flex-shrink:0}
 .tab.active{background:rgba(16,185,129,.16);color:var(--g);border-color:var(--g)}
-.fl{margin-bottom:8px;font-size:11px;color:var(--m)}select,input{background:#0b1120;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:5px 7px;font-size:12px}
+.fl{margin-bottom:8px;font-size:11px;color:var(--m);flex-wrap:wrap}select,input{background:#0b1120;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:5px 7px;font-size:12px}
 select{background:var(--c)}
 .mc{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:8px}
 .mc.sharp{border-color:rgba(139,92,246,.75);box-shadow:0 0 0 1px rgba(139,92,246,.25) inset}
@@ -63,7 +63,7 @@ select{background:var(--c)}
 </head>
 <body>
 <div class="hd">
-  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + CLV v19.2</h1><p class="sub" id="dr">15 Lig • Dixon-Coles • Özel Olaylar • Oyuncu Props</p></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + CLV v19.3</h1><p class="sub" id="dr">65 Lig • Dixon-Coles • Özel Olaylar • Kota Dostu</p></div></div>
   <div class="bdg" id="st">HAZIR</div>
 </div>
 <div class="act">
@@ -146,8 +146,12 @@ select{background:var(--c)}
   <button class="tab" onclick="sc('shx',this)">⏱️ 2Y X</button>
 </div>
 <div class="fl">
-  <span id="ar">15 Lig • v19.2 • Bugün &amp; Yarın</span>
-  <div style="display:flex;gap:5px;align-items:center">
+  <span id="ar">65 Lig • v19.3 • Bugün &amp; Yarın</span>
+  <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+    <select id="scanMode" onchange="run(true)">
+      <option value="core">⚡ Çekirdek (15 Lig - Kota Dostu)</option>
+      <option value="all">🌍 Tüm Ligler (65 Lig)</option>
+    </select>
     <select id="kgyMode" onchange="rnd()" style="display:none">
       <option value="balanced">Dengeli (%48+ / %48+)</option>
       <option value="strict">Sıkı (%52+ / %52+)</option>
@@ -170,7 +174,7 @@ select{background:var(--c)}
       <option value="kg">KG Var %</option>
       <option value="o25">2.5 Üst %</option>
     </select>
-    <select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler (15)</option></select>
+    <select id="lf" onchange="rnd()"><option value="ALL">Tüm Ligler (65)</option></select>
   </div>
 </div>
 <div id="ml"><div class="emp">Canlı oranları çekmek için <strong>Oran Çek</strong>, Actions'tan üretilen istatistikleri yüklemek için <strong>İst. JSON</strong> butonuna basın.</div></div>
@@ -178,22 +182,98 @@ select{background:var(--c)}
 <script>
 const API_KEY="9b3fb067552b266cd562a182521fcc7b";
 const L=[
-["soccer_uefa_champs_league","Şampiyonlar Ligi","🏆",54,60,38,true,1.03],
-["soccer_uefa_europa_league","Avrupa Ligi","🇪🇺",52,58,39,true,1.00],
-["soccer_uefa_europa_conference_league","Konferans Ligi","🇪🇺",51,57,40,true,0.99],
-["soccer_turkey_super_league","Süper Lig","🇹🇷",52,57,41,false,1.00],
-["soccer_epl","Premier League","🇬🇧",55,62,37,false,1.05],
-["soccer_efl_champ","Championship","🇬🇧",50,53,44,false,0.98],
-["soccer_germany_bundesliga","Bundesliga","🇩🇪",58,66,35,false,1.12],
-["soccer_germany_bundesliga2","2. Bundesliga","🇩🇪",56,63,38,false,1.06],
-["soccer_spain_la_liga","La Liga","🇪🇸",46,49,46,false,0.93],
-["soccer_italy_serie_a","Serie A","🇮🇹",49,53,44,false,0.96],
-["soccer_france_ligue_one","Ligue 1","🇫🇷",50,55,42,false,0.98],
-["soccer_france_ligue_two","Ligue 2","🇫🇷",44,46,48,false,0.90],
-["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",57,65,36,false,1.10],
-["soccer_belgium_first_div","Pro League","🇧🇪",54,60,39,false,1.04],
-["soccer_switzerland_superleague","İsviçre SL","🇨🇭",55,61,37,false,1.05]
+  // --- Avrupa Kupaları ---
+  ["soccer_uefa_champs_league","Şampiyonlar Ligi","🏆",54,60,38,true,1.03],
+  ["soccer_uefa_champs_league_qualification","ŞL Elemeleri","🏆",52,57,41,true,1.00],
+  ["soccer_uefa_champs_league_women","Kadınlar ŞL","🏆",55,61,37,true,1.06],
+  ["soccer_uefa_europa_league","Avrupa Ligi","🇪🇺",52,58,39,true,1.00],
+  ["soccer_uefa_europa_conference_league","Konferans Ligi","🇪🇺",51,57,40,true,0.99],
+  ["soccer_uefa_european_championship","EURO 2024","🇪🇺",50,55,42,true,0.97],
+  ["soccer_uefa_euro_qualification","EURO Elemeleri","🇪🇺",51,56,41,true,0.98],
+  ["soccer_uefa_nations_league","Uluslar Ligi","🇪🇺",52,57,40,true,1.00],
+
+  // --- Türkiye ---
+  ["soccer_turkey_super_league","Süper Lig","🇹🇷",52,57,41,false,1.00],
+
+  // --- İngiltere ---
+  ["soccer_epl","Premier League","🇬🇧",55,62,37,false,1.05],
+  ["soccer_efl_champ","Championship","🇬🇧",50,53,44,false,0.98],
+  ["soccer_england_league1","League 1","🇬🇧",50,54,43,false,0.99],
+  ["soccer_england_league2","League 2","🇬🇧",49,53,44,false,0.97],
+  ["soccer_fa_cup","FA Cup","🏆",52,58,40,true,1.02],
+  ["soccer_england_efl_cup","EFL Cup","🏆",52,58,40,true,1.01],
+  ["soccer_england_efl_trophy","EFL Trophy","🏆",54,60,38,true,1.04],
+
+  // --- Almanya ---
+  ["soccer_germany_bundesliga","Bundesliga","🇩🇪",58,66,35,false,1.12],
+  ["soccer_germany_bundesliga2","2. Bundesliga","🇩🇪",56,63,38,false,1.06],
+  ["soccer_germany_liga3","3. Liga","🇩🇪",54,60,39,false,1.04],
+  ["soccer_germany_bundesliga_women","Frauen-Bundesliga","🇩🇪",56,63,36,false,1.08],
+  ["soccer_germany_dfb_pokal","DFB-Pokal","🏆",56,62,37,true,1.07],
+
+  // --- İspanya ---
+  ["soccer_spain_la_liga","La Liga","🇪🇸",46,49,46,false,0.93],
+  ["soccer_spain_segunda_division","La Liga 2","🇪🇸",42,44,50,false,0.88],
+  ["soccer_spain_copa_del_rey","Copa del Rey","🏆",49,54,43,true,0.97],
+
+  // --- İtalya ---
+  ["soccer_italy_serie_a","Serie A","🇮🇹",49,53,44,false,0.96],
+  ["soccer_italy_serie_b","Serie B","🇮🇹",45,48,47,false,0.91],
+  ["soccer_italy_coppa_italia","Coppa Italia","🏆",49,53,44,true,0.96],
+
+  // --- Fransa ---
+  ["soccer_france_ligue_one","Ligue 1","🇫🇷",50,55,42,false,0.98],
+  ["soccer_france_ligue_two","Ligue 2","🇫🇷",44,46,48,false,0.90],
+  ["soccer_france_coupe_de_france","Coupe de France","🏆",50,55,42,true,0.99],
+
+  // --- Diğer Avrupa Ligleri ---
+  ["soccer_netherlands_eredivisie","Eredivisie","🇳🇱",57,65,36,false,1.10],
+  ["soccer_belgium_first_div","Pro League","🇧🇪",54,60,39,false,1.04],
+  ["soccer_switzerland_superleague","İsviçre SL","🇨🇭",55,61,37,false,1.05],
+  ["soccer_portugal_primeira_liga","Primeira Liga","🇵🇹",49,53,43,false,0.97],
+  ["soccer_austria_bundesliga","Avusturya BL","🇦🇹",56,63,37,false,1.07],
+  ["soccer_greece_super_league","Yunanistan SL","🇬🇷",46,49,47,false,0.92],
+  ["soccer_spl","İskoçya Premiership","🏴󠁧󠁢󠁳󠁣󠁴󠁿",52,58,40,false,1.01],
+  ["soccer_denmark_superliga","Danimarka SL","🇩🇰",54,60,38,false,1.04],
+  ["soccer_norway_eliteserien","Eliteserien","🇳🇴",55,62,37,false,1.06],
+  ["soccer_sweden_allsvenskan","Allsvenskan","🇸🇪",53,59,39,false,1.02],
+  ["soccer_sweden_superettan","Superettan","🇸🇪",52,57,41,false,1.00],
+  ["soccer_finland_veikkausliiga","Veikkausliiga","🇫🇮",52,58,40,false,1.01],
+  ["soccer_poland_ekstraklasa","Ekstraklasa","🇵🇱",51,56,41,false,0.99],
+  ["soccer_league_of_ireland","İrlanda Ligi","🇮🇪",50,55,42,false,0.97],
+  ["soccer_russia_premier_league","Rusya PL","🇷🇺",47,51,45,false,0.94],
+
+  // --- Amerika & Kıtalararası ---
+  ["soccer_usa_mls","MLS","🇺🇸",55,61,38,false,1.06],
+  ["soccer_mexico_ligamx","Liga MX","🇲🇽",53,59,39,false,1.03],
+  ["soccer_brazil_campeonato","Brezilya Série A","🇧🇷",48,51,46,false,0.95],
+  ["soccer_brazil_serie_b","Brezilya Série B","🇧🇷",42,43,51,false,0.87],
+  ["soccer_argentina_primera_division","Arjantin PD","🇦🇷",43,45,49,false,0.89],
+  ["soccer_chile_campeonato","Şili PD","🇨🇱",50,55,42,false,0.98],
+  ["soccer_conmebol_copa_america","Copa América","🏆",46,49,47,true,0.92],
+  ["soccer_conmebol_copa_libertadores","Copa Libertadores","🏆",47,51,46,true,0.94],
+  ["soccer_conmebol_copa_sudamericana","Copa Sudamericana","🏆",46,50,47,true,0.93],
+  ["soccer_concacaf_leagues_cup","Leagues Cup","🏆",54,60,38,true,1.05],
+
+  // --- Asya, Avustralya & FIFA ---
+  ["soccer_saudi_arabia_pro_league","Suudi Pro League","🇸🇦",54,61,38,false,1.05],
+  ["soccer_japan_j_league","J-League","🇯🇵",51,56,41,false,0.99],
+  ["soccer_korea_kleague1","K-League 1","🇰🇷",49,53,43,false,0.96],
+  ["soccer_china_superleague","Çin SL","🇨🇳",54,61,38,false,1.05],
+  ["soccer_australia_aleague","A-League","🇦🇺",56,64,37,false,1.08],
+  ["soccer_fifa_world_cup","Dünya Kupası","🌍",50,55,43,true,0.97],
+  ["soccer_fifa_world_cup_qualifiers_europe","DK Elemeleri (Avr)","🌍",51,56,41,true,0.99],
+  ["soccer_fifa_world_cup_qualifiers_south_america","DK Elemeleri (GA)","🌍",46,49,47,true,0.92],
+  ["soccer_fifa_world_cup_womens","Kadınlar DK","🌍",52,58,40,true,1.01],
+  ["soccer_fifa_club_world_cup","Kulüpler DK","🌍",53,59,39,true,1.02]
 ];
+const CORE_KEYS=new Set([
+  "soccer_uefa_champs_league","soccer_uefa_europa_league","soccer_uefa_europa_conference_league",
+  "soccer_turkey_super_league","soccer_epl","soccer_efl_champ",
+  "soccer_germany_bundesliga","soccer_germany_bundesliga2","soccer_spain_la_liga",
+  "soccer_italy_serie_a","soccer_france_ligue_one","soccer_france_ligue_two",
+  "soccer_netherlands_eredivisie","soccer_belgium_first_div","soccer_switzerland_superleague"
+]);
 const TEAM_ALIAS={
   "manchesterutd":"manchesterunited","manutd":"manchesterunited","mancity":"manchestercity",
   "spurs":"tottenhamhotspur","tottenham":"tottenhamhotspur",
@@ -211,24 +291,38 @@ const TEAM_ALIAS={
   "trabzonspor":"trabzonspor","basaksehir":"istanbulbasaksehir","goztepe":"goztepe"
 };
 const LEAGUE_SPECIAL={
-  "Premier League":[0.19,0.14,0.25,0.16],
-  "Championship":[0.21,0.12,0.24,0.19],
-  "Bundesliga":[0.18,0.16,0.27,0.17],
-  "2. Bundesliga":[0.19,0.15,0.28,0.20],
-  "La Liga":[0.15,0.13,0.31,0.26],
-  "Serie A":[0.16,0.14,0.32,0.23],
-  "Ligue 1":[0.16,0.13,0.29,0.24],
-  "Ligue 2":[0.17,0.12,0.26,0.25],
-  "Süper Lig":[0.18,0.13,0.34,0.27],
-  "Eredivisie":[0.17,0.15,0.26,0.15],
-  "Pro League":[0.18,0.14,0.29,0.21],
-  "İsviçre SL":[0.17,0.14,0.30,0.20],
-  "Şampiyonlar Ligi":[0.17,0.15,0.28,0.19],
-  "Avrupa Ligi":[0.17,0.14,0.29,0.21],
-  "Konferans Ligi":[0.18,0.13,0.28,0.22]
+  "Premier League":[0.19,0.14,0.25,0.16],"Championship":[0.21,0.12,0.24,0.19],
+  "League 1":[0.21,0.12,0.25,0.20],"League 2":[0.22,0.11,0.25,0.21],
+  "FA Cup":[0.19,0.13,0.26,0.18],"EFL Cup":[0.18,0.14,0.26,0.18],"EFL Trophy":[0.18,0.13,0.27,0.19],
+  "Bundesliga":[0.18,0.16,0.27,0.17],"2. Bundesliga":[0.19,0.15,0.28,0.20],
+  "3. Liga":[0.19,0.14,0.28,0.21],"Frauen-Bundesliga":[0.16,0.14,0.26,0.13],"DFB-Pokal":[0.18,0.15,0.28,0.19],
+  "La Liga":[0.15,0.13,0.31,0.26],"La Liga 2":[0.16,0.12,0.29,0.27],"Copa del Rey":[0.16,0.13,0.30,0.25],
+  "Serie A":[0.16,0.14,0.32,0.23],"Serie B":[0.17,0.13,0.30,0.25],"Coppa Italia":[0.16,0.14,0.31,0.24],
+  "Ligue 1":[0.16,0.13,0.29,0.24],"Ligue 2":[0.17,0.12,0.26,0.25],"Coupe de France":[0.17,0.13,0.28,0.23],
+  "Süper Lig":[0.18,0.13,0.34,0.27],"Eredivisie":[0.17,0.15,0.26,0.15],
+  "Pro League":[0.18,0.14,0.29,0.21],"İsviçre SL":[0.17,0.14,0.30,0.20],
+  "Primeira Liga":[0.16,0.14,0.32,0.28],"Avusturya BL":[0.18,0.15,0.28,0.19],
+  "Yunanistan SL":[0.17,0.13,0.30,0.27],"İskoçya Premiership":[0.21,0.13,0.28,0.22],
+  "Danimarka SL":[0.18,0.14,0.27,0.18],"Eliteserien":[0.19,0.14,0.26,0.16],
+  "Allsvenskan":[0.18,0.14,0.27,0.17],"Superettan":[0.19,0.13,0.27,0.19],
+  "Veikkausliiga":[0.18,0.13,0.27,0.18],"Ekstraklasa":[0.18,0.14,0.28,0.22],
+  "İrlanda Ligi":[0.19,0.13,0.27,0.21],"Rusya PL":[0.17,0.14,0.29,0.22],
+  "MLS":[0.17,0.15,0.29,0.19],"Liga MX":[0.16,0.14,0.31,0.25],
+  "Brezilya Série A":[0.16,0.14,0.30,0.27],"Brezilya Série B":[0.17,0.12,0.28,0.29],
+  "Arjantin PD":[0.16,0.13,0.28,0.31],"Şili PD":[0.17,0.13,0.30,0.28],
+  "Copa América":[0.16,0.13,0.30,0.29],"Copa Libertadores":[0.16,0.14,0.31,0.32],
+  "Copa Sudamericana":[0.16,0.13,0.30,0.30],"Leagues Cup":[0.17,0.15,0.29,0.21],
+  "Suudi Pro League":[0.16,0.15,0.31,0.20],"J-League":[0.15,0.14,0.24,0.13],
+  "K-League 1":[0.16,0.13,0.25,0.16],"Çin SL":[0.17,0.13,0.29,0.21],"A-League":[0.18,0.14,0.28,0.18],
+  "Şampiyonlar Ligi":[0.17,0.15,0.28,0.19],"ŞL Elemeleri":[0.17,0.14,0.28,0.21],
+  "Kadınlar ŞL":[0.16,0.14,0.26,0.14],"Avrupa Ligi":[0.17,0.14,0.29,0.21],
+  "Konferans Ligi":[0.18,0.13,0.28,0.22],"EURO 2024":[0.17,0.14,0.27,0.18],
+  "EURO Elemeleri":[0.17,0.14,0.28,0.20],"Uluslar Ligi":[0.17,0.14,0.28,0.19],
+  "Dünya Kupası":[0.17,0.14,0.28,0.19],"DK Elemeleri (Avr)":[0.17,0.14,0.28,0.20],
+  "DK Elemeleri (GA)":[0.16,0.13,0.30,0.28],"Kadınlar DK":[0.16,0.13,0.26,0.13],"Kulüpler DK":[0.17,0.14,0.28,0.19]
 };
 let M=[],CAT="all",ACTIVE_STAT_MATCH_ID=null,ACTIVE_CLV_MATCH_ID=null,JSON_TEAMS={},JSON_LEAGUES={};
-const CP="odds_cache_v19_2_",SK="stats_v19_0_",RK="odds_results_v2_",CK_CLV="clv_v19_0_";
+const CP="odds_cache_v19_3_",SK="stats_v19_0_",RK="odds_results_v2_",CK_CLV="clv_v19_0_";
 L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -320,7 +414,7 @@ function setRes(id,val){
 function clearRes(){localStorage.removeItem(RK);localStorage.removeItem(CK_CLV);renderSummary();rnd()}
 function exportBacktest(){
   const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),records:getRes(),clv:getClvStore()},null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backtest_clv_v19_2.json";a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backtest_clv_v19_3.json";a.click();
 }
 function importBacktest(ev){
   const f=ev.target.files?.[0];if(!f)return;
@@ -551,7 +645,7 @@ async function loadLocalStatsJson(showFeedback=false){
     JSON_TEAMS=json.teams||{};
     JSON_LEAGUES=json.league_averages||{};
     applyStoredStatsToMatches();
-    let td=new Date().toISOString().slice(0,10),ck=CP+td;
+    let mode=scanMode?.value||"core",td=new Date().toISOString().slice(0,10),ck=CP+mode+"_"+td;
     if(M.length){try{const prev=JSON.parse(localStorage.getItem(ck)||"{}");localStorage.setItem(ck,JSON.stringify({t:prev.t||new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),m:M}));}catch(_){}}
     rnd();
     const matched=M.filter(m=>Boolean(m.stPred)).length;
@@ -585,14 +679,16 @@ function getOdds(ev){
   return Object.keys(o).length?o:null;
 }
 async function run(force){
-  let td=new Date().toISOString().slice(0,10),ck=CP+td;
+  const mode=scanMode?.value||"core";
+  const targetLeagues=mode==="all"?L:L.filter(x=>CORE_KEYS.has(x[0]));
+  let td=new Date().toISOString().slice(0,10),ck=CP+mode+"_"+td;
   if(!force){
     let c=localStorage.getItem(ck);
-    if(c){try{let p=JSON.parse(c);M=(p.m||[]).filter(m=>isUpcoming(m.ts));if(M.length){applyStoredStatsToMatches();st.textContent=M.length+" MAÇ";pt.textContent=L.length+" / "+L.length+" Lig (Önbellek)";pp.textContent="%100";pf.style.width="100%";ci.textContent="Hafıza: "+p.t+" ▼";rnd();return}}catch(e){}}
+    if(c){try{let p=JSON.parse(c);M=(p.m||[]).filter(m=>isUpcoming(m.ts));if(M.length){applyStoredStatsToMatches();st.textContent=M.length+" MAÇ";pt.textContent=targetLeagues.length+" / "+targetLeagues.length+" Lig (Önbellek)";pp.textContent="%100";pf.style.width="100%";ci.textContent="Hafıza: "+p.t+" ▼";rnd();return}}catch(e){}}
   }
   fb.disabled=1;fb.textContent="⏳ Çekiliyor...";st.textContent="TARANIYOR";dg.innerHTML="";M=[];
   let done=0,rem="-";
-  for(let l of L){
+  for(let l of targetLeagues){
     let box=document.createElement("div");box.className="di";
     try{
       let res=await fetch(`https://api.the-odds-api.com/v4/sports/${l[0]}/odds/?apiKey=${API_KEY}&regions=eu&markets=h2h,totals&oddsFormat=decimal`);
@@ -611,7 +707,7 @@ async function run(force){
         box.innerHTML=`<b>${l[2]} ${l[1]}</b><div class="${cnt?'ok':'wn'}">✓ ${cnt} maç</div>`;
       }
     }catch(e){box.innerHTML=`<b>${l[2]} ${l[1]}</b><div class="er">× Bağlantı</div>`;}
-    done++;let p=Math.round(done/L.length*100);pt.textContent=`${done} / ${L.length} Lig`;pp.textContent="%"+p;pf.style.width=p+"%";dg.appendChild(box);
+    done++;let p=Math.round(done/targetLeagues.length*100);pt.textContent=`${done} / ${targetLeagues.length} Lig`;pp.textContent="%"+p;pf.style.width=p+"%";dg.appendChild(box);
   }
   M.sort((a,b)=>a.ts-b.ts);
   let ns=new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
@@ -717,7 +813,7 @@ function rnd(){
 function cp(){
   let f=flt();if(!f.length)return alert("Maç yok.");
   let lines=f.map(m=>`• [${m.tm}] ${m.hn} - ${m.an} | ${m.stPred?'Gol Bekl. '+m.stPred.lamH+'-'+m.stPred.lamA:'Oran'} | ${m.isSharp?'🚨 ':''}İY1.5:%${m.iyo15} | 2Y1.5:%${m.shO15} | İY/MS:${m.iyms} (%${m.iymsPct}) | Kafa:%${m.headP??36} Pen:%${m.penP??25} Krm:%${m.redP??18} | ${m.stake}`);
-  navigator.clipboard.writeText(`⚡ PRO ANALİZ v19.2 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
+  navigator.clipboard.writeText(`⚡ PRO ANALİZ v19.3 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
 }
 window.addEventListener("DOMContentLoaded",async()=>{renderSummary();await run(false);await loadLocalStatsJson(false);});
 </script>
