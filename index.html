@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Pro Oran + CLV v19.3</title>
+<title>Pro Oran + CLV v19.2</title>
 <style>
 :root{--bg:#090d16;--c:#111827;--c2:#182235;--b:#243047;--t:#f3f4f6;--m:#9ca3af;--g:#10b981;--a:#f59e0b;--r:#ef4444;--p:#8b5cf6;--sky:#38bdf8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -63,7 +63,7 @@ select{background:var(--c)}
 </head>
 <body>
 <div class="hd">
-  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + CLV v19.3</h1><p class="sub" id="dr">15 Lig • Dixon-Coles • Dinamik Özel Olaylar • Oyuncu Props</p></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="logo">⚡</div><div><h1>Pro Oran + CLV v19.2</h1><p class="sub" id="dr">15 Lig • Dixon-Coles • Özel Olaylar • Oyuncu Props</p></div></div>
   <div class="bdg" id="st">HAZIR</div>
 </div>
 <div class="act">
@@ -146,7 +146,7 @@ select{background:var(--c)}
   <button class="tab" onclick="sc('shx',this)">⏱️ 2Y X</button>
 </div>
 <div class="fl">
-  <span id="ar">15 Lig • v19.3 • Bugün &amp; Yarın</span>
+  <span id="ar">15 Lig • v19.2 • Bugün &amp; Yarın</span>
   <div style="display:flex;gap:5px;align-items:center">
     <select id="kgyMode" onchange="rnd()" style="display:none">
       <option value="balanced">Dengeli (%48+ / %48+)</option>
@@ -211,24 +211,24 @@ const TEAM_ALIAS={
   "trabzonspor":"trabzonspor","basaksehir":"istanbulbasaksehir","goztepe":"goztepe"
 };
 const LEAGUE_SPECIAL={
-  "Premier League":   [0.19,0.14,0.25,0.16],
-  "Championship":     [0.21,0.12,0.24,0.19],
-  "Bundesliga":       [0.18,0.16,0.27,0.17],
-  "2. Bundesliga":    [0.19,0.15,0.28,0.20],
-  "La Liga":          [0.15,0.13,0.31,0.26],
-  "Serie A":          [0.16,0.14,0.32,0.23],
-  "Ligue 1":          [0.16,0.13,0.29,0.24],
-  "Ligue 2":          [0.17,0.12,0.26,0.25],
-  "Süper Lig":        [0.18,0.13,0.34,0.27],
-  "Eredivisie":       [0.17,0.15,0.26,0.15],
-  "Pro League":       [0.18,0.14,0.29,0.21],
-  "İsviçre SL":       [0.17,0.14,0.30,0.20],
-  "Şampiyonlar Ligi": [0.17,0.15,0.28,0.19],
-  "Avrupa Ligi":      [0.17,0.14,0.29,0.21],
-  "Konferans Ligi":   [0.18,0.13,0.28,0.22]
+  "Premier League":[0.19,0.14,0.25,0.16],
+  "Championship":[0.21,0.12,0.24,0.19],
+  "Bundesliga":[0.18,0.16,0.27,0.17],
+  "2. Bundesliga":[0.19,0.15,0.28,0.20],
+  "La Liga":[0.15,0.13,0.31,0.26],
+  "Serie A":[0.16,0.14,0.32,0.23],
+  "Ligue 1":[0.16,0.13,0.29,0.24],
+  "Ligue 2":[0.17,0.12,0.26,0.25],
+  "Süper Lig":[0.18,0.13,0.34,0.27],
+  "Eredivisie":[0.17,0.15,0.26,0.15],
+  "Pro League":[0.18,0.14,0.29,0.21],
+  "İsviçre SL":[0.17,0.14,0.30,0.20],
+  "Şampiyonlar Ligi":[0.17,0.15,0.28,0.19],
+  "Avrupa Ligi":[0.17,0.14,0.29,0.21],
+  "Konferans Ligi":[0.18,0.13,0.28,0.22]
 };
 let M=[],CAT="all",ACTIVE_STAT_MATCH_ID=null,ACTIVE_CLV_MATCH_ID=null,JSON_TEAMS={},JSON_LEAGUES={};
-const CP="odds_cache_v19_3_",SK="stats_v19_0_",RK="odds_results_v2_",CK_CLV="clv_v19_0_";
+const CP="odds_cache_v19_2_",SK="stats_v19_0_",RK="odds_results_v2_",CK_CLV="clv_v19_0_";
 L.forEach(l=>{let o=document.createElement("option");o.value=l[1];o.textContent=l[2]+" "+l[1];lf.appendChild(o)});
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -236,7 +236,8 @@ const poisAtLeast1=lam=>Math.round((1-Math.exp(-Math.max(0,lam)))*100);
 
 function calcSpecialEvents(lh,la,isCup=false,leagueName="",st=null){
   const [hBase,lBase,pBase,rBase]=LEAGUE_SPECIAL[leagueName]||[0.17,0.13,0.28,0.19];
-  const tot=Math.max(0.5,lh+la),diff=Math.abs(lh-la);
+  const tot=Math.max(0.5,lh+la);
+  const diff=Math.abs(lh-la);
   const attackSkew=st?clamp((st.hGF+st.aGF)/2.8,0.75,1.35):clamp(tot/2.7,0.75,1.35);
   const tightness=diff<0.35?1.25:diff<0.7?1.05:0.82;
   const favDominance=diff>0.9?1.18:1.0;
@@ -249,7 +250,7 @@ function calcSpecialEvents(lh,la,isCup=false,leagueName="",st=null){
 }
 function openPlayerModal(id){
   const m=M.find(x=>x.id===id);
-  playerModalTitle.textContent=m?`⚽ Oyuncu Props: ${m.hn} –${m.an}`:"⚽ Oyuncu Gol / Asist / Şut";
+  playerModalTitle.textContent=m?`⚽ Oyuncu Props: ${m.hn} – ${m.an}`:"⚽ Oyuncu Gol / Asist / Şut";
   plOut.innerHTML="";
   playerModal.style.display="block";
   playerModal.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -294,7 +295,7 @@ function getLeaguePerf(){
 function openClvModal(id){
   ACTIVE_CLV_MATCH_ID=id;
   const m=M.find(x=>x.id===id),cur=getClvStore()[id]||{side:"h",open:m?.od?.h||"",close:""};
-  clvModalTitle.textContent=m?`CLV: ${m.hn} –${m.an}`:"Kapanış Oranı";
+  clvModalTitle.textContent=m?`CLV: ${m.hn} – ${m.an}`:"Kapanış Oranı";
   clvSide.value=cur.side||"h";clvOpen.value=cur.open??"";clvClose.value=cur.close??"";
   clvModal.style.display="block";clvModal.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -319,7 +320,7 @@ function setRes(id,val){
 function clearRes(){localStorage.removeItem(RK);localStorage.removeItem(CK_CLV);renderSummary();rnd()}
 function exportBacktest(){
   const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),records:getRes(),clv:getClvStore()},null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backtest_clv_v19_3.json";a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backtest_clv_v19_2.json";a.click();
 }
 function importBacktest(ev){
   const f=ev.target.files?.[0];if(!f)return;
@@ -339,7 +340,7 @@ function renderSummary(){
   let avgClv=clvArr.length?(clvArr.reduce((s,x)=>s+x.clvPct,0)/clvArr.length).toFixed(2):null;
   let posClv=clvArr.filter(x=>x.clvPct>0).length;
   let note=tot<minN?` <span class="wn">(Örneklem ${tot}/${minN} yetersiz)</span>`:` <span class="ok">(Eşik OK)</span>`;
-  rSummary.innerHTML=`Toplam: <b>${tot}</b>${note} • Gerçek: <span class="ok">${hit}T</span> / <span class="er">${miss}Y</span> (<b>\%${tot?Math.round(hit/tot*100):0}</b>) • Beklenen: <b>%${Math.round(avgP*100)}</b><br>Brier: <b>${brier.toFixed(3)}</b> • Log-Loss: <b>${logLoss.toFixed(3)}</b> • CLV (n=${clvArr.length}): <b>${avgClv!==null?(avgClv>0?'+':'')+avgClv+'\%':'-'}</b> (${posClv} pozitif)`;
+  rSummary.innerHTML=`Toplam: <b>${tot}</b>${note} • Gerçek: <span class="ok">${hit}T</span> / <span class="er">${miss}Y</span> (<b>%${tot?Math.round(hit/tot*100):0}</b>) • Beklenen: <b>%${Math.round(avgP*100)}</b><br>Brier: <b>${brier.toFixed(3)}</b> • Log-Loss: <b>${logLoss.toFixed(3)}</b> • CLV (n=${clvArr.length}): <b>${avgClv!==null?(avgClv>0?'+':'')+avgClv+'%':'-'}</b> (${posClv} pozitif)`;
 }
 function detectCup(txt,lgFlag){
   if(lgFlag)return true;
@@ -347,7 +348,7 @@ function detectCup(txt,lgFlag){
 }
 function extractRankAndClean(name){
   let s=(name||"").split("|")[0].replace(/^\s*(kupa|cup)\s*:\s*/i,"").replace(/['"`<>\\]/g,"’").trim();
-  const re=/\s*(?:#|\(\vert{}\bpos\s*)(\d{1,2})\)?$/i,m=s.match(re);
+  const re=/\s*(?:#|\(|\bpos\s*)(\d{1,2})\)?$/i,m=s.match(re);
   return{clean:s.replace(re,"").trim(),rank:m?+m[1]:null};
 }
 function normTeam(s){
@@ -671,4 +672,54 @@ function flt(){
     iy_u15_u25_cup:m=>m.iyu15>=60&&m.o25<=55&&m.isCup,o25:m=>m.o25>=60,iyo15:m=>m.iyo15>=38,sh_o15:m=>m.shO15>=42,
     iy_u15:m=>m.iyu15>=65,iyx:m=>m.iyx>=40,shx:m=>m.shx>=34,iy2ykg:m=>m.iy2ykg>=3
   }[CAT];
-  const by={
+  const by={ev:m=>m.evPct,pen:m=>m.penP||0,red:m=>m.redP||0,head:m=>m.headP||0,long:m=>m.longP||0,
+    combo:m=>m.kgyU25Score,iy12:m=>Math.max(m.iy1P,m.iy2P),sh12:m=>Math.max(m.sh1P,m.sh2P),
+    iyo15:m=>m.iyo15,sh15:m=>m.shO15,iyu15:m=>m.iyu15,iyms:m=>m.iymsPct,fav:m=>Math.max(m.hP,m.aP),kg:m=>m.kg,o25:m=>m.o25,time:m=>-m.ts}[sf.value];
+  const list=M.filter(m=>isUpcoming(m.ts)&&(lf.value==="ALL"||m.lg===lf.value)&&(!ok||ok(m)));
+  if(sf.style.display!=="none"&&by)list.sort((a,b)=>by(b)-by(a));
+  return list;
+}
+function rnd(){
+  sf.style.display=(CAT==="special"||CAT==="brier_log"||CAT==="sharp"||CAT==="val"||CAT==="ms_kg_o25"||CAT==="kgy_u25"||CAT==="iy_2y_res"||CAT==="iy2ykg"||CAT==="iy_15_oa"||CAT==="sh_o15")?"inline-block":"none";
+  kgyMode.style.display=CAT==="kgy_u25"?"inline-block":"none";
+  let f=flt(),res=getRes(),clvs=getClvStore();mc.textContent=f.length+" maç";
+  let brierHeader="";
+  if(CAT==="brier_log"){
+    const lp=getLeaguePerf();
+    const rows=Object.entries(lp).sort((a,b)=>a[1].brier-b[1].brier).map(([lg,g])=>{
+      const cls=g.status==="GOOD"?"ok":g.status==="AVG"?"wn":g.status==="BAD"?"er":"";
+      const lbl=g.status==="GOOD"?"✓ Uygun":g.status==="AVG"?"Orta":g.status==="BAD"?"Zayıf":"Veri Az";
+      return `<div class="di"><b>${lg}</b> (n=${g.n})<div class="${cls}">Brier: ${g.brier} • LL: ${g.ll} • ${lbl}</div><div style="font-size:10px;color:var(--m)">Beklenen %${g.exp} / Gerçek %${g.act}</div></div>`;
+    }).join("");
+    brierHeader=`<div class="pnl" style="border-color:rgba(16,185,129,.45)"><div class="ph"><strong>🎯 Brier / Log-Loss Filtresi</strong><span class="ok">Hedef: Brier ≤ 0.215</span></div><div style="font-size:11px;color:var(--m);margin-top:4px">Bu sekme; <b>stats.json</b> eşleşen, <b>+%3 EV</b> üreten ve geçmiş Brier skoru iyi (veya kalibrasyon aşamasındaki) liglerin maçlarını listeler.</div>${rows?`<div class="dg" style="display:grid;margin-top:8px">${rows}</div>`:`<div style="font-size:11px;color:var(--a);margin-top:6px">Henüz işaretlenmiş maç yok. "Takip" için Tuttu/Yattı işaretledikçe lig bazlı Brier tablosu burada otomatik oluşur.</div>`}</div>`;
+  }
+  ml.innerHTML=brierHeader+(f.length?f.map(m=>{
+    let rawR=res[m.id],stVal=typeof rawR==="string"?rawR:(rawR?.val||""),kgy=100-m.kg,u25=100-m.o25;
+    let cObj=clvs[m.id];
+    let clvTag=cObj?`<span class="tag-st">CLV ${cObj.clvPct>0?'+':''}${cObj.clvPct}%</span>`:"";
+    let modeBadge=m.isCup?`<span class="tag-cup">🏆 KUPA/ELEME</span>`:`<span class="tag-lg">📊 PUAN/LİG</span>`;
+    let stBadge=m.stPred?`<span class="tag-st">📐 İST. MODEL</span>`:`<span class="tag-nost">İst. Yok (Sadece Oran)</span>`;
+    let sharpBadge=m.isSharp?`<span class="tag-sharp">🚨 KESKİN</span>`:"";
+    let valBadge=(m.stPred&&m.evPct>=3)?`<span class="tag-val">💎 +${m.evPct}% EV</span>`:"";
+    let stBox=m.stPred?`<div class="st-box">Gol Beklentisi: <b>Ev ${m.stPred.lamH} – Dep ${m.stPred.lamA}</b>${m.mktCmp?` • Piyasa Farkı (Ev): <b>${m.mktCmp.diffH>0?'+':''}${m.mktCmp.diffH}%</b>`:""}</div>`:"";
+    let topMs=m.hP>=m.dP&&m.hP>=m.aP?`MS 1 (%${m.hP})`:(m.aP>=m.dP?`MS 2 (%${m.aP})`:`MS X (%${m.dP})`);
+    let topKg=m.kg>=kgy?`KG Var (%${m.kg})`:`KG Yok (%${kgy})`;
+    let topOu=m.o25>=u25?`2.5 Üst (%${m.o25})`:`2.5 Alt (%${u25})`;
+    let valLine=(m.stPred&&m.evPct>=3)?`<br>💎 <b>Değerli (+EV):</b> ${m.bestPick} (+%${m.evPct} • ${m.stake})`:"";
+    let netBox=`<div class="net-box">✅ <b>En Olası:</b> ${topMs} • ${topKg} • ${topOu}${valLine}</div>`;
+    let hsBox=renderHalfStatsBadge(m.hn,m.an);
+    let os=m.od?`<div class="od">MS: ${m.od.h||'-'}/${m.od.d||'-'}/${m.od.a||'-'} • 2.5 Ü/A: ${m.od.o25||'-'}/${m.od.u25||'-'} • ${m.conf} (${m.stake})</div>`:`<div class="od">${m.conf} • ${m.stake}</div>`;
+    let strip=CAT==="iy_2y_res"?`<div class="pct-strip">1. Yarı: <b>1 %${m.iy1P}</b> • <b>X %${m.iyXP}</b> • <b>2 %${m.iy2P}</b> &nbsp;|&nbsp; 2. Yarı: <b>1 %${m.sh1P}</b> • <b>X %${m.shXP}</b> • <b>2 %${m.sh2P}</b></div>`:(CAT==="iy_15_oa"||CAT==="sh_o15")?`<div class="pct-strip">İY 1.5: <b>Üst %${m.iyo15}</b> / <b>Alt %${m.iyu15}</b> &nbsp;|&nbsp; 2Y 1.5: <b>Üst %${m.shO15}</b> / <b>Alt %${m.shU15}</b> &nbsp;|&nbsp; MS 2.5: <b>Üst %${m.o25}</b></div>`:`<div class="pct-strip">MS: <b>1 %${m.hP}</b> • <b>X %${m.dP}</b> • <b>2 %${m.aP}</b> &nbsp;|&nbsp; KG: <b>Var %${m.kg}</b> / <b>Yok %${kgy}</b> &nbsp;|&nbsp; 2.5: <b>Üst %${m.o25}</b> / <b>Alt %${u25}</b></div>`;
+    let spGrid=`<div class="sp-grid"><div class="sp"><span>Kafa Golü</span><strong>%${m.headP??36}</strong></div><div class="sp"><span>Uzaktan</span><strong>%${m.longP??29}</strong></div><div class="sp ${m.penP>=28?'hi':''}"><span>Penaltı</span><strong>%${m.penP??25}</strong></div><div class="sp red"><span>Kırmızı</span><strong>%${m.redP??18}</strong></div></div>`;
+    return `<div class="mc ${m.isSharp?'sharp':''}"><div class="mt"><span class="lt">${m.fl} ${m.lg}</span><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${sharpBadge}${modeBadge}${stBadge}${valBadge}${clvTag}<span>${m.ds} • <b>${m.tm}</b></span></div></div><div class="tm">${m.hn} – ${m.an}</div>${os}${stBox}${netBox}${strip}<div class="mx"><div class="m ${m.iyo15>=45?'hi':m.iyu15>=62?'md':''}"><span>İY 1.5 Ü/A</span><strong>%${m.iyo15}/%${m.iyu15}</strong></div><div class="m ${m.shO15>=48?'hi':m.shU15>=62?'md':''}"><span>2Y 1.5 Ü/A</span><strong>%${m.shO15}/%${m.shU15}</strong></div><div class="m ${m.iy2ykg>=25?'hi':''}"><span>İY/2Y KG</span><strong>%${m.iy2ykg}</strong><small>1Y %${m.iykg} / 2Y %${m.shkg}</small></div><div class="m ${Math.max(m.iy1P,m.iy2P)>=42?'hi':''}"><span>İY 1/X/2</span><strong>%${m.iy1P}/%${m.iyXP}/%${m.iy2P}</strong></div><div class="m ${Math.max(m.sh1P,m.sh2P)>=48?'hi':''}"><span>2Y 1/X/2</span><strong>%${m.sh1P}/%${m.shXP}/%${m.sh2P}</strong></div><div class="m ${m.iymsPct>=26?'hi':''}"><span>Olası İY/MS</span><strong>${m.iyms}</strong><small>%${m.iymsPct}</small></div></div>${spGrid}${hsBox}<div class="res-bar"><span>Sonuç:</span><div class="res-btns"><button class="rb" onclick="openPlayerModal('${m.id}')">⚽ Oyuncu</button><button class="rb" onclick="openClvModal('${m.id}')">🔒 Kapanış</button><button class="rb" onclick="openStatsModal('${m.id}')">➕ İst. Gir</button><button class="rb ${stVal==='hit'?'hit':''}" onclick="setRes('${m.id}','hit')">✓ Tuttu</button><button class="rb ${stVal==='miss'?'miss':''}" onclick="setRes('${m.id}','miss')">✕ Yattı</button></div></div></div>`;
+  }).join(""):`<div class="emp">Eşleşen maç bulunamadı.</div>`);
+}
+function cp(){
+  let f=flt();if(!f.length)return alert("Maç yok.");
+  let lines=f.map(m=>`• [${m.tm}] ${m.hn} - ${m.an} | ${m.stPred?'Gol Bekl. '+m.stPred.lamH+'-'+m.stPred.lamA:'Oran'} | ${m.isSharp?'🚨 ':''}İY1.5:%${m.iyo15} | 2Y1.5:%${m.shO15} | İY/MS:${m.iyms} (%${m.iymsPct}) | Kafa:%${m.headP??36} Pen:%${m.penP??25} Krm:%${m.redP??18} | ${m.stake}`);
+  navigator.clipboard.writeText(`⚡ PRO ANALİZ v19.2 (${f.length} Maç)\n`+lines.join("\n")).then(()=>alert("Panoya kopyalandı!"));
+}
+window.addEventListener("DOMContentLoaded",async()=>{renderSummary();await run(false);await loadLocalStatsJson(false);});
+</script>
+</body>
+</html>
