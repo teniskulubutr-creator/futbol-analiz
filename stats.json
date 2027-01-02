@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T18:33:54.285929+00:00",
+  "updated_at": "2027-01-02T06:38:21.232246+00:00",
   "league_averages": {
     "Süper Lig": {
       "home_gf": 1.627,
@@ -488,13 +488,13 @@
           "home_away_source": "real"
         }
       },
-      "pos": 4,
+      "pos": 5,
       "form": 9.2
     },
     "Leeds United": {
       "name": "Leeds United",
       "league": "Premier League",
-      "gp": 18,
+      "gp": 19,
       "home_gp": 8,
       "away_gp": 8,
       "home_gf": 1.875,
@@ -502,8 +502,8 @@
       "away_gf": 0.875,
       "away_ga": 1.0,
       "home_away_source": "real",
-      "pos": 5,
-      "form": 8.3
+      "pos": 4,
+      "form": 8.7
     },
     "Brentford": {
       "name": "Brentford",
@@ -644,7 +644,7 @@
     "Everton": {
       "name": "Everton",
       "league": "Premier League",
-      "gp": 18,
+      "gp": 19,
       "home_gp": 7,
       "away_gp": 9,
       "home_gf": 1.571,
@@ -653,7 +653,7 @@
       "away_ga": 1.667,
       "home_away_source": "real",
       "pos": 14,
-      "form": 5.3
+      "form": 5.0
     },
     "Coventry City": {
       "name": "Coventry City",
@@ -4021,15 +4021,15 @@
       "name": "Sheffield United",
       "league": "Championship",
       "pos": 11,
-      "gp": 24,
-      "gf": 1.5,
-      "ga": 1.17,
-      "home_gf": 1.68,
-      "home_ga": 1.027,
-      "away_gf": 1.32,
-      "away_ga": 1.307,
+      "gp": 25,
+      "gf": 1.52,
+      "ga": 1.28,
+      "home_gf": 1.702,
+      "home_ga": 1.126,
+      "away_gf": 1.338,
+      "away_ga": 1.434,
       "home_away_source": "estimated",
-      "form": 7.5
+      "form": 7.2
     },
     "Queens Park Rangers": {
       "name": "Queens Park Rangers",
@@ -4146,7 +4146,7 @@
     "Lincoln City": {
       "name": "Lincoln City",
       "league": "Championship",
-      "pos": 21,
+      "pos": 22,
       "gp": 25,
       "gf": 0.88,
       "ga": 1.64,
@@ -4160,7 +4160,7 @@
     "Watford": {
       "name": "Watford",
       "league": "Championship",
-      "pos": 19,
+      "pos": 20,
       "gp": 25,
       "gf": 1.04,
       "ga": 1.72,
@@ -4174,7 +4174,7 @@
     "Derby County": {
       "name": "Derby County",
       "league": "Championship",
-      "pos": 20,
+      "pos": 21,
       "gp": 25,
       "gf": 0.96,
       "ga": 1.64,
@@ -4202,16 +4202,16 @@
     "Burnley": {
       "name": "Burnley",
       "league": "Championship",
-      "pos": 22,
-      "gp": 24,
-      "gf": 1.33,
+      "pos": 19,
+      "gp": 25,
+      "gf": 1.44,
       "ga": 1.88,
-      "home_gf": 1.493,
-      "home_ga": 1.65,
-      "away_gf": 1.173,
-      "away_ga": 2.1,
+      "home_gf": 1.613,
+      "home_ga": 1.654,
+      "away_gf": 1.267,
+      "away_ga": 2.106,
       "home_away_source": "estimated",
-      "form": 4.2
+      "form": 4.6
     },
     "Preston North End": {
       "name": "Preston North End",
